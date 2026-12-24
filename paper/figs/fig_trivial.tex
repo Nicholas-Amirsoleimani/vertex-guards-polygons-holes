@@ -1,0 +1,61 @@
+% computed by figures.py; do not edit
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}
+\fill[darkq] (0,0) -- (1.52,1.045) -- (-1.52,1.045) -- cycle;
+\fill[hole] (0,0) -- (-0.665,-0.95) -- (0.665,-0.95) -- cycle;
+\draw[link] (1.52,1.045) -- (0,0);
+\draw[link] (-1.52,1.045) -- (0,0);
+\draw[link] (0,0) -- (1.805,-1.52);
+\draw[link] (0,0) -- (-1.805,-1.52);
+\draw[wall] (1.52,1.045) -- (-1.52,1.045);
+\draw[wall] (1.52,1.045) -- (1.805,-1.52);
+\draw[wall] (-1.52,1.045) -- (-1.805,-1.52);
+\draw[wall] (1.4,1.12) -- (-1.4,1.12);
+\node[vtx] at (0,0) {};
+\node[vtx] at (1.52,1.045) {};
+\node[vtx] at (-1.52,1.045) {};
+\node[vtx] at (1.805,-1.52) {};
+\node[vtx] at (-1.805,-1.52) {};
+\draw[wall] (-0.665,-0.95) -- (0,0) -- (0.665,-0.95);
+\node[vtx] at (0,0) {};
+\node[lab] at (0,0.697) {$E_0$};
+\node[lab] at (1.108,-0.158) {$g_1$};
+\node[lab] at (-1.108,-0.158) {$g_2$};
+\node[lab,fill=white,inner sep=0.7pt] at (0,-0.36) {$u$};
+\node[lab,anchor=west] at (1.52,1.045) {$c_1$: $1$};
+\node[lab,anchor=east] at (-1.52,1.045) {$c_2$: $1$};
+\draw[line width=0.6pt] (0.229,-0.193) arc[start angle=-40.10,end angle=145.49,radius=0.30];
+\draw[line width=0.6pt] (0.313,0.215) arc[start angle=34.51,end angle=220.10,radius=0.38];
+\node[lab] at (0,-1.71) {(i)};
+\fill[darkq] (6.4,0) -- (7.92,1.235) -- (5.545,0.855) -- cycle;
+\fill[hole] (6.4,0) -- (5.545,-0.76) -- (6.78,-1.045) -- cycle;
+\draw[link] (7.92,1.235) -- (6.4,0);
+\draw[link] (5.545,0.855) -- (6.4,0);
+\draw[link] (6.4,0) -- (8.015,-1.9);
+\draw[link] (6.4,0) -- (3.93,0.855);
+\draw[wall] (7.92,1.235) -- (5.545,0.855);
+\draw[wall] (7.92,1.235) -- (8.015,-1.9);
+\draw[wall] (5.545,0.855) -- (3.93,0.855);
+\draw[wall] (7.79,1.29) -- (5.652,0.948);
+\node[vtx] at (6.4,0) {};
+\node[vtx] at (7.92,1.235) {};
+\node[vtx] at (5.545,0.855) {};
+\node[vtx] at (8.015,-1.9) {};
+\node[vtx] at (3.93,0.855) {};
+\draw[wall] (5.545,-0.76) -- (6.4,0) -- (6.78,-1.045);
+\node[vtx] at (6.4,0) {};
+\node[lab] at (6.622,0.697) {$E_0$};
+\node[lab] at (7.445,-0.222) {$g_1$};
+\node[slab] at (5.042,0.665) {$g_2$};
+\node[lab,fill=white,inner sep=0.7pt] at (6.312,-0.349) {$u$};
+\node[lab,anchor=west] at (7.92,1.235) {$c_1$: $1$};
+\node[lab,anchor=south] at (5.545,0.931) {$c_2$: $0$};
+\draw[line width=0.6pt] (6.594,-0.229) arc[start angle=-49.64,end angle=135.00,radius=0.30];
+\draw[line width=0.6pt] (5.305,0.855) arc[start angle=180.00,end angle=369.09,radius=0.24];
+\node[lab] at (6.4,-1.71) {(ii)};
+\end{tikzpicture}
+\caption{Two possibilities in Lemma~\ref{lem:pay} for a trivial fragment $E_0$ (dark) with center $u$ and a convex vertex $c_1$. The double line is its loaded
+wall, arcs show angles of at least $180\dg$, and the numbers are the charges of $c_1$ and $c_2$. \textup{(i)} Both links of $E_0$ are reflex at $u$, and $c_2$ has the charge~$1$, too.
+\textup{(ii)} The link $uc_2$ is reflex at $c_2$. Then $c_2$ has the charge~$0$, but only one link of $E_0$ is reflex at $u$.}\label{fig:trivial}
+\end{figure}

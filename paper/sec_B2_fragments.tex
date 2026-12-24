@@ -1,0 +1,225 @@
+%=====================================================================
+\section{Fragments}\label{sec:fragments}
+
+Table~\ref{tab:symbols} lists the main symbols that are used from here on.
+
+\begin{table}[ht]
+\centering\small
+\renewcommand{\arraystretch}{1.1}
+\begin{tabular}{@{}l>{\raggedright\arraybackslash}p{0.60\textwidth}l@{}}
+symbol & meaning & where\\ \hline
+$\alpha(x)$, $\alpha_X(x)$; $t(x)$ & angle at the vertex $x$ in $S$, in $X$; angle of the triangle $t$ at $x$ & \ref{subsec:gluing}\\
+$\tau(C)$ & turning of the boundary curve $C$ & \ref{subsec:gluing}\\
+$F$, $L$, $h$; $w$ & numbers of triangles and links, $h=L-F+1$; weight & \ref{subsec:gluing}, \ref{subsec:demands}\\
+$(S,d)$, $k$ & smallest counterexample with its root, $w(S)=3k+2$ & \ref{sec:smallest}\\
+$(t,J)$, $t'$ & critical pair with $t=(z,a,b)$, $J=(z,a,p)$ and target $p$; triangle behind $zb$ & \ref{subsec:critical}\\
+$V$, $N$ & plain triangle and junction after the flip of a flippable pair & \ref{subsec:critical}\\
+$v(z)$, $\ell(z)$ & number of plain triangles with apex $z$ plus $\ell(z)$; number of loaded walls that end at $z$ & \ref{subsec:count}\\
+$s_1,\dots,s_v$ & plain triangles with a common apex, in the order of the fan & \ref{subsec:count}\\
+$M_j$, $Q$; $A$, $Z$, $\Zo$ & components at a hub; components at a reflex pair, $Z=\Zo\cup\{J,t\}$ & \ref{subsec:count}, \ref{subsec:target}\\
+$X$, $R$ & smallest fragment without $d$ that is not trivial, $R=S-X$ & \ref{subsec:fragments}\\
+$p$; $px$, $py$ & center of $X$; the two links between $X$ and $R$ & \ref{subsec:fragments}\\
+$E_x$, $E_y$; $R_x$, $R_y$ & triangles of $X$ at $px$, $py$; triangles of $R$ at $px$, $py$ & \ref{subsec:fragments}\\
+$y_0$ & the exceptional vertex & \ref{subsec:first}\\
+$(t_1,J_1)$, $t_1'$ & critical pair in $X$ with $t_1=(z_1,a_1,b_1)$, $J_1=(z_1,a_1,q)$ and target $q$; triangle behind $z_1b_1$ & \ref{subsec:pairs}\\
+$a_1u_1$, $E_1$, $g_1$ & exceptional wall, its triangle $E_1=(q,a_1,u_1)$, plain triangle behind $qu_1$ & \ref{subsec:pairs}\\
+$\ch$, $\rho$, $\ell$, $r$ & charge of a vertex, $\ch(u)=2-\rho(u)-\ell(u)+r(u)$ & \ref{subsec:charges}\\
+$\varphi(X)$, $\lambda(X)$, $r(X)$ & numbers of links of plain triangles of $X$: flippable ones inside $X$, those that lead out of $X$; sum of all $r(u)$ & \ref{subsec:charges}\\
+$c_1$, $c_2$; $\alpha_R(c)$ & convex vertices of $X$ other than $p$, or the ends of the wall of a trivial fragment; angle of $R$ at $c$ & \ref{subsec:pay}, \ref{sec:rigid}\\
+$E$, $m$; $S_0$, $G_0$ & triangle in place of $X$, $w(X)=3m+1$; the new complex and its good set & \ref{sec:replace}\\
+$R'$, $S_0'$, $X'$, $S''$ & $R$, $S_0$, $X$ after flips; $S''=R'\cup X'$ & \ref{sec:replace}\\[6pt]
+\end{tabular}
+\caption{The main symbols of Sections~\ref{sec:fragments} to~\ref{sec:end}, with the section in which they are introduced.}
+\label{tab:symbols}
+\end{table}
+
+\subsection{Definition}\label{subsec:fragments}
+Consider all complexes $S'$ that are reached from $S$ by allowed flips. Each of them is a smallest counterexample, so Section~\ref{sec:fans} applies to it. The \emph{fragments} are the following sets of triangles of such complexes $S'$:
+\begin{itemize}
+\item for every hub $p$ of $S'$, the sets $M_1,\dots,M_{v(p)-1}$ and $Q$ of Corollary~\ref{cor:hub};
+\item for every reflex pair of $S'$ with target $p$ and $v(p)\ge1$, the sets $A$ and $Z$ of Corollary~\ref{cor:AZ}.
+\end{itemize}
+The vertex $p$ is the \emph{center} of the fragment. The sets $M_j$ are \emph{inner} fragments, the sets $Q$ are \emph{outer} fragments; $A$ and $Z$ are inner or outer as defined above.
+
+\begin{lemma}\label{lem:fragment}
+Let $X$ be a fragment of $S'$ with center $p$.
+\begin{enumerate}
+\item[(a)] $X$ and $S'-X$ are connected, and there are exactly two links between them. One of them is a link $px$, and the triangle behind it, seen from $X$, is plain with apex $p$. The other one is a link $py$, and the triangle of $S'-X$ behind it is as in
+Table~\ref{tab:fragments}. Here $x\ne y$, and $y=a$ if $X$ is $A$ or $Z$.
+\item[(b)] No triangle of $X$ is plain with apex $p$, and no loaded wall ends at $p$.
+\item[(c)] If the fan of $p$ contains only one triangle $(p,x,y)$ of $X$, then $X$ consists of this triangle alone, and $xy$ is a loaded wall.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+(a) Let $s_1,\dots,s_v$ be the plain triangles with apex $p$. If $X=M_j$ or $X=Q$, the two links are given by Proposition~\ref{prop:apex}(b) and Corollary~\ref{cor:hub}. They end at $p$ and lead to $s_j$ and $s_{j+1}$, or to $s_1$ and $s_v$, where $v\ge2$. For $A$ and $Z$ we have Corollary~\ref{cor:AZ}. Here $px$ is the link that leads to one of the $s_i$.
+Behind $pa$, seen from $A$, there is $J$, and seen from $Z$, there is the triangle of $A$ at $pa$. In all cases $X$ is connected, and $S'-X$ is connected by Corollary~\ref{cor:links}(c). The links $px$ and $py$ are different, so $x\ne y$ by Lemma~\ref{lem:sides}(a).
+
+(b) The triangles $s_1,\dots,s_v$ do not belong to $X$. The second statement is contained in Propositions~\ref{prop:apex}(a) and~\ref{prop:target}(a).
+
+(c) Let $\Delta$ be this triangle. The triangles of $X$ at the links $px$ and $py$ have the vertex $p$, so both are $\Delta$, and $\Delta=(p,x,y)$. Suppose that $xy$ is a link. It leads to a triangle of $X$, so $X-\Delta$ is not empty. The links between $X$ and $S'-X$ are sides of $\Delta$, so all links from $X-\Delta$ to the rest of $S'$ lead to $\Delta$. There is only one, namely $xy$, against
+Lemma~\ref{lem:twolinks}. So $xy$ is a wall, and $X=\{\Delta\}$, because $X$ is connected. By (b), $\Delta$ is not plain, so $xy$ is loaded.
+\end{proof}
+
+\begin{table}[ht]
+\centering\small
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{@{}llcl@{}}
+$X$ & triangles of $X$ at $p$ & $w(X)$ mod $3$ & triangle of $S'-X$ behind $py$\\ \hline
+$M_j$ & one inner interval & $1$ & plain with apex $p$\\
+$Q$ & the first and the last interval & $2$ & plain with apex $p$\\
+$A$, inner & one inner interval & $1$ & $J$\\
+$A$, outer & the first and the last interval & $2$ & $J$\\
+$Z$, inner & one inner interval and $J$ & $2$ & the triangle behind $pa$\\
+$Z$, outer & the first and the last interval, and $J$ & $0$ & the triangle behind $pa$\\[2pt]
+\end{tabular}
+\caption{The fragments with center $p$. For $A$ and $Z$ the intervals are those of Proposition~\ref{prop:target}(b), which are also separated by $J$.}
+\label{tab:fragments}
+\end{table}
+
+We often use the following consequence of (a): \emph{if a connected set of triangles of $S'$ contains a triangle of $X$, but does not contain both triangles at $px$ and does not contain both triangles at $py$, then it lies in $X$.}
+
+A fragment as in (c) is called \emph{trivial}. By the table, every other fragment than an $M_j$ or an inner $A$ has at least two triangles at $p$. So a trivial fragment is an $M_j$ or an inner $A$, and its weight is $2+1+1=4$. A fragment that is not trivial has at least two triangles.
+
+\begin{proposition}\label{prop:trivial}
+Every fragment that does not contain the root $d$ is trivial.
+\end{proposition}
+
+The proof takes the rest of this section and Sections~\ref{sec:charges} to~\ref{sec:replace}. Suppose that the proposition is false. \emph{Up to the end of Section~\ref{sec:replace}, $X$ is a fragment without $d$ that is not trivial, with the smallest number of triangles among all of them, in all complexes $S'$.} As every $S'$ is a smallest counterexample with the same
+root, we may assume that $X$ is a fragment of $S$. Let
+\[
+R=S-X ,
+\]
+so $d$ lies in $R$. We keep the names $p$ for the center and $px$, $py$ for the two links between $X$ and $R$. Let $E_x$ and $R_x$ be the triangles of $X$ and of $R$ at $px$, and $E_y$ and $R_y$ those at $py$. So $R_x$ is plain with apex $p$, and $R_y$ is as in the last column of the table. If $X=A$ or $X=Z$, then
+$t=(z,a,b)$, $J=(z,a,p)$, and $t'$ are the triangles of the reflex pair that defines $X$. In the case $X=A$ we have $R_y=J$, in the case $X=Z$ we have $E_y=J$.
+
+\subsection{Regular vertices}\label{subsec:regular}
+We call a vertex of $X$ \emph{special} if it is $p$, or if it is $a$ and $X=Z$. All other vertices of $X$ are \emph{regular}. If $X$ is outer, $p$ gives two vertices of $X$.
+
+\begin{lemma}\label{lem:regular}
+\begin{enumerate}
+\item[(a)] No triangle of $X$ is plain with a special vertex as its apex, and no loaded wall of $X$ ends at a special vertex. If $X=Z$, then $t$ and $J$ are the only triangles of $X$ with the vertex $a$.
+\item[(b)] Let $u$ be a regular vertex of $X$. The fan of $u$ in $S$ lies in $X$, except perhaps at one of its ends. If $u=x$, the triangle $R_x$ stands there. If $u=y$, there is the triangle $R_y$ in the cases $X=M_j$ and $X=Q$, and there are the triangles $J$ and $t$ in the case $X=A$. None of these triangles is loaded or plain with apex $u$.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+A fan can pass from $X$ to $R$ or back only over $px$ or $py$.
+
+(a) For $p$ this is Lemma~\ref{lem:fragment}(b). Let $X=Z$. The fan of $a$ has the triangle $t$ at one end, because of the wall $ab$. The next triangle, over $za$, is $J$. The next one, over $pa=py$, is $R_y$ and lies in $R$. As $x\ne a$, the link $px$ does not end at $a$, so the fan does not come back to $X$. Hence $X$ contains only the triangles $t$ and $J$ of this fan. The
+triangle $J$ has no wall, and $t$ is plain with apex $z\ne a$.
+
+(b) As $u\ne p$ and $x\ne y$, at most one of the two links $px$, $py$ ends at $u$. So the fan passes between $X$ and $R$ at most once. If it does, then $u=x$ or $u=y$, and the triangles of $R$ stand at one end of the fan; the first of them, seen from $X$, is $R_x$ or $R_y$. The triangle $R_x$ is plain with apex $p$, so it has a wall at $x$, and it is the only one. For $u=y$ and $X=M_j$ or
+$X=Q$ the same holds for $R_y$. If $X=A$, then $y=a$ and $R_y=J$; over $za$ follows $t$, which has the wall $ab$ at $a$ and is the last one. If $X=Z$, then $y=a$ is special. The triangles $R_x$ and, for $M_j$ and $Q$, $R_y$ are plain with apex $p\ne u$, $J$ is a junction, and $t$ is plain with apex $z\ne a$.
+\end{proof}
+
+So all plain triangles whose apex is a regular vertex $u$, and all loaded walls that end at $u$, lie in $X$, and $v(u)$ has the same value for $X$ as for~$S$. Moreover, a regular vertex of $S$ gives only one vertex of $X$.
+
+\begin{lemma}\label{lem:reghubs}
+Let $S'$ be reached from $S$ by allowed flips between triangles of $X$. If a regular vertex $u$ is a hub of $S'$, then all inner fragments $M_j$ with center $u$ lie in $S'-R$ and are trivial.
+\end{lemma}
+\begin{proof}
+Let $X'=S'-R$. The flips change neither $R$ nor the links $px$ and $py$, and $X'$ has as many triangles as $X$. The proof of Lemma~\ref{lem:regular}(b) is also valid for $S'$ and $X'$: it uses only the links $px$, $py$ and the triangles of $R$ behind them. So no triangle of $R$ is plain with apex $u$, and all plain triangles with apex $u$ lie in $X'$.
+As $R$ is connected, it lies in one of the fragments $M_1,\dots,M_{v(u)-1},Q$ with center $u$. Suppose that it does not lie in $Q$. Then $Q$ lies in $X'$, so it does not contain $d$. It is not trivial, and it has fewer triangles than $X$, because it contains no plain triangle with apex $u$. This contradicts the choice of $X$. So $R$ lies in $Q$, and the fragments $M_j$ lie in
+$X'$. They do not contain $d$ and have fewer triangles than $X$. By the choice of $X$, they are trivial.
+\end{proof}
+
+\subsection{The first count}\label{subsec:first}
+There are two ways in which $X$ can fail to be made of trivial fragments. A loaded wall of $X$ is \emph{exceptional} if its triangle is not a trivial fragment $M_j$ of a regular hub. A regular vertex $u$ is \emph{exceptional} if $v(u)=0$. We call both of them \emph{exceptions}.
+
+\begin{lemma}\label{lem:first}
+\begin{enumerate}
+\item[(a)] We have
+\[
+(\text{number of vertices of $X$ at $p$})+[X=Z]+(\text{number of exceptions of $X$})=2 ,
+\]
+where $[X=Z]$ is $1$ if $X=Z$ and $0$ otherwise.
+\item[(b)] So $X$ is not an outer $Z$. If $X$ is $Q$, an outer $A$, or an inner $Z$, it has no exception. If $X$ is $M_j$ or an inner $A$, it has exactly one.
+\item[(c)] A loaded triangle of $X$ that is a neighbor of a junction has an exceptional wall.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+(a) Let $X$ have $f$ plain and $W$ loaded triangles. The walls of $X$ are the $f+W$ walls of $S$ in $X$ and the sides $px$ and $py$. By Lemmas~\ref{lem:parts} and~\ref{lem:euler}, $X$ has as many vertices as walls, that is, $f+W+2$. Let $n_p$ of them come from $p$. In the case $X=Z$, one more vertex is special, namely $a$. It gives one vertex of $X$, because $t$ and $J$
+are the only triangles of $X$ at $a$, by Lemma~\ref{lem:regular}(a), and they are neighbors over $za$. So there are $f+W+2-n_p-[X=Z]$ regular vertices.
+
+By Lemma~\ref{lem:regular}, the apex of every plain triangle in $X$ is regular, and so are the two ends of every loaded wall in $X$; conversely, all plain triangles and loaded walls that are counted in $v(u)$ for a regular vertex $u$ lie in $X$. So the sum of $v(u)$ over the regular vertices is $f+2W$, and
+\[
+\sum_{u\text{ regular}}\bigl(1-v(u)\bigr)=2-n_p-[X=Z]-W .
+\]
+A regular vertex with $v(u)=1$ contributes $0$ to the left side, and an exceptional vertex contributes $1$. A regular hub $u$ contributes $-(v(u)-1)$. By Lemma~\ref{lem:reghubs} for $S'=S$, this is minus the number of trivial fragments $M_j$ with center $u$, and each of them is a loaded triangle in $X$. No loaded triangle belongs to two hubs in this way, because the
+center is the vertex opposite its wall. So all hubs together contribute minus the number of loaded walls in $X$ that are not exceptional. If we add $W$ on both sides, the left side becomes the number of exceptions.
+
+(b) By Table~\ref{tab:fragments}, there are two vertices of $X$ at $p$ if $X$ is outer, and one if $X$ is inner. In the case $X=Z$, the triangle $J$ gives no further vertex at $p$, because it is a neighbor of one of the intervals of $X$: the triangle behind $pz$ lies in $\Zo$, by Proposition~\ref{prop:target}(c).
+
+(c) If the triangle is a trivial fragment $M_j$, its two neighbors are plain, by Lemma~\ref{lem:fragment}(a). It has no third neighbor.
+\end{proof}
+
+If $X$ is $M_j$ or an inner $A$, we write $y_0$ for the exceptional vertex, if the exception is a vertex.
+
+\begin{lemma}\label{lem:stay}
+Let $X$ be $M_j$ or an inner $A$. Carry out a flip as in Lemma~\ref{lem:flips} between two triangles of $X$; in case \textup{(b)} of that lemma let the target of the flippable pair be different from $p$. In the new complex $S'$, the triangles that take the place of those of $X$ form a fragment of the same kind with center $p$.
+It does not contain $d$, is not trivial, and has as many triangles as $X$.
+\end{lemma}
+\begin{proof}
+Let $X'=S'-R$. The two old and the two new triangles form the same quadrilateral, so $X'$ is connected. The flip changes neither $R$ nor the links $px$ and $py$, and $X'$ has as many triangles as $X$. In particular, $d$ is not in $X'$. In $X$ there is no plain triangle with apex $p$. By Lemma~\ref{lem:flips}, there is none in $X'$ either: in case (a)
+the new triangles are junctions, in case (b) they are a junction and a plain triangle whose apex is the target. So $S$ and $S'$ have the same plain triangles with apex $p$, say $s_1,\dots,s_v$, and they lie in $R$. The fan of $p$ is the same as before outside $X'$, that is, before $px$ and after $py$ or vice versa.
+
+Let $X=M_j$. All links between $X'$ and the rest of $S'$ lead to $s_j$ and $s_{j+1}$. So $X'$ is a component of $S'-\{s_1,\dots,s_v\}$, and it contains the interval between $s_j$ and $s_{j+1}$. So it is the fragment $M_j$ of $S'$ with center~$p$.
+
+Let $X$ be an inner $A$. The triangles $t$ and $J$ lie in $R$, and so does $t'$, which lies in $Z$. They are not changed, and neither is any angle in them. So $(t,J)$ is also a reflex pair of $S'$ with the target $p$, and $v(p)\ge1$ is the same. All links between $X'$ and the rest of $S'$ lead to $J$ and to one of $s_1,\dots,s_v$. So $X'$ is a component of $S'-\{s_1,\dots,s_v,J,t\}$, and it contains the triangle behind $pa$. Hence it is
+the fragment $A$ of this pair. It is inner, because the first and the last triangle of the fan of $p$ lie in $R$, as before.
+
+As $X$ is not trivial, it has at least two triangles, and so has $X'$. So $X'$ is not trivial.
+\end{proof}
+
+So everything that we prove about $X$ also holds for the new fragment, and we denote it by $X$ again.
+
+\subsection{Critical pairs in \texorpdfstring{$X$}{X}}\label{subsec:pairs}
+We say that a critical pair $(t_1,J_1)$ lies in $X$ if $t_1$ and $J_1$ are triangles of $X$. We write
+\[
+t_1=(z_1,a_1,b_1),\qquad J_1=(z_1,a_1,q),
+\]
+so $z_1$ is the apex of $t_1$ and $q$ is the target. The triangle behind $z_1b_1$ is denoted by $t_1'$.
+
+\begin{lemma}\label{lem:pairs}
+Let $(t_1,J_1)$ be a critical pair in $X$ with target $q$, and not the pair $(t,J)$ that defines $X$ in the case $X=Z$. Then $X$ is $M_j$ or an inner $A$, and one of the following holds.
+\begin{enumerate}
+\item[\al] The target $q$ is the exceptional vertex $y_0$.
+\item[\be] The exception is a loaded wall $a_1u_1$. Its triangle is $E_1=(q,a_1,u_1)$, the neighbor of $J_1$ behind $qa_1$, and the triangle $g_1$ behind $qu_1$ is plain with apex $q$. If $q=p$, then $X$ is an inner $A$, $u_1=x$, and $g_1=R_x$.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+\step{The target is regular or $p$.} Otherwise $X=Z$ and $q=a$. By Lemma~\ref{lem:regular}(a), $J$ is the only junction in $X$ with the vertex $a$, so $J_1=J$, and $t_1$ is the triangle behind the side of $J$ opposite $a$, which is $zp$. But the triangle behind $zp$ is a junction, by Lemma~\ref{lem:behind}.
+
+\step{The case $v(q)=0$.} Then $q\ne p$, because $v(p)\ge1$ for the center of a fragment. So $q$ is regular, and it is an exceptional vertex. By Lemma~\ref{lem:first}(b), $X$ is $M_j$ or an inner $A$, and $q=y_0$. This is \al. From now on let $v=v(q)\ge1$, and let $s_1,\dots,s_v$ be the plain triangles with apex $q$; by Proposition~\ref{prop:target}(a) no loaded wall ends at $q$.
+
+\step{Two fragments with center $q$.} If $(t_1,J_1)$ is a flippable pair, we flip $z_1a_1$. Lemma~\ref{lem:flips}(b) gives a new complex $S'$ with the plain triangle $V=(q,a_1,b_1)$ and the junction $N=(q,b_1,z_1)$. Let $X'=S'-R$ and $s_0=V$. The plain triangles with apex $q$ in $S'$ are $s_0,\dots,s_v$, so $q$ is a hub of $S'$. The links $qb_1$ and $qa_1$ of
+$V$ lead to the two intervals beside $V$. These are not both the first and the last interval, because $v+1\ge2$. So they lie in different fragments with center $q$. Let $Z_1$ be the one that contains $N$, and $A_1$ the other one.
+
+If $(t_1,J_1)$ is a reflex pair, let $S'=S$, $X'=X$, and $s_0=J_1$, and let $A_1$ and $Z_1$ be the fragments $A$ and $Z$ of this pair. So $Z_1$ contains $J_1$ and $t_1$.
+
+In both cases $A_1$ and $Z_1$ are disjoint, and they contain none of $s_1,\dots,s_v$. The set $A_1$ contains the triangle behind $qa_1$, seen from $s_0$, and it does not contain $s_0$. The set $X'$ contains $s_0$, it has as many triangles as $X$, and it does not contain $d$. By the choice of $X$, every fragment of $S'$ that lies in $X'$ and is not equal to $X'$ is trivial. We draw two conclusions.
+\begin{gather}
+\text{If $Z_1$ lies in $X'$, then $(t_1,J_1)$ is a reflex pair and $Z_1=X$.}\label{eq:Zone}\\
+\text{If $A_1$ lies in $X'$, then \be{} holds, except perhaps for its last sentence.}\label{eq:Aone}
+\end{gather}
+For \eqref{eq:Zone}: $Z_1$ contains a junction, $N$ or $J_1$, so it is not trivial, and $Z_1=X'$. If the pair is flippable, this is not true, because $V$ lies in $X'$ and not in $Z_1$.
+
+For \eqref{eq:Aone}: $A_1$ does not contain $s_0$, so it is trivial. It consists of one triangle $E_1=(q,a_1,u_1)$ with a loaded wall $a_1u_1$ and the links $qa_1$ and $qu_1$. By Lemma~\ref{lem:fragment}(a), the triangle $g_1$ behind $qu_1$ is plain with apex $q$. It is not $s_0$, because $s_0$ and $E_1$ are the two triangles at $qa_1$, so $u_1$ is not a vertex of $s_0$ by Lemma~\ref{lem:sides}(b). So $g_1$ is one of $s_1,\dots,s_v$. The flip has not changed $E_1$ and $g_1$, so in $S$, too, $E_1$ lies in $X$ and is the neighbor of $J_1$ behind $qa_1$. As $J_1$ is a junction, $a_1u_1$ is exceptional by Lemma~\ref{lem:first}(c), and by Lemma~\ref{lem:first}(b) $X$ is $M_j$ or an inner $A$ and has no other exception.
+
+\step{The case that $q$ is regular.} By Lemma~\ref{lem:regular}(b), $s_1,\dots,s_v$ lie in $X$, and the flip does not change them. As $s_1$ does not lie in $Z_1$, \eqref{eq:Zone} shows that $Z_1$ does not lie in $X'$. So $Z_1$ contains a triangle of $R$. Now $R$ is connected and contains none of the triangles that we take out to obtain $A_1$ and $Z_1$, namely $s_0,\dots,s_v$ and, for a
+reflex pair, $t_1$. So all of $R$ lies in $Z_1$, and $A_1$ lies in $X'$. By \eqref{eq:Aone}, this is \be.
+
+\step{The case $q=p$.} By Lemma~\ref{lem:fragment}(b), $s_1,\dots,s_v$ lie in $R$, and $R_x$ is one of them. If $X$ is $M_j$ or $Q$, then $R_y$ is one of them, too. If $X$ is $A$ or $Z$, then $J$ is one of the two triangles at $py$. In this case $J_1\ne J$: for $X=A$ because $J$ lies in $R$, and for $X=Z$ because $J_1=J$ and $q=p$ would give $t_1=t$, the triangle behind the side $za$ of $J$ opposite $p$, and
+this pair was excluded. So the flip does not change $J$. Moreover, $s_0\ne J$, because $s_0$ is $J_1$ or the plain triangle $V$. By the remark after Table~\ref{tab:fragments}, which also holds for $S'$ and $X'$, we have:
+\begin{equation}\label{eq:stays}
+\parbox{0.85\textwidth}{A connected set of triangles of $S'$ that contains a triangle of $X'$ and none of $s_1,\dots,s_v$ lies in $X'$, unless $X$ is $A$ or $Z$ and the set contains $J$.}
+\end{equation}
+
+\emph{$Z_1$ does not lie in $X'$.} Suppose that it does. By \eqref{eq:Zone}, we have a reflex pair and $Z_1=X$. The triangle $\Delta$ behind $pa_1$, seen from $J_1$, lies in $A_1$, so it lies in $R$, and $pa_1$ is $px$ or $py$. By Proposition~\ref{prop:target}(b) for $(t_1,J_1)$, $\Delta$ is none of $s_1,\dots,s_v$. So $pa_1=py$, $X$ is neither $M_j$ nor $Q$, and one of $J_1$ and $\Delta$ is $J$. As
+$J_1\ne J$, we have $\Delta=J$ and $X=A$. By Corollary~\ref{cor:AZ}, $w(Z_1)\not\equiv1$, so $X$ is an outer $A$, $w(X)\equiv2$, and $Z_1$ is inner. The interval of the fan of $p$ between $J$ and one end of the fan lies in the outer $A$, and $J_1$ is its triangle next to $J$. So between $J_1$ and this end of the fan there is none of $s_1,\dots,s_v$. This is the side of $J_1$ over $pz_1$. So
+$Z_1$ contains the first or the last interval for the pair $(t_1,J_1)$, and it is outer, a contradiction.
+
+\emph{$A_1$ lies in $X'$.} The set $Z_1$ contains $N$ or $J_1$, which is in $X'$, and none of $s_1,\dots,s_v$. As it does not lie in $X'$, \eqref{eq:stays} shows that $X$ is $A$ or $Z$ and that $Z_1$ contains $J$. So $A_1$ does not contain $J$. Let $\Delta$ be the triangle behind $pa_1$, seen from $s_0$. It lies in $A_1$, so it is neither $J$ nor one of $s_1,\dots,s_v$. If it did not lie in
+$X'$, then $pa_1$ would be $px$, with $\Delta=R_x$, or $py$, and then one of $s_0$ and $\Delta$ would be $J$. Both are impossible. So $A_1$ contains the triangle $\Delta$ of $X'$, and it lies in $X'$ by \eqref{eq:stays}.
+
+Now \eqref{eq:Aone} gives \be, and $X$ is an inner $A$. The link $pu_1$ leads from $E_1$ in $X$ to $g_1$ in $R$. It is not $py$, because $R_y=J$ is a junction and $g_1$ is plain. So it is $px$, that is, $u_1=x$ and $g_1=R_x$.
+\end{proof}

@@ -1,0 +1,33 @@
+%=====================================================================
+\section{The end of the proof}\label{sec:end}
+
+Now $X$ is no longer needed. By Proposition~\ref{prop:trivial}, in $S$ and in every complex reached from $S$, every fragment that does not contain the root $d$ is trivial. We use both counts once more, now for all of $S$. Recall that a trivial fragment with center $p$ is a single triangle $(p,x,y)$ with the loaded wall $xy$, and that it is an $M_j$ or an inner $A$.
+
+\begin{lemma}\label{lem:endcount}
+For every vertex $u$ of $S$ we have $v(u)\ge1$, and every loaded triangle of $S$ is a fragment $M_j$ of a hub of $S$. In particular, no loaded triangle is a neighbor of a junction.
+\end{lemma}
+\begin{proof}
+Let $u$ be a hub of $S$. Its fragment $Q$ is not trivial, so it contains $d$. Hence $M_1,\dots,M_{v(u)-1}$ do not contain $d$, and they are trivial. Let $e$ be the number of loaded walls of $S$ and $f$ the number of its other walls. In the sum of $v(u)$ over all vertices, each of the $f$ plain triangles is counted once, at its apex, and each loaded wall is counted twice, at its two ends. There are as many vertices as walls. So
+\[
+\sum_u\bigl(1-v(u)\bigr)=(f+e)-(f+2e)=-e .
+\]
+On the left side, a hub contributes $-(v(u)-1)$, and this is minus the number of its fragments $M_j$. Each of these is one loaded triangle, and no loaded triangle is counted for two hubs, because the hub is the vertex opposite its loaded wall. Hence the hubs together contribute at least $-e$, and all other vertices contribute $1-v(u)\in\{0,1\}$. So there is equality: every loaded triangle is
+an $M_j$ of a hub, and $v(u)\ge1$ for all $u$. By Corollary~\ref{cor:hub}, the neighbors of a loaded triangle are then two of the plain triangles whose apex is the hub.
+\end{proof}
+
+\begin{lemma}\label{lem:endpairs}
+There is no critical pair in $S$.
+\end{lemma}
+\begin{proof}
+Let $(t,J)$ be a critical pair with $t=(z,a,b)$, $J=(z,a,p)$. By Lemma~\ref{lem:endcount}, $v(p)\ge1$. In both cases below we show that the triangle behind the link $pa$ of $J$ is a trivial fragment $(p,a,u)$. So it is a loaded triangle of $S$ and a neighbor of the junction $J$, against Lemma~\ref{lem:endcount}.
+
+Let $(t,J)$ be a flippable pair. Flip $za$ as in Lemma~\ref{lem:flips}(b), and let $S'$ be the new complex. By Proposition~\ref{prop:target}(a), $v(p)$ is the number of plain triangles with apex $p$, and in $S'$ there is one more, $V=(p,a,b)$. So $p$ is a hub of $S'$. The triangle $V$ lies between two intervals of the fan of $p$, one over $pb$, which contains the junction $N$, and one over $pa$. The fragment with center $p$ that contains $N$ is not trivial, so it
+contains $d$. The fragment $Q$ is not trivial either, so it also contains $d$. So the two are the same, and $N$ lies in $Q$. If the interval over $pa$ also belonged to $Q$, the two intervals beside $V$ would be the first and the last one, and $V$ would be the only plain triangle with apex $p$. But $p$ is a hub. So the interval over $pa$ belongs to an $M_j$, which does not contain $d$ and is trivial. This $M_j$ is the triangle behind $pa$, and it was not changed by the flip.
+
+Let $(t,J)$ be a reflex pair. The fragment $Z$ contains the junction $J$. So it is not trivial and contains $d$. The fragment $A$ has no triangle in common with $Z$. So $A$ does not contain $d$ and is trivial. By Proposition~\ref{prop:target}(c), $A$ contains the triangle behind $pa$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:complex}]
+By Lemma~\ref{lem:second}, the sum of the charges of $S$ is $\varphi(S)+r(S)$. By Lemmas~\ref{lem:counted} and~\ref{lem:endpairs}, only the triangle $t_1=d$ can contribute to $\varphi(S)$ and $r(S)$. If $d$ is plain and not reflex, it contributes at most $2$ to $\varphi(S)$, one for each of its links, and nothing to $r(S)$. If $d$ is plain and reflex, its links are not flippable, and it contributes at most $2$ to $r(S)$, one for each
+of its neighbors. So the sum of the charges is at most $2$. But $S$ has at least three convex vertices by Lemma~\ref{lem:convex}, each of them has a charge of at least $1$ by \eqref{eq:convexcharge}, and no charge is negative by Lemma~\ref{lem:nonneg}. This contradiction proves the theorem.
+\end{proof}

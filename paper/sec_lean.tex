@@ -1,0 +1,26 @@
+%=====================================================================
+\section{Formal verification}\label{sec:lean}
+
+Theorem~\ref{thm:main} has been proved in Lean~4 \cite{Lean4} with the library Mathlib \cite{Mathlib}. In words, the formal statement says the following.
+\begin{quote}
+Let $P$ be a compact subset of the plane that is the closure of its interior and whose boundary is the union of $h+1$ pairwise disjoint simple polygons with $n$ vertices altogether; vertices with an angle of $180\dg$ are allowed and counted. Then there is a set of at most $\floor{(n+h)/3}$ vertices of these polygons such
+that every point $x$ of $P$ is joined to one of them by a segment contained in~$P$.
+\end{quote}
+It is not assumed that $P$ is connected. If $P$ is connected, one of the polygons is the outer one, the other $h$ are the holes, and this is Theorem~\ref{thm:main}. If $P$ is not connected, $h$ is the number of the boundary polygons minus one, and not the number of holes.
+
+Nothing in the formal proof is left open. It uses only the three standard axioms of Lean, \texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}, and Lean's separate checker \texttt{leanchecker} has replayed all of its files. What is left for a reader to judge is whether the formal statement says the same as Theorem~\ref{thm:main}. For this it is enough to read one short file, \texttt{lean/Challenge.lean}, in the repository
+\begin{center}
+\url{https://github.com/Nicholas-Amirsoleimani/vertex-guards-polygons-holes}\,.
+\end{center}
+This file contains the definitions and the statement. The repository also contains small programs that test Theorem~\ref{thm:main} and the construction of Theorem~\ref{thm:complex} on examples; the proof does not depend on them.
+
+Lean verifies the theorem, but not every sentence of this paper. The formal proof has two halves, which meet in a statement like Theorem~\ref{thm:complex}. The first half corresponds to Section~\ref{sec:polygons}, and the second one follows Sections~\ref{sec:complexes} and~\ref{sec:smallest} to~\ref{sec:end}. The formal proof differs from the text mainly in the following places.
+\begin{itemize}
+\item \emph{There are no surfaces.} The sides of the triangles are the elements of a finite set, and the gluing is a map on this set. In place of (C1), a formal complex $S$ is connected and satisfies $L(S)+2\le F(S)+b$, where $b$ is the number of its boundary curves. Condition (C2) is not assumed, but proved.
+So Lemma~\ref{lem:parts} has another proof there, without the Jordan curve theorem and without the classification of surfaces.
+\item \emph{The angles after a flip.} Theorem~\ref{thm:complex} is proved for every rule that gives the two new triangles positive angles such that the angle at every vertex stays the same. The angles of a quadrilateral in the plane are used only for polygons.
+\item \emph{Triangulations.} In the proof of Lemma~\ref{lem:triangulation}, one triangle after another is taken off at the boundary. No largest set of diagonals is chosen.
+\item \emph{One more kind of fragment.} The formal definition of a fragment $X$ also admits the case that only one triangle lies outside $X$; this would be a fragment at the apex of a single plain triangle. In this paper it does not occur, because a hub is the apex of at least two plain triangles. The formal proof excludes it by counting convex vertices.
+\item \emph{The charge of $y_0$.} In the proof of Lemma~\ref{lem:vertexcase}, we treat one and two reflex pairs separately to obtain \eqref{eq:yzero}. The formal proof shows for both cases together that $\rho(y_0)$ and the number of reflex pairs have a sum of at most~$2$.
+\item \emph{The boundary curves of $S_0$.} In the proof of Lemma~\ref{lem:newcomplex}, the turning of the new curve is computed from the sum of all turnings, and not by \eqref{eq:newturning}.
+\end{itemize}

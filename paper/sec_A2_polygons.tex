@@ -1,0 +1,76 @@
+%=====================================================================
+\section{From complexes to polygons}\label{sec:polygons}
+
+In this section we derive Theorem~\ref{thm:main} from Theorem~\ref{thm:complex}. Let $P$ be a polygon with $n$ vertices and $h\ge0$ holes. A
+\emph{diagonal} of $P$ is a segment between two vertices of $P$ whose open part lies in the interior of $P$.
+
+\begin{lemma}\label{lem:triangulation}
+$P$ can be divided by diagonals into triangles of positive area whose vertices are vertices of $P$, such that no vertex of $P$ lies in the open part of a side of a triangle, and any two
+triangles have a whole side, a vertex, or nothing in common.
+\end{lemma}
+
+We call such a division a \emph{triangulation} of $P$. The lemma is well known. We give a proof because three or more vertices of $P$ may lie on a line.
+
+\begin{proof}
+Choose as many diagonals as possible such that no two of their open parts meet. In this proof, a \emph{segment} is an edge of $P$ or a chosen diagonal. The open part of a segment contains no vertex of $P$, and different segments have disjoint open parts. Let $f$ be a connected component of the
+interior of $P$ without the chosen diagonals. The boundary of $f$ lies in the union of the segments. So \emph{a connected set in the plane that meets $f$ but no segment lies in $f$.} We show that $f$ is the inside of a triangle whose sides are segments.
+
+\step{A vertex on the boundary of $f$.} Let $x$ be an extreme point of the convex hull of the closure of $f$. It lies on the boundary of $f$. It is not in the open part of a segment, because $f$ contains all points close to such a point on at least one side of the segment, and
+the point would be the midpoint of two points of the closure of $f$. So $x$ is a vertex of $P$. The segments that end at $x$, among them two edges of $P$, divide a small disk around $x$ into sectors, and $f$ contains at least one of them. The angle of this sector is less than $180\dg$, otherwise $x$ would again be
+the midpoint of two points of the closure of $f$. Let $xa$ and $xb$ be the segments that bound the sector. They have different directions, so $\Delta=xab$ is a triangle of positive area.
+
+\step{The triangle $\Delta$ is empty.} Let $D$ be $\Delta$ without the sides $xa$ and $xb$; the open side $ab$ belongs to $D$. If $D$ contains a vertex of $P$, let $c$ be one with the greatest distance $\delta$ from the line $ab$. If not, let $\delta=0$. Let $D'$ be the set of all points of $D$ whose distance from the line $ab$ is
+greater than $\delta$. It contains no vertex of $P$. We claim that no segment meets $D'$.
+
+Suppose that a segment $e$ contains a point $m$ of $D'$. The ends of $e$ are not in $D'$, so $e$ leaves $D'$ in both directions from $m$. Let $m_1$ and $m_2$ be the first points outside $D'$ in these directions. The closure of $D'$ is a triangle with two sides on $xa$ and $xb$, and the third one lies on a line $g$ parallel to
+$ab$. The point $m_i$ is not $x$, since no segment enters the sector at $x$. It is not in the open part of $xa$ or $xb$, since different segments have disjoint open parts, which contain no vertices. If it is $a$ or $b$, then $\delta=0$ and $g$ is the line $ab$. So in any case both $m_1$ and $m_2$ lie on
+$g$, and so does $m$, which lies between them. This contradicts the definition of $D'$.
+
+As $D'$ is connected and meets $f$ close to $x$, it lies in $f$. If there was a vertex $c$, the open segment $xc$ lies in $D'$, so in $f$. Hence $xc$ is a diagonal, and we could have chosen it in addition to the others, a contradiction. So $D$ contains no vertex of $P$, $\delta=0$, and the inside of $\Delta$ lies in $f$.
+
+\step{The side $ab$ is a segment.} Suppose not. If a segment $e$ contains a point of the open side $ab$, it has no end there, and it does not meet the inside of $\Delta$. So it lies along $ab$ and contains $ab$, and $e=ab$, since its open part contains no vertex. This was excluded, so no segment meets the open side $ab$. Hence $D$ lies in $f$, and
+$ab$ is a diagonal that we could have chosen in addition to the others, a contradiction. So all sides of $\Delta$ are segments. The connected set $f$ meets the inside of $\Delta$ and none of its sides, so $f$ is the inside of $\Delta$.
+
+\step{The division.} As $P$ is the closure of its interior, these finitely many triangles cover $P$. No vertex of $P$ lies in the open part of a side. The insides of two of the triangles are disjoint, so their intersection is a convex set that lies in the sides of both. Two different segments have at most a common end. So the intersection is
+a common side, a common vertex, or empty.
+\end{proof}
+
+\begin{lemma}\label{lem:triangulation-complex}
+Let $T$ be a triangulation of $P$. If we glue the triangles of $T$ along their common sides, we obtain a complex $S$ whose vertices, walls, and boundary curves are those
+of $P$. The outer curve is the outer polygon, every hole curve has turning exactly $-360\dg$, and $h(S)=h$. Without demands, $w(S)=n+h$. If a flippable link of $S$ is
+flipped, the result is the complex of the triangulation in which this diagonal is replaced by the other diagonal of a strictly convex quadrilateral.
+\end{lemma}
+\begin{proof}
+\step{The surface.} The boundary polygons are disjoint, so close to a boundary point $m$ the boundary is one path through $m$. Only one side of it belongs to $P$; otherwise $m$ would be an interior point of $P$. So the closures of two connected components of the interior of $P$ have no common point $m$. As $P$ is connected and is the closure of its interior, the interior is connected, too. It does not meet the boundary polygons, it is bounded, and each of the polygons belongs to its boundary. So it
+lies inside the outer polygon and outside every hole, and no hole lies inside another one. Hence $P$ consists of all points that lie in or on the outer polygon and not inside a hole. As a surface, it is a sphere without $h+1$ open disks, namely the outside of the outer polygon and the insides of the holes.
+
+\step{The gluing.} The sides of the triangles are edges and diagonals of $P$. An edge of $P$ is a side of one triangle, and a diagonal is a side of two, one on each side of it. So if we glue the triangles along common sides, the walls are the edges of $P$. At a vertex $x$ of $P$, which lies on only one boundary polygon, the triangles fill the angle of $P$ one after the other, from
+one edge to the other. So they form one fan, which does not close up, and the glued surface is $P$ itself. This gives (C1) and (C2), and the vertices and boundary curves are those of $P$. The angle $\alpha(x)$ is the angle of $P$ at $x$, which is less than $360\dg$: this is (C3).
+
+\step{The turning.} A simple polygon with $m$ vertices has inner angles with the sum $180\dg(m-2)$. So for a hole with $m$ vertices the angles of $P$ add up to $360\dg m-180\dg(m-2)=180\dg(m+2)$, and the turning is $180\dg m-180\dg(m+2)=-360\dg$. This is (C4), if the outer polygon is the outer curve. By Lemma~\ref{lem:euler}, the number of boundary curves is
+$h(S)+1$, so $h(S)=h$. As $S$ has $n$ vertices, we get $w(S)=n+h$.
+
+\step{Flips.} Let $xy$ be a flippable link between $(x,y,z)$ and $(x,y,z')$. These two triangles lie in $P$ on the two sides of $xy$, and together they are, up to its size, the quadrilateral that we used in the definition of a flip. It is strictly convex. So the open segment $zz'$ lies inside it, hence in the interior of $P$, and it meets no diagonal
+of the triangulation except $xy$. So we may replace $xy$ by $zz'$. The sides of the new triangles are again edges and diagonals of $P$ with disjoint open parts, and we get a triangulation as in the last step of the proof of Lemma~\ref{lem:triangulation}.
+\end{proof}
+
+\begin{lemma}\label{lem:sight}
+Let $T$ be a triangulation of $P$ and $G$ a set of vertices of $P$. If a triangle $t$ of $T$ is hit or supported by $G$, then every point of $t$ is
+seen from a vertex in $G$.
+\end{lemma}
+\begin{proof}
+If $G$ contains a vertex of $t$, this vertex sees all of $t$. Now let $t$ be supported and not hit; see Figure~\ref{fig:support}.
+
+(S1) Let $t=(x,y,z)$, let $xy$ be flippable, and let the triangle $(x,y,z')$ behind it be hit. As $x$ and $y$ are not in $G$, $z'$ is. The two triangles form a convex quadrilateral that lies in $P$, so $z'$ sees all of $t$.
+
+(S2) Let $t=(c,a,b)$, let $ca$ and $cb$ be reflex at $c$, and let the triangles $t_1=(c,a,g)$ behind $ca$ and $t_2=(c,b,g')$ behind $cb$ be hit. As $a$, $b$, $c$ are not in $G$, both $g$ and $g'$ are. Let $q$ be a point of $t$. If $q$ lies on the side $ca$, then $g$ sees $q$ in $t_1$. If $q$ lies on $cb$, then $g'$ sees
+$q$ in $t_2$. Otherwise we turn around $c$ from the ray $cg$ over the rays $ca$, $cq$, $cb$ to the ray $cg'$. The whole angle is $t_1(c)+t(c)+t_2(c)\le\alpha(c)<360\dg$. So the angle from $cg$ to $cq$ or the angle from $cq$ to $cg'$ is less than $180\dg$. By symmetry, let it be the first one. Then the ray
+from $c$ through $a$ lies inside the angle $gcq$, which is less than $180\dg$, so it meets the segment $gq$ in a point~$e$. As $ca$ is reflex at $c$, we have $t_1(a)+t(a)<180\dg$. So the ray from $a$ through $c$ lies inside the angle between $ag$ and $aq$, which is less than $180\dg$, too, and it meets the segment $gq$. The
+segment $gq$ has only one point on the line $ca$, because $g$ and $q$ lie on different sides of it. So $e$ lies on both rays, that is, on the side $ca$ of $t$. Hence the segment $ge$ lies in $t_1$ and the segment $eq$ lies in $t$, and $g$ sees $q$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Take a triangulation of $P$, its complex $S$ without demands, and any triangle as the root. By Lemma~\ref{lem:triangulation-complex}, $w(S)=n+h$. By Theorem~\ref{thm:complex}, $S$ has after some
+allowed flips a good set $G$ of at most $\floor{(n+h)/3}$ vertices, and after these flips $S$ is still the complex of a triangulation of $P$. By (G1) and (G2) all its triangles are hit or
+supported, so by Lemma~\ref{lem:sight} the set $G$ guards $P$.
+\end{proof}

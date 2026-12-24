@@ -1,0 +1,45 @@
+% computed by figures.py; do not edit
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}
+\fill[lightq] (6.6,0) -- (7.7,3.85) -- (6.05,2.2) -- cycle;
+\fill[lightq] (-0.55,4.4) -- (1.1,1.65) -- (1.1,3.3) -- cycle;
+\fill[hole] (1.1,1.65) -- (1.1,3.3) -- (2.75,3.3) -- (2.2,1.65) -- cycle;
+\fill[hole] (4.4,1.65) -- (4.4,3.85) -- (6.05,2.2) -- cycle;
+\draw[link] (0,0) -- (1.1,1.65);
+\draw[link] (0,0) -- (2.2,1.65);
+\draw[link] (6.6,0) -- (2.2,1.65);
+\draw[link] (6.6,0) -- (4.4,1.65);
+\draw[link] (6.6,0) -- (6.05,2.2);
+\draw[link] (7.7,3.85) -- (4.4,3.85);
+\draw[link] (7.7,3.85) -- (6.05,2.2);
+\draw[link] (3.85,5.5) -- (1.1,3.3);
+\draw[link] (3.85,5.5) -- (2.75,3.3);
+\draw[link] (3.85,5.5) -- (4.4,3.85);
+\draw[link] (-0.55,4.4) -- (1.1,1.65);
+\draw[link] (-0.55,4.4) -- (1.1,3.3);
+\draw[link] (2.75,3.3) -- (4.4,1.65);
+\draw[link] (2.75,3.3) -- (4.4,3.85);
+\draw[link] (2.2,1.65) -- (4.4,1.65);
+\draw[wall] (0,0) -- (6.6,0) -- (7.7,3.85) -- (3.85,5.5) -- (-0.55,4.4) -- cycle;
+\draw[wall] (1.1,1.65) -- (1.1,3.3) -- (2.75,3.3) -- (2.2,1.65) -- cycle;
+\draw[wall] (4.4,1.65) -- (4.4,3.85) -- (6.05,2.2) -- cycle;
+\node[vtx] at (6.6,0) {};
+\node[vtx] at (7.7,3.85) {};
+\node[vtx] at (-0.55,4.4) {};
+\node[vtx] at (1.1,1.65) {};
+\node[vtx] at (1.1,3.3) {};
+\node[vtx] at (2.75,3.3) {};
+\node[vtx] at (2.2,1.65) {};
+\node[vtx] at (6.05,2.2) {};
+\node[grd] at (0,0) {};
+\node[grd] at (3.85,5.5) {};
+\node[grd] at (4.4,1.65) {};
+\node[grd] at (4.4,3.85) {};
+\node[slab] at (0.55,3.117) {$t_1$};
+\node[slab] at (6.783,2.017) {$t_2$};
+\end{tikzpicture}
+\caption{A polygon with $n=12$ vertices and $h=2$ holes (hatched), cut into $n+2h-2=14$ triangles by dashed
+diagonals. No four vertices hit all $14$ triangles. The $\floor{(n+h)/3}=4$ black vertices hit all but the two gray ones, and these are supported: $t_1$ as in
+\textup{(S1)}, $t_2$ as in \textup{(S2)} of Figure~\ref{fig:support}. So guards at the black vertices see the whole polygon.}\label{fig:polygon}
+\end{figure}

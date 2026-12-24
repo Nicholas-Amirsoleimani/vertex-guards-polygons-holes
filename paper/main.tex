@@ -1,0 +1,192 @@
+\documentclass[11pt]{amsart}
+
+\usepackage{amssymb}
+\usepackage{array}
+\usepackage{tikz}
+\usetikzlibrary{calc,arrows.meta,patterns}
+\usepackage[margin=1in]{geometry}
+\usepackage[hidelinks]{hyperref}
+\emergencystretch=1em
+
+% ------------------------------------------------------------ statements
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\numberwithin{equation}{section}
+
+% ------------------------------------------------------------ macros
+\newcommand{\floor}[1]{\left\lfloor #1\right\rfloor}
+\newcommand{\dg}{^\circ}                       % 180\dg
+\newcommand{\al}{\textup{($\alpha$)}}
+\newcommand{\be}{\textup{($\beta$)}}
+\newcommand{\Zo}{Z^{-}}                        % Z without J and t
+\newcommand{\step}[1]{\smallskip\noindent\emph{#1}}
+\DeclareMathOperator{\ch}{ch}                  % charge
+% the only open place is the date
+
+% styles shared by all figures
+\definecolor{lightq}{gray}{0.90}
+\definecolor{darkq}{gray}{0.72}
+\tikzset{
+  wall/.style={line width=0.9pt,line cap=round,line join=round},
+  link/.style={line width=0.45pt,dash pattern=on 2.2pt off 1.6pt},
+  sight/.style={line width=0.6pt,-{Stealth[length=4.5pt]}},
+  hole/.style={pattern=north east lines,pattern color=black!35},
+  grd/.style={circle,fill=black,draw=black,line width=0.4pt,inner sep=0pt,minimum size=4.2pt},
+  vtx/.style={circle,fill=white,draw=black,line width=0.5pt,inner sep=0pt,minimum size=3.4pt},
+  lab/.style={font=\footnotesize,inner sep=3.5pt},
+  slab/.style={font=\scriptsize,inner sep=1pt},
+}
+\begin{document}
+
+\title[Vertex guards in polygons with holes]{A proof of the vertex guard conjecture for polygons with holes}
+\author{Nicholas Amirsoleimani}
+\address{Independent researcher}
+\email{namir@berkeley.edu}
+\date{23 December 2026}
+\subjclass[2020]{Primary 68U05; Secondary 05C10, 05C69, 52C99}
+\keywords{Art gallery theorem, polygon with holes, vertex guards, triangulation, flip, discharging}
+
+\begin{abstract}
+We prove that every polygon with $n$ vertices and $h$ holes can be guarded by
+$\floor{(n+h)/3}$ guards placed at vertices. This is Conjecture~5.1 in O'Rourke's 1987
+book, usually attributed to Shermer. To our knowledge, it was previously known for $h\le1$
+and for orthogonal polygons, but not in general for $h\ge2$. There are examples with holes
+that need this many guards. As in the classical case $h=0$, we triangulate the polygon.
+But for polygons with holes, there may be no way to pick $\floor{(n+h)/3}$ vertices so
+that every triangle has one of them as a vertex. So we allow two things: flipping
+diagonals, and leaving a triangle with no guard at its own vertices if guards at the
+vertices of neighboring triangles see all of it. We work with triangles glued along sides.
+They have angles, but no coordinates. In a smallest counterexample, we look at the pieces
+joined to the rest along only two diagonals that share an endpoint. A discharging argument
+shows that a smallest such piece, apart from single triangles, has exactly three convex
+vertices, so a single triangle can take its place. The proof does not depend on any
+computation, and the theorem has been verified in the proof assistant Lean.
+\end{abstract}
+
+\maketitle
+
+%=====================================================================
+\section{Introduction}\label{sec:intro}
+
+Like \cite{Ami26}, this paper began with a game. In \emph{No Dark Corners} (\url{https://nodarkcorners.app}), a puzzle game I make, you place a few lanterns to light up a whole
+room. The game is based on the art gallery problem, with lanterns instead of guards. Many of its rooms have pillars, making them polygons with holes.
+
+\subsection{The question}\label{subsec:question}
+A \emph{polygon with $h$ holes} is a bounded, connected set $P$ in the plane that equals the
+closure of its interior and whose boundary consists of $h+1$ pairwise disjoint simple polygons:
+an outer polygon and $h$ \emph{holes} inside it. So the holes do not touch each other or the
+outer polygon. We write $n$ for the total number of vertices, including those of the holes. A
+vertex may have an angle of exactly $180\dg$. A guard at a point $g$ of $P$ \emph{sees} a point
+$x$ if the segment $gx$ lies in $P$; the segment may touch the boundary. A set of points
+\emph{guards} $P$ if every point of $P$ is seen from one of them. Guards at vertices are called
+\emph{vertex guards}.
+
+The art gallery problem asks how many guards are needed in the worst case. For polygons without
+holes, the answer is $\floor{n/3}$, and the guards can be placed at vertices (Chv\'atal \cite{Chvatal75};
+Fisk \cite{Fisk78}). For polygons with holes, O'Rourke's 1987 book states the following conjecture.
+
+\begin{conjecture}[{\cite[Conjecture~5.1]{ORourke87}}]\label{conj}
+$\floor{(n+h)/3}$ vertex guards are sufficient for every polygon with $n$ vertices and $h$ holes.
+\end{conjecture}
+
+The conjecture is usually attributed to Shermer. It also appears as Conjecture~3 in Shermer's survey
+\cite{Shermer92}, where it is stated with an equality sign. (In \cite[p.~27]{ORourke92}, the bound $\floor{(n+h)/3}$
+is described as O'Rourke's own conjecture, which Shermer proved for $h=1$.) We
+prove it here.
+
+\begin{theorem}\label{thm:main}
+Every polygon with $n$ vertices and $h$ holes can be guarded by at most $\floor{(n+h)/3}$ vertex guards.
+\end{theorem}
+
+The bound cannot be lowered in general. Sidarto and Shermer found polygons with $n=8$ and $h=1$ that
+need three guards no matter where they stand, and Shermer joined copies of such a polygon to build
+examples with more holes; see \cite[Theorem~5.2 and Figs.~5.2--5.4]{ORourke87}. Still, we do not
+claim that the bound is attained for every pair $(n,h)$.
+
+\subsection{What was known}\label{subsec:known}
+O'Rourke \cite[Theorem~5.1]{ORourke87} proved that $\floor{(n+2h)/3}$ vertex guards always suffice;
+in fact, in every triangulation of $P$, some $\floor{(n+2h)/3}$ vertices \emph{hit} all triangles, that is, every triangle has one of them as a vertex. The four color theorem gives the bound $\floor{n/2}$ for every $h$, because any two of the
+four color classes of a triangulation hit all triangles. For $h=1$ the conjecture was proved
+independently by Aggarwal \cite{Aggarwal84} and Shermer \cite{Shermer84}; Shermer's proof is given in
+\cite[Section~5.2]{ORourke87}. We are not aware of a proof for all polygons with $h$ holes for any $h\ge2$; the conjecture is
+described as open for $h>1$ in \cite{Alipour21} and as known for $h=1$ in \cite{Stepanek26}.
+
+If the guards may stand anywhere in $P$, the bound $\floor{(n+h)/3}$ is a theorem of
+Hoffmann, Kaufmann, and Kriegel \cite{HKK91} and of Bjorling-Sachs and Souvaine \cite{BSS95}. The guards in
+\cite{BSS95} are vertices of a polygon obtained from $P$ by cutting, and they need not be vertices of $P$
+\cite[p.~108]{BSS95}. For orthogonal polygons with holes, $\floor{n/3}$ vertex guards suffice for every $h$, by a theorem
+of Hoffmann and Kriegel \cite{HK93,HK96}, and in \cite{Ami26} the author proved the bound $\floor{(n+h)/4}$ for them. Alipour \cite{Alipour21} showed that
+$\floor{(n+h)/3}$ vertex guards can always see all vertices and the whole outer boundary of~$P$.
+\v{S}t\v{e}p\'anek \cite[Theorem~1]{Stepanek26} showed that, if $P$ is not convex, the vertices of the outer polygon with an angle of more than $180\dg$ and all vertices of the holes
+together guard $P$; this gives the bound whenever these are at most $(n+h)/3$ vertices.
+
+Since the outer polygon and every hole have at least three vertices, $h\le(n-3)/3$. So Theorem~\ref{thm:main} gives $\floor{(4n-3)/9}$ vertex guards in terms of $n$ alone; for some polygons at least $\floor{3n/8}$ are needed
+\cite[p.~128]{ORourke87}.
+
+\subsection{The idea of the proof}\label{subsec:idea}
+When $h=0$, we can color the vertices of a triangulation of $P$ with three colors so that
+every triangle gets all three. The smallest color class hits every triangle and has at most $\floor{n/3}$ vertices.
+This is Fisk's proof. With holes, such a coloring need not exist, and some triangulations need
+$\floor{(n+2h)/3}$ vertices \cite[p.~132]{ORourke87}. There are two ways out.
+
+\emph{We may flip.} If the two triangles sharing a diagonal form a strictly convex quadrilateral, the diagonal is \emph{flippable}: we may replace it with the
+other diagonal. Otherwise, their angles at one end $x$ of the diagonal add up to at
+least $180\dg$, and we call the diagonal \emph{reflex at}~$x$.
+
+\emph{We need not hit every triangle.} Guards see all of a triangle $t$ without standing at any of its vertices if a side of $t$ is flippable and the triangle across that side is
+hit, or if two sides of $t$ are reflex at their common vertex and both triangles across them are hit (Figure~\ref{fig:support}). We then call $t$ \emph{supported}. In Figure~\ref{fig:polygon},
+no $\floor{(n+h)/3}$ vertices hit every triangle, but the $\floor{(n+h)/3}$ black vertices still see everything.
+
+\input{figs/fig_support}
+\input{figs/fig_polygon}
+
+So we are looking for a triangulation and a set of at most $\floor{(n+h)/3}$ vertices such that every triangle is hit or supported. For this question, we do not need coordinates, only triangles with angles, glued along their sides. We call such an object a \emph{complex}, its glued sides \emph{links}, and its other sides \emph{walls}. Our argument uses induction on the number of triangles (Theorem~\ref{thm:complex}). A wall may carry a \emph{demand}: one of its two ends must be chosen, and a demand counts as one more vertex. One triangle, the \emph{root}, must be hit.
+
+\emph{Taking out the triangles at a vertex.} In a smallest counterexample $S$, every set of triangles has at least two links to the rest of $S$, so no triangle has more than one wall. Suppose we put a guard at a vertex $z$ and solve the rest by induction, in $\kappa$ groups that can be treated separately. In our count, each group costs one third of a vertex, and we save one third for each of the $v$ triangles that have $z$ opposite a wall without a demand. Since $S$ is a counterexample, the costs are at least as large as the savings, so $\kappa\ge v$. On the other hand, suppose $v\ge1$ and we take out only these $v$ triangles. Each remaining component needs two links to them, and the $v$ triangles have only $2v$ links. So there are at most $v$ components, and $\kappa$ is at most the number of remaining components. Putting these facts together, we see that exactly $v$ components remain, each with exactly two links to the $v$ triangles, and that these links end at $z$ (Proposition~\ref{prop:apex}, Figure~\ref{fig:hub}). For $v\ge2$, we call these components \emph{fragments}. (Section~\ref{sec:fragments} adds a second kind, which comes from two links that are reflex at the same vertex.) The smallest possible fragment is a single triangle whose wall carries a demand. We call such a fragment \emph{trivial}.
+
+\emph{Two counts in a smallest fragment.} If there is a fragment that does not contain the root and is not trivial, let $X$ be a smallest one. Counting vertices and walls, we see that $X$ is made of trivial fragments, with at most one exception (Lemma~\ref{lem:first}). Next we use discharging. Roughly, every vertex gets charge~$2$ and loses $1$ for each link that is reflex at it and for each demand on its walls. No charge becomes negative. The vertex $z$ where the two links of $X$ end keeps its charge of~$2$, while all other vertices together have charge~$2$, plus $1$ for each of at most two pairs of triangles (critical pairs, Definition~\ref{def:critical}). But no link is reflex at a \emph{convex} vertex, meaning one with an angle of less than $180\dg$, so each of these vertices keeps a charge of at least~$1$. Every complex has at least three of them. A closer look at the critical pairs shows that $X$ has exactly three convex vertices, and that $z$ is one of them (Proposition~\ref{prop:rigid}).
+
+\emph{One triangle in place of $X$.} The angles at the three convex vertices of $X$ add up to at most $180\dg$, so they fit into one triangle $E$. We glue $E$ into $S$ in place of $X$, with a demand on its wall. After solving the smaller complex by induction, we put $X$ back with a solution of its own. Because of these angles, every triangle that was supported with the help of $E$ is now hit or supported with the help of $X$ (Section~\ref{sec:replace}). So all fragments without the root are trivial. Then the two counts for all of $S$ leave a total charge of at most~$2$, while three convex vertices together keep at least~$3$. That is a contradiction.
+
+\subsection{What is new}\label{subsec:new}
+Three of our tools have predecessors in Shermer's proof for one hole, as presented in \cite[pp.~129--140]{ORourke87}. There, too, a diagonal between two triangles that form a convex quadrilateral is flipped to
+leave a bad triangulation; two such triangles are called a \emph{c-pair} there (Lemma~5.4). There, too, a triangle may remain without a guard at its vertices if both its neighbors are hit; this is the case of a \emph{c-triplet} (Lemma~5.5), and it is in essence condition (S2) of Section~\ref{subsec:demands}. And each tree of triangles that is attached to the ring of
+triangles around the hole is cut down to at most one triangle (Lemma~5.3). As far as we know, the following are new: the
+statement for complexes with angles and demands (Theorem~\ref{thm:complex}); the shape of a smallest counterexample around a
+vertex (Proposition~\ref{prop:apex}); and the discharging argument, with the replacement of a whole fragment by a triangle
+that inherits its angles (Sections~\ref{sec:charges} to~\ref{sec:replace}). The proof is independent of \cite{Ami26}.
+
+\emph{Organization.} Section~\ref{sec:complexes} introduces complexes and states Theorem~\ref{thm:complex}, and Section~\ref{sec:polygons}
+derives Theorem~\ref{thm:main} from it. The remaining sections prove Theorem~\ref{thm:complex}.
+Sections~\ref{sec:smallest} and~\ref{sec:fans} describe a smallest counterexample, Section~\ref{sec:fragments} introduces fragments and
+contains the first count, Section~\ref{sec:charges} the second one. In Sections~\ref{sec:outer} and~\ref{sec:rigid} we determine a smallest
+fragment that is not trivial, in Section~\ref{sec:replace} we replace it, and Section~\ref{sec:end} ends the proof. Section~\ref{sec:lean} describes the formal proof. Apart from Euler's formula, the Jordan curve theorem, and the classification of compact surfaces, the paper is self-contained. The case $h=0$ is Chv\'atal's theorem.
+
+\input{sec_A1_complexes}
+\input{sec_A2_polygons}
+\input{sec_A3_smallest}
+\input{sec_B1_fans}
+\input{sec_B2_fragments}
+\input{sec_B3_charges}
+\input{sec_C1_outer}
+\input{sec_C2_rigid}
+\input{sec_C3_replace}
+\input{sec_C4_end}
+\input{sec_lean}
+
+%=====================================================================
+\section*{Use of artificial intelligence}
+The author started and directed this work. Claude, a language model by Anthropic, was used throughout: in the search for the proof, for the programs and the formal proof, and in writing the text. The theorem has been verified in Lean
+(Section~\ref{sec:lean}), so its correctness does not rest on the judgment of a person or of a language model; what remains to be judged is whether the formal statement says what it should. The author takes responsibility for the content.
+
+\bibliographystyle{amsplain}
+\bibliography{refs}
+
+\end{document}

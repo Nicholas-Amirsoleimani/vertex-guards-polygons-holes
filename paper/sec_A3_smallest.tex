@@ -1,0 +1,209 @@
+%=====================================================================
+\section{A smallest counterexample}\label{sec:smallest}
+
+Suppose that Theorem~\ref{thm:complex} is false. Among all complexes $S$ with demands and with a root $d$ for which it fails, choose one with the fewest triangles.
+If we put one more demand on a wall, the weight grows by one, there are not more allowed flips than before, and a good set for the new demands is also good for the old ones.
+So as long as $\floor{w(S)/3}$ stays the same, $S$ remains a counterexample. Hence we may assume that
+\begin{equation}\label{eq:k}
+w(S)=3k+2 .
+\end{equation}
+\emph{From now on, up to the end of the proof, $(S,d)$ is this counterexample.} So Theorem~\ref{thm:complex} holds for every complex with fewer triangles than $S$, with any demands and any root. We speak of
+\emph{induction} when we use this. If we find a good set of at most $k$ vertices after allowed flips, we have a contradiction.
+
+We say that a complex $S'$ is \emph{reached from} $S$ if it arises from $S$ by allowed flips. Then $(S',d)$ is a counterexample, too, with the same number of triangles, the same $k$, the same
+demands, walls, boundary curves, and angles $\alpha(x)$. So everything that we prove for $S$ holds for every $S'$ that is reached from $S$.
+
+\subsection{Parts}\label{subsec:parts}
+
+\begin{lemma}\label{lem:part}
+Let $Y\ne S$ be a nonempty connected set of triangles of $S$. Let $Y$ carry the demands that $S$ has on the walls in $Y$, and perhaps
+further demands on its walls and at its vertices. Let $d'$ be a triangle of $Y$, where $d'=d$ if $d$ lies in $Y$. Then, after some allowed flips of $S$ between triangles of $Y$, there is a set $G$ of at
+most $\floor{w(Y)/3}$ vertices of $Y$ such that
+\begin{enumerate}
+\item[(a)] $G$ satisfies all demands of $Y$, hits $d'$, and hits every triangle that is a leaf of $Y$ after the flips; these include the triangles that were leaves of $Y$ before;
+\item[(b)] every triangle of $Y$ is hit by $G$ or supported by $G$ in $S$.
+\end{enumerate}
+The flips do not change $d'$, the triangles that were leaves of $Y$, and the triangles that have a wall with a demand of $Y$.
+\end{lemma}
+\begin{proof}
+By Lemma~\ref{lem:parts}, $Y$ is a complex, and it has fewer triangles than $S$. By induction, Theorem~\ref{thm:complex} holds for $Y$ with the root $d'$. So after some allowed flips of $Y$ there is a good set $G$ of $Y$ with at most $\floor{w(Y)/3}$ vertices, and by (G1) and (G3) it satisfies all demands and hits $d'$ and all leaves. The flips do not change the triangles
+named at the end of the lemma, by the definition of an allowed flip. So a triangle that was a leaf before is still a leaf after the flips. This gives (a).
+
+A link of $Y$ is a link of $S$ between the same two triangles, with the same angles. So it is flippable, or reflex at an end, in $Y$ exactly if it is in $S$. We show that the flips are allowed in $S$, too. A triangle that is flipped in $Y$ is not $d$, since $d'=d$ if $d$ lies in $Y$. It is not a leaf of $S$, since it has at least two
+links in $Y$. It has no wall with a demand of $S$, since $Y$ carries these demands, too. After the flip we have the same situation as before, so this holds for all flips. For (b), note that a triangle that is supported by $G$ in $Y$ is supported by $G$ in $S$, over the same links.
+\end{proof}
+
+In (b), the triangle is supported over links between two triangles of $Y$. So if we later flip links between triangles outside $Y$ or add vertices to $G$, every triangle of $Y$ is still hit or supported. In particular, we may apply the lemma to several disjoint sets $Y$, one after the other: after the flips in the first
+set, we have a complex reached from $S$; the first set has the same vertices as before, by Lemma~\ref{lem:flip}, and the other sets and their weights have not changed.
+
+\begin{lemma}\label{lem:twolinks}
+$S$ has at least two triangles, and every nonempty set $Y\ne S$ of triangles has at least two links to $S-Y$.
+\end{lemma}
+\begin{proof}
+\step{One triangle.} Suppose that $S$ is a single triangle, with $e$ demands on its walls and $a$ demands at its vertices. Then $3k+2=w(S)=3+e+2a$, so $k\ge1$. If $k=1$, then $e+2a=2$, and one vertex satisfies all demands, because two walls of a triangle have a common vertex. If $k=2$, then $e+2a=5$ and $a\le2$. So
+there are two vertices that satisfy the demands at vertices, and any two vertices of a triangle satisfy all demands on walls. If $k\ge3$, we take all three vertices. In every case we have a good set of at most $k$ vertices, a contradiction.
+
+\step{One link.} As $S$ is connected, there is a link between $Y$ and $S-Y$. Suppose that there is only one, $uv$. Then $Y$ and $S-Y$ are connected, because each of their components needs a link to the outside. Let both of them carry the demands of $S$ on their walls. A demand of $S$ at a vertex $x$ is given to one vertex that comes from
+$x$, in $Y$ or in $S-Y$. Together, the two sets have as many triangles and demands as $S$ and one link fewer. So by \eqref{eq:weight}
+\[
+w(Y)+w(S-Y)=w(S)+2=3k+4 .
+\]
+The sum is $1$ modulo $3$. So either both weights are $2$ modulo $3$, or one is $0$ and the other one is $1$.
+
+In the first case let the weights be $3i+2$ and $3j+2$. Then $i+j=k$. By Lemma~\ref{lem:part}, used for both sets one after the other, we get sets of at most $i$ and $j$ vertices. In the set that contains $d$ we take $d'=d$. The union satisfies all demands of $S$ and hits $d$. All other triangles are hit or supported. A triangle of $S$ that is a leaf after the flips is
+then also a leaf of its part, so it is hit. So this is a good set of at most $k$ vertices, a contradiction.
+
+In the second case let the sets be $Y_1$ and $Y_2$ with $w(Y_1)=3i$ and $w(Y_2)=3j+1$. Then $i+j=k+1$. In both sets, $uv$ is a wall. First put one more demand on the wall $uv$ of $Y_2$. The weight is now $3j+2$, and Lemma~\ref{lem:part} gives a set of at most $j$ vertices that contains an end of $uv$, say $u$. Then put one more demand at the end
+$u$ of the wall $uv$ in $Y_1$. The weight is now $3i+2$, and we get a set of at most $i$ vertices that contains $u$. As $u$ is counted twice, the union has at most $i+j-1=k$ vertices. It is a good set for the same reasons as before, a contradiction.
+\end{proof}
+
+\begin{corollary}\label{cor:links}
+\begin{enumerate}
+\item[(a)] Every triangle of $S$ has at least two links. So $S$ has no leaves.
+\item[(b)] The two ends of a link of $S$ lie on different boundary curves.
+\item[(c)] If a connected set $Y\ne S$ has at most three links to $S-Y$, then $S-Y$ is connected. In particular, $S-t$ is connected for every triangle~$t$.
+\end{enumerate}
+\end{corollary}
+\begin{proof}
+(a) This is Lemma~\ref{lem:twolinks} for $Y=\{t\}$.
+
+(b) Suppose that both ends of the link $uv$ lie on the boundary curve $C$. Undo the gluing at $uv$. All boundary curves other than $C$ stay, since $uv$ does not end on them, and there is at least one more curve, which contains $uv$. So there are not fewer curves than before, and by \eqref{eq:cut} the result is not connected.
+But then $uv$ is the only link of $S$ between one of its components and the rest, against Lemma~\ref{lem:twolinks}.
+
+(c) A component of $S-Y$ has links only to $Y$, and by Lemma~\ref{lem:twolinks} it has at least two. So if there were two components, there would be at least four links.
+\end{proof}
+
+\begin{lemma}\label{lem:demands}
+No vertex of $S$ carries a demand, and no wall of $S$ carries more than one.
+\end{lemma}
+\begin{proof}
+Let $u$ be a vertex and $uv$ a wall that ends at $u$. Let $a$ be the number of demands at $u$ and $e$ the number of demands on $uv$. We show that $2a+e\le1$. As every vertex is an end of a wall, this proves the lemma.
+
+Suppose that $2a+e\ge2$. Let $t=(u,v,x)$ be the triangle with the wall $uv$. By Corollary~\ref{cor:links}, $ux$ and $vx$ are links, and $S-t$ is connected. The triangles behind $ux$ and $vx$ show that $u$, $v$, and $x$ are also in $S-t$. Let $S-t$ carry all demands of $S$ on walls other than $uv$ and
+at vertices other than $u$, and one demand at $u$; each demand at a vertex $y$ is given to one vertex of $S-t$ that comes from $y$. Compared with $S$, there are one triangle and two links fewer, so
+\[
+w(S-t)=w(S)-2+2-e-2a+2\le w(S)=3k+2 .
+\]
+By Lemma~\ref{lem:part}, with $d'=d$ if $d\ne t$, there is after allowed flips a set $G$ of at most $k$ vertices that satisfies these demands and such that all triangles of $S-t$ are hit or supported. As $u$ is in $G$, all demands on $uv$ and at $u$ are satisfied, and $t$ is hit. The root is hit in any case, and there are no leaves
+by Corollary~\ref{cor:links}(a). So $G$ is good, a contradiction.
+\end{proof}
+
+By Corollary~\ref{cor:links}(a), a triangle of $S$ has at most one wall. So there are three kinds of triangles in $S$. A wall that carries a demand is \emph{loaded}. A triangle with a loaded wall is \emph{loaded}, a triangle with a wall that is not loaded is \emph{plain}, and a triangle
+with three links is a \emph{junction}. The vertex of a plain triangle opposite its wall is called its \emph{apex}. By \eqref{eq:weight} and \eqref{eq:k},
+\begin{equation}\label{eq:3k}
+2F(S)-L(S)+1+(\text{number of loaded walls})=3k+2 .
+\end{equation}
+Allowed flips are now exactly the flips between two triangles that are not loaded and not the root.
+
+\begin{lemma}\label{lem:sides}
+\begin{enumerate}
+\item[(a)] No side joins a vertex of $S$ to itself, and two vertices are joined by at most one side.
+\item[(b)] The two triangles at a link $xy$ have different third vertices.
+\item[(c)] Let $t_1,\dots,t_m$ be the fan of $z$, with $t_i=(z,w_{i-1},w_i)$. Then the triangles $t_i$ are pairwise different, and so are the vertices $w_0,\dots,w_m$, and no link $w_{i-1}w_i$ leads to a triangle of the fan of $z$.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+(a) The first statement is contained in Lemma~\ref{lem:noloop}. Now suppose that two different sides $e_1$ and $e_2$ both join the vertices $z$ and $w$.
+
+\step{Two walls.} If $z$ and $w$ lie on the same boundary curve, then $e_1$ and $e_2$ are walls, by Corollary~\ref{cor:links}(b). As only two walls end at each vertex, $e_1$ and $e_2$ form a boundary curve with two vertices, against Lemma~\ref{lem:convex}(a).
+
+\step{Two links.} If $z$ and $w$ lie on different boundary curves $B_z$ and $B_w$, then $e_1$ and $e_2$ are links. Undo the gluing at both of them. The curves other than $B_z$ and $B_w$ stay, and there is at least one more curve, which contains $e_1$. So the number of curves has become smaller by at most one, and by \eqref{eq:cut} the result is not connected.
+By Lemma~\ref{lem:twolinks}, each of its components has at least two links of $S$ to the rest of $S$, and these can only be $e_1$ and $e_2$. So there are exactly two components $G_1$ and $G_2$, and both $e_1$ and $e_2$ lead from $G_1$ to $G_2$.
+
+The links $e_1$ and $e_2$ cut the fan of $z$ into a first, a middle, and a last stretch, and none of them is empty. The triangles of the fan change between $G_1$ and $G_2$ exactly at $e_1$ and at $e_2$. So the middle stretch lies in one of the two sets, say in $G_1$, and the first and the last one lie in $G_2$. The same holds at $w$, perhaps with $G_1$ and $G_2$
+exchanged. Let $\alpha$ and $\beta$ be the sums of the angles of the middle stretches at $z$ and at $w$. If $G_1$ also contains the middle stretch at $w$, then $e_1$ and $e_2$ form a boundary curve of $G_1$ with only two vertices, against Lemmas~\ref{lem:parts} and~\ref{lem:convex}(a).
+
+So $G_2$ contains the middle stretch at $w$, and $G_1$ contains the first and the last one. The fan of every vertex other than $z$ and $w$ lies completely in $G_1$ or in $G_2$. If we walk along $B_w$ from $w$ once around to $w$, we start in the first triangle of the fan of $w$ or in the last one, and we never leave $G_1$, because two consecutive vertices have a common wall. So $G_1$ has a
+boundary curve $C_1$ with these vertices: the vertices of $B_w$ other than $w$; two vertices that come from $w$, with angles that add up to $\alpha(w)-\beta$; and one that comes from $z$, with the angle $\alpha$. Hence
+\[
+\tau(C_1)=\tau(B_w)-\bigl(180\dg-\alpha(w)\bigr)+\bigl(360\dg-\alpha(w)+\beta\bigr)+\bigl(180\dg-\alpha\bigr)=\tau(B_w)+360\dg+\beta-\alpha .
+\]
+In the same way, $G_2$ has a boundary curve $C_2$ that contains $e_1$ and $e_2$, with $\tau(C_2)=\tau(B_z)+360\dg+\alpha-\beta$.
+
+The outer curve of $S$ is $B_z$ or $B_w$, or the fans of its vertices all lie in $G_1$ or all in $G_2$. The situation is symmetric, so we may assume that it is $B_w$ or lies in $G_1$. Then $B_z$ is a hole curve. A boundary curve of $G_2$ other than $C_2$ contains only complete fans of $S$, so it is a curve of $S$ and, by our assumption, a hole curve. By Lemmas~\ref{lem:parts} and~\ref{lem:convex}(a), $G_2$ has a curve with
+turning at least $360\dg$. So this is $C_2$, and
+\[
+360\dg\le\tau(C_2)=\tau(B_z)+360\dg+\alpha-\beta\le\alpha-\beta .
+\]
+But $\beta>0$ and $\alpha\le\alpha(z)<360\dg$ by (C3), a contradiction.
+
+(b) Let $t$ and $t'$ be the triangles at the link $xy$, and suppose that both have the third vertex $z$. By (a), the side of $t$ that joins $x$ and $z$ and the side of $t'$ that joins $x$ and $z$ are the same. So $t$ and $t'$ have two common links that end at $x$. By Lemma~\ref{lem:noloop}, each of them occurs only once in the fan of $x$. So this fan closes up, against (C2).
+
+(c) By Lemma~\ref{lem:noloop}, each triangle occurs only once in the fan of $z$, and so does each side that ends at $z$. Hence the sides $zw_0,\dots,zw_m$ are pairwise different, and by (a) so are their ends $w_0,\dots,w_m$. If $w_{i-1}w_i$ were a link that leads to a triangle of the fan of $z$, then both triangles at this link would have the third vertex $z$, against (b).
+\end{proof}
+
+\subsection{Groups}\label{subsec:groups}
+Let $K$ be a nonempty set of triangles of $S$, which we think of as taken out. The connected components of $S-K$ are the \emph{parts} of $S-K$. By the \emph{pieces} at $K$ we mean these parts and, in
+addition, the loaded walls of the triangles in $K$. A part $Y$ has the weight $w(Y)$, where $Y$ carries the demands of $S$ on its walls. A loaded wall $uv$, as a piece, has the vertices $u,v$ and the weight $3$, because one vertex is enough to satisfy its demand and $\floor{3/3}=1$. Two pieces
+\emph{touch} if they have a common vertex of $S$. A \emph{group} is a set of pieces that is connected by touching. The \emph{weight} of a group with $c$ pieces is the sum of their weights minus $c-1$.
+
+\begin{lemma}\label{lem:groups}
+Let $U$ be a group of pieces at $K$ with weight $w$, and let $A$ be a set of vertices of pieces of $U$. In every part of $U$ choose a triangle; if $d$ lies in the part, choose $d$. Then, after some allowed flips of $S$ inside the parts of $U$, there is a set $G$ of
+at most $\floor{(w+2|A|)/3}$ vertices of pieces of $U$ such that
+\begin{enumerate}
+\item[(a)] $G$ contains $A$, satisfies the demands on the walls of all pieces of $U$, hits the chosen triangles, and hits every triangle that is a leaf of a part of $U$, before or after the flips;
+\item[(b)] every triangle of a part of $U$ is hit by $G$ or supported by $G$ in $S$.
+\end{enumerate}
+The flips do not change the chosen triangles, the loaded triangles, and the triangles that were leaves of a part.
+\end{lemma}
+\begin{proof}
+We use induction on the number $c$ of pieces in $U$. Let $c=1$. If the piece is a part $Y$, put one more demand at each vertex in $A$, that is, at one vertex of $Y$ that comes from it, and use Lemma~\ref{lem:part}. Here $Y\ne S$, since $K$ is not empty. If the piece is a loaded wall $uv$, then
+$\floor{(3+2|A|)/3}$ is $1$, $1$, $2$ for $|A|=0,1,2$. So we may take $G=\{u\}$ if $A$ is empty, and $G=A$ otherwise.
+
+Let $c\ge2$. The pieces of $U$ and their touching form a connected graph, so there is a piece $V$ such that the set $U'$ of all other pieces is still a group. $V$ touches a piece of $U'$, so there is a common vertex $q$ of $V$ and $U'$. Let $A'$ be the set of all vertices in $A$ that are vertices of pieces of $U'$, and let
+$A''=A-A'$, which consists of vertices of $V$. Let $w'$ and $w''$ be the weights of $U'$ and $V$, and put $x=w'+2|A'|$ and $y=w''+2|A''|$. Then $w=w'+w''-1$, so $w+2|A|=x+y-1$.
+
+By induction, there are sets $G'$ for $U'$ with $A'$ and $G''$ for $V$ with $A''$. By the remark after Lemma~\ref{lem:part}, we can find them one after the other, and all properties remain true for $G=G'\cup G''$. If $x$ and $y$ are not both divisible by $3$, then
+$|G|\le\floor{x/3}+\floor{y/3}\le\floor{(x+y-1)/3}$. If both are divisible by $3$, use $A'\cup\{q\}$ and $A''\cup\{q\}$ in place of $A'$ and $A''$. The bounds stay the same, because $\floor{(x+2)/3}=x/3$ and $\floor{(y+2)/3}=y/3$. But now $q$ is counted twice, so $|G|\le x/3+y/3-1=\floor{(x+y-1)/3}$.
+\end{proof}
+
+\subsection{Critical pairs}\label{subsec:critical}
+Now we look at a plain triangle $t=(z,a,b)$ with apex $z$ and wall $ab$. It is called \emph{reflex} if both links $za$ and $zb$ are reflex at $z$.
+
+\begin{lemma}\label{lem:plain}
+Let $t=(z,a,b)$ be a plain triangle with apex $z$, and $t\ne d$.
+\begin{enumerate}
+\item[(a)] If $za$ is flippable, the triangle behind $za$ is a junction and not $d$.
+\item[(b)] If $t$ is reflex, at least one of its two neighbors is a junction and not $d$.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+By Corollary~\ref{cor:links}(c), $S-t$ is connected. It has one triangle and two links fewer than $S$ and carries all demands, so $w(S-t)=w(S)=3k+2$. By Lemma~\ref{lem:part} with $d'=d$, there is after some allowed flips between triangles of $S-t$ a set $G$ of at most $k$ vertices that satisfies all demands and hits $d$ and every triangle that was a leaf of $S-t$, and
+every triangle other than $t$ is hit or supported. As $S$ has no leaves, $G$ would be good if $t$ were hit or supported. So $t$ is neither.
+
+Let $J$ be a neighbor of $t$ that is $d$ or not a junction. We claim that $J$ is hit and was not changed by the flips. This is clear if $J=d$. Otherwise $J$ has only two links in $S$, and one of them leads to $t$. So $J$ was a leaf of $S-t$, and the claim follows from Lemma~\ref{lem:part}.
+
+(a) If the claim holds for the triangle behind $za$, then $za$ is still flippable after the flips, and $t$ is supported by (S1), a contradiction.
+
+(b) If the claim holds for both neighbors of $t$, then $za$ and $zb$ are still reflex at $z$, and $t$ is supported by (S2), a contradiction.
+\end{proof}
+
+\begin{definition}\label{def:critical}
+Let $t=(z,a,b)$ be a plain triangle with apex $z$, $t\ne d$, and let the triangle $J=(z,a,p)$ behind $za$ be a junction and not $d$. Let $t'$ be the triangle behind $zb$.
+\begin{enumerate}
+\item[(a)] $(t,J)$ is a \emph{flippable pair} if $za$ is flippable.
+\item[(b)] $(t,J)$ is a \emph{reflex pair} if $t$ is reflex and $t'$ is not a junction or $t'=d$.
+\end{enumerate}
+In both cases $(t,J)$ is a \emph{critical pair}, and $p$ is its \emph{target}.
+\end{definition}
+
+The letters $a$ and $b$ are always chosen so that $J$ lies behind $za$; see Figure~\ref{fig:critical}. As $J$ has three links, its vertices $z,a,p$ lie on three different boundary curves, by Corollary~\ref{cor:links}(b); $b$ lies on the curve of $a$, since $ab$ is a wall. If both neighbors of a reflex triangle are
+junctions other than $d$, it belongs to no reflex pair.
+
+\input{figs/fig_critical}
+
+\begin{lemma}\label{lem:flips}
+\begin{enumerate}
+\item[(a)] If a flippable link between two junctions other than $d$ is flipped, the two new triangles are junctions.
+\item[(b)] If $(t,J)$ is a flippable pair with $t=(z,a,b)$ and $J=(z,a,p)$, the flip of $za$ gives a plain triangle $V=(p,a,b)$ with apex $p$ and a junction $N=(p,b,z)$. The neighbors of $N$ are $V$, the triangle behind $zb$, and the triangle behind $zp$.
+\end{enumerate}
+Both flips are allowed. They do not change the kind of any other triangle, and no loaded wall.
+\end{lemma}
+\begin{proof}
+In both cases, neither of the two triangles is $d$, and neither is loaded. There are no leaves by Corollary~\ref{cor:links}(a). So the flips are allowed. A flip changes only the common link of the two triangles; the other four sides keep their gluing and their demands. So all other triangles keep their kind, and the loaded walls stay.
+
+(a) All four other sides are links, and the new common side is a link, too.
+
+(b) The new triangles are $(z,b,p)$ and $(a,b,p)$, with the common link $bp$. The first one has the sides $zb$ of $t$ and $zp$ of $J$, which are links. So it is a junction. By Lemma~\ref{lem:sides}(b), $J$ does not contain $b$, so the triangle behind $zb$ is not $J$; and the triangle behind $zp$ is not $t$, because $t$ does not contain $p$.
+So these two triangles are not changed by the flip. The second one has the link $ap$ of $J$ and the wall $ab$ of $t$, which carries no demand. So it is plain, and its apex is $p$.
+\end{proof}

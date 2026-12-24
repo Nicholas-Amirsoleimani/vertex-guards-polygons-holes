@@ -1,0 +1,291 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Art gallery theorem for polygons with holes: floor((n+h)/3) vertex guards"
+  description: >-
+    A Lean 4 and Mathlib proof of an art gallery theorem: every polygon with h holes and n corners
+    altogether can be guarded by at most floor((n+h)/3) guards placed at corners. The edges may have
+    any direction. This is Conjecture 5.1 in J. O'Rourke's book "Art Gallery Theorems and
+    Algorithms" (1987), usually attributed to T. Shermer. As far as we know, it was proved before
+    for h ≤ 1 and for polygons all of whose edges are horizontal or vertical, but not in general for
+    h ≥ 2. The region is given as a compact set P in the plane that is the closure of its interior
+    and whose boundary is the union of h + 1 pairwise disjoint simple polygons. A guard at g sees x
+    if the segment from g to x lies in P. Corners need not be in general position. The proof
+    triangulates P without new corners and turns the claim into a statement about finitely many
+    triangles that are glued together along sides and have an angle at every corner.
+    Diagonals may be flipped, and a triangle without a guard at a corner may be supported by
+    neighboring triangles if the angles guarantee that guards there see it. That statement is proved by
+    induction with a smallest counterexample. The lower bound (polygons that need this many guards)
+    is known and is not formalized here.
+  authors:
+    - "Nicholas Amirsoleimani"
+  license: "Apache-2.0"
+  responsible_maintainers:
+    - "Nicholas Amirsoleimani"
+
+classification:
+  arxiv: [cs.CG, math.CO]
+  msc2020: [68U05, 05C10, 05C69, 52C99]
+
+sources:
+  - title: "A proof of the vertex guard conjecture for polygons with holes"
+    authors:
+      - "Nicholas Amirsoleimani"
+    type: paper
+    location: "paper/main.pdf in this repository (43 pages, 23 December 2026)"
+    relationship: formalizes
+    note: >-
+      The theorem proved here is Theorem 1.2 of the paper. The paper is a preprint. It has not been
+      peer reviewed, and no human expert has checked it yet. The formal proof differs in places from
+      the paper (see fidelity and Section 12 of the paper), so Lean verifies the theorem, not every
+      sentence of the paper.
+    license: "CC-BY-4.0"
+    author_endorsement: participated
+  - title: "Art Gallery Theorems and Algorithms"
+    authors:
+      - "Joseph O'Rourke"
+    contributors:
+      - name: "Thomas C. Shermer"
+        role: "usually named as the proposer of the conjecture"
+    type: book
+    location: "Oxford University Press, 1987, Conjecture 5.1 (p. 140)"
+    relationship: background
+    note: >-
+      Source of the conjecture: floor((n+h)/3) vertex guards are sufficient to cover any polygon of
+      n vertices and h holes. The book attaches no name to it. It proves the bound floor((n+2h)/3)
+      for every h (Theorem 5.1), gives examples due to Shermer and others that need floor((n+h)/3)
+      guards (Theorem 5.2), and gives Shermer's proof for h = 1 (Theorem 5.4). Three tools of the
+      present proof have ancestors in that proof: a diagonal is flipped to leave a triangulation
+      that needs too many guards (Lemma 5.4), a triangle may remain without a guard at its corners if
+      its two neighbors have one and the angles allow it (Lemma 5.5), and a part of the triangulation
+      is cut down to a single triangle (Lemma 5.3).
+  - title: "Recent results in art galleries"
+    authors:
+      - "Thomas C. Shermer"
+    type: paper
+    id: "doi:10.1109/5.163407"
+    location: "Proceedings of the IEEE 80(9), 1992, 1384-1399, Conjecture 3"
+    relationship: background
+    note: >-
+      States the conjecture for guards anywhere and for vertex guards, with an equality sign. The
+      theorem proved here is the upper bound for vertex guards, as in O'Rourke's book.
+  - title: "The art gallery theorem: its variations, applications and algorithmic aspects"
+    authors:
+      - "Alok Aggarwal"
+    type: other
+    location: "Ph.D. thesis, Johns Hopkins University, 1984"
+    relationship: background
+    note: >-
+      O'Rourke's book credits Aggarwal and Shermer, independently of each other, with the case
+      h = 1. We have not been able to consult the thesis.
+  - title: "Triangulation graphs that require extra guards"
+    authors:
+      - "Thomas C. Shermer"
+    type: other
+    location: "Report 3D-13, Computer Graphics Laboratory, New York Institute of Technology, 1984"
+    relationship: background
+    note: >-
+      The case h = 1. We have not been able to consult the report and rely on the proof given in
+      O'Rourke's book.
+  - title: "A combinatorial theorem in plane geometry"
+    authors:
+      - "V. Chvátal"
+    type: paper
+    id: "doi:10.1016/0095-8956(75)90061-1"
+    location: "Journal of Combinatorial Theory, Series B 18(1), 1975, 39-41"
+    relationship: background
+    note: "The case h = 0: floor(n/3) guards."
+  - title: "A short proof of Chvátal's watchman theorem"
+    authors:
+      - "Steve Fisk"
+    type: paper
+    id: "doi:10.1016/0095-8956(78)90059-X"
+    location: "Journal of Combinatorial Theory, Series B 24(3), 1978, 374"
+    relationship: background
+    note: "The case h = 0 by three-coloring a triangulation. The present proof uses no coloring and contains this case."
+  - title: "The art gallery theorem for polygons with holes"
+    authors:
+      - "Frank Hoffmann"
+      - "Michael Kaufmann"
+      - "Klaus Kriegel"
+    type: paper
+    id: "doi:10.1109/SFCS.1991.185346"
+    location: "Proc. 32nd Annual Symposium on Foundations of Computer Science, 1991, 39-48"
+    relationship: background
+    note: >-
+      Proves floor((n+h)/3) for every h if the guards may stand anywhere in the polygon. We have read
+      only the abstract.
+  - title: "An efficient algorithm for guard placement in polygons with holes"
+    authors:
+      - "Iliana Bjorling-Sachs"
+      - "Diane L. Souvaine"
+    type: paper
+    id: "doi:10.1007/BF02574029"
+    location: "Discrete & Computational Geometry 13, 1995, 77-109"
+    relationship: background
+    note: >-
+      The same bound for guards anywhere, with an algorithm. The guards are corners of a polygon that
+      has been cut open and need not be corners of the given one. The conclusion calls the number of
+      vertex guards an open problem.
+  - title: "A graph-coloring result and its consequences for polygon-guarding problems"
+    authors:
+      - "Frank Hoffmann"
+      - "Klaus Kriegel"
+    type: paper
+    id: "doi:10.1137/S0895480194265611"
+    location: "SIAM Journal on Discrete Mathematics 9(2), 1996, 210-224"
+    relationship: background
+    note: "Proves floor(n/3) vertex guards for every h if all edges are horizontal or vertical."
+  - title: "On guarding polygons with holes"
+    authors:
+      - "Sharareh Alipour"
+    type: paper
+    id: "arXiv:2102.10317"
+    location: "Proc. 33rd Canadian Conference on Computational Geometry (CCCG 2021), 348-350; arXiv, 2021"
+    relationship: background
+    note: >-
+      Shows that floor((n+h)/3) vertex guards can always see all corners and the whole outer
+      boundary, and describes the conjecture as open for h > 1. We have not checked the proof.
+  - title: "A triangulation-free guard bound for polygonal domains with holes: structural guarding by outer reflex and hole vertices"
+    authors:
+      - "Lubomír Štěpánek"
+    type: paper
+    id: "doi:10.15439/2026F2906"
+    location: "Proc. 21st Conference on Computer Science and Intelligence Systems (FedCSIS), 2026, 627-632"
+    relationship: background
+    note: >-
+      Shows that, if the polygon is not convex, the corners of the outer polygon with an angle of more
+      than 180 degrees and all corners of the holes together guard it. This gives the bound whenever
+      these are at most (n+h)/3 corners. Describes the conjecture as known for h = 1.
+  - title: "A proof of Shermer's conjecture for orthogonal polygons with holes"
+    authors:
+      - "Nicholas Amirsoleimani"
+    type: paper
+    id: "https://github.com/Nicholas-Amirsoleimani/shermer-conjecture-orthogonal"
+    location: "Preprint, 23 December 2026"
+    relationship: background
+    note: >-
+      The related conjecture for polygons all of whose edges are horizontal or vertical, with the
+      bound floor((n+h)/4). Neither theorem follows from the other, and the proofs are different.
+
+related_formalizations:
+  - id: "https://palomar-registry.org/entry?id=PALOMAR-2026-12-24-000007&version=1"
+    relationship: adapts
+    note: >-
+      By the same author: the bound floor((n+h)/4) for polygons with horizontal and vertical edges.
+      The definitions of polygon and region are taken from there, with one field of the polygon
+      changed (edges of any direction). Of its proof, only elementary
+      lemmas on triangles are used here: signed area, and the crossings of a vertical line with the
+      sides of a triangle (in Plane/Tri.lean).
+  - id: "https://github.com/mo271/FormalBook"
+    relationship: independent
+    note: >-
+      Chapter 40 (FormalBook/Chapter_40.lean, seen at commit
+      4e276c1f93ff74fa6e35b9da2295be12c5ecd9c8) proves the bound floor(n/3) for polygons without
+      holes (Chvátal, Fisk), from a given triangulation or from explicit hypotheses on convex
+      corners and on the separation of a polygon by a diagonal. The case h = 0 of the theorem proved
+      here is this bound without such hypotheses. Nothing of it is used here.
+  - id: "https://palomar-registry.org/entry?id=PALOMAR-2026-10-27-000025&version=1"
+    relationship: independent
+    note: >-
+      Robert D. Barish, on the computational complexity of the art gallery problem
+      (∃ℝ-completeness). A different question; nothing of it is used here. Two related entries by
+      the same author are PALOMAR-2026-11-01-000004 and PALOMAR-2026-11-09-000004.
+
+status:
+  scope: >-
+    Proved in full: the upper bound floor((n+h)/3) for vertex
+    guards, for every h and without a general position assumption, for closed regions bounded by
+    h + 1 pairwise disjoint simple polygons. Not formalized: the lower bound (polygons that need
+    this many guards), which is in the literature. Not covered: holes that touch each other or the
+    outer boundary. Not claimed: that the bound is attained for every pair (n, h). The folder Audit
+    derives two more versions of the theorem, with other definitions, from the final theorem. They
+    are not part of the compared statement.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: [propext, Classical.choice, Quot.sound]
+  main_results:
+    - declaration: vertex_guards_polygon_with_holes
+      file: Solution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+
+automation:
+  methods:
+    - method: agent
+      models: ["Claude Opus 5.6"]
+      framework: "Claude Code"
+      tool_setup: >-
+        AI agents with access to the Lean compiler, Mathlib and a shell wrote the Lean files in
+        December 2026, from a written proof and under the author's direction. The same system wrote
+        Challenge.lean, Solution.lean and a draft of this file.
+      cost:
+        wall_time: "about two days (22 and 23 December 2026)"
+        spend_usd: "subscription-based"
+        hardware: "two laptops"
+    - method: agent
+      models: ["Claude Opus 5.6", "Claude Fable 5.2"]
+      framework: "Claude Code"
+      tool_setup: >-
+        Used in the search for the mathematical proof, for computer tests of its lemmas and for
+        checking the written proof. The formal proof does not depend on these tests.
+      cost:
+        spend_usd: "subscription-based"
+        hardware: "two laptops"
+  notes: >-
+    The author started and directed the work and takes responsibility for it. Claude, a language
+    model by Anthropic, was used throughout: in the search for the proof, for the programs and the
+    formal proof, and in writing the text of the paper. The proof uses no native_decide and no
+    axioms beyond the three standard ones.
+
+fidelity:
+  divergences: >-
+    (1) P is not assumed to be connected. If P is connected, h is the number of holes, as in the
+    paper; if not, h is the number of boundary polygons minus one, and the statement is a further
+    true claim. (2) Corners with an angle of 180 degrees are allowed and count as corners. This adds
+    no strength, because leaving them out only lowers n. (3) The outer boundary is not named, and
+    inside and outside are not defined: P is a set, and the polygons are its boundary.
+    OwnB.Room.isRegion in Audit/OwnTheoremB.lean proves that every region built as "outer polygon
+    without the insides of its holes" satisfies the hypotheses. That every connected region of the
+    theorem has this form is not proved in Lean. (4) The formal proof differs in places from the written proof;
+    Section 12 of the paper lists the main differences.
+
+review:
+  status: "agent-reviewed"
+  reviewers:
+    - "Claude Opus 5.6 (two separate sessions that had not written the files)"
+  notes: >-
+    No human expert has reviewed the formal proof, its statement or the paper. A separate AI
+    session that had seen only the definitions and the statement compared them with the words. A
+    second one, which had not written the proof either, derived two more versions of the theorem,
+    with definitions of its own, from the final theorem, and proved exactly which sets satisfy the
+    hypotheses (AUDIT.md and the folder Audit). It used the compiled files. The files as they
+    are here were built from the sources and replayed with leanchecker on 23 December 2026.
+
+alignment:
+  namespace: "Corners"
+  statements:
+    - source: "Paper, Theorem 1.2 (O'Rourke 1987, Conjecture 5.1)"
+      lean: "vertex_guards_polygon_with_holes"
+      module: "Solution"
+      status: "proved"
+      note: "The compared theorem. More general than the source in that P need not be connected."
+    - source: "Paper, Theorem 2.8 (the statement about glued triangles)"
+      lean: "Corners.K"
+      module: "Corners.Core.End"
+      status: "proved"
+      note: >-
+        The combinatorial half. The demands of the paper are numbers attached to the walls and to
+        their ends. The condition that the glued triangles form a sphere with holes is replaced by an
+        inequality between the numbers of triangles, links and boundary curves, and the new angles
+        after a flip may come from any rule with the right sums. Not among the compared theorems.
+    - source: "Paper, Section 3 (from glued triangles to polygons)"
+      lean: "Corners.main_of_K"
+      module: "Plane.Final"
+      status: "proved"
+      note: "The geometric half: the statement about glued triangles implies the theorem. Not among the compared theorems."
+
+acknowledgements: >-
+  Lean 4 and Mathlib. The question came up while the author was making the puzzle game No Dark
+  Corners (https://nodarkcorners.app).

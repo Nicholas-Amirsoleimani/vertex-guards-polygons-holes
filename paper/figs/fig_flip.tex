@@ -1,0 +1,53 @@
+% computed by figures.py; do not edit
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}
+\draw[link] (1.4,0) -- (0.1,1.4);
+\draw[link] (1.4,0) -- (-0.1,-1.2);
+\draw[link] (0.1,1.4) -- (-0.1,-1.2);
+\draw[link] (0.1,1.4) -- (-1.5,0.2);
+\draw[link] (-0.1,-1.2) -- (-1.5,0.2);
+\node[vtx] at (1.4,0) {};
+\node[vtx] at (0.1,1.4) {};
+\node[vtx] at (-0.1,-1.2) {};
+\node[vtx] at (-1.5,0.2) {};
+\node[lab,anchor=east] at (-1.5,0.2) {$z$};
+\node[lab,anchor=west] at (1.4,0) {$z'$};
+\node[lab,anchor=north] at (-0.1,-1.2) {$y$};
+\node[lab,anchor=south] at (0.1,1.4) {$x$};
+\draw[link] (6.3,0) -- (5,1.4);
+\draw[link] (6.3,0) -- (4.8,-1.2);
+\draw[link] (6.3,0) -- (3.4,0.2);
+\draw[link] (5,1.4) -- (3.4,0.2);
+\draw[link] (4.8,-1.2) -- (3.4,0.2);
+\node[vtx] at (6.3,0) {};
+\node[vtx] at (5,1.4) {};
+\node[vtx] at (4.8,-1.2) {};
+\node[vtx] at (3.4,0.2) {};
+\node[lab,anchor=east] at (3.4,0.2) {$z$};
+\node[lab,anchor=west] at (6.3,0) {$z'$};
+\node[lab,anchor=north] at (4.8,-1.2) {$y$};
+\node[lab,anchor=south] at (5,1.4) {$x$};
+\draw[link] (11.5,-1) -- (10.1,0);
+\draw[link] (11.5,-1) -- (10.2,1.4);
+\draw[link] (10.1,0) -- (10.2,1.4);
+\draw[link] (10.1,0) -- (8.6,-0.9);
+\draw[link] (10.2,1.4) -- (8.6,-0.9);
+\node[vtx] at (11.5,-1) {};
+\node[vtx] at (10.1,0) {};
+\node[vtx] at (10.2,1.4) {};
+\node[vtx] at (8.6,-0.9) {};
+\node[lab,anchor=east] at (8.6,-0.9) {$z$};
+\node[lab,anchor=west] at (11.5,-1) {$z'$};
+\node[lab,anchor=south] at (10.2,1.4) {$y$};
+\node[lab,anchor=north] at (10.1,-0.05) {$x$};
+\node[lab] at (9.81,0.42) {$t$};
+\node[lab] at (10.41,0.42) {$t'$};
+\draw[line width=0.6pt] (10.303,-0.145) arc[start angle=-35.54,end angle=210.96,radius=0.25];
+\node[lab] at (-0.5,0.133) {$t$};
+\node[lab] at (0.467,0.067) {$t'$};
+\draw[line width=0.6pt,-{Stealth[length=5pt]}] (2.100,0.100) -- (2.800,0.100);
+\end{tikzpicture}
+\caption{Left and middle: the flip of a flippable link $xy$. The four outer sides and the four angles of the quadrilateral stay the same.
+Right: a link $xy$ that is reflex at $x$; the two angles at $x$ have a sum of at least $180\dg$.}\label{fig:flip}
+\end{figure}

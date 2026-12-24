@@ -1,0 +1,172 @@
+%=====================================================================
+\section{\texorpdfstring{$X$}{X} is rigid}\label{sec:rigid}
+
+By the last section, $X$ is $M_j$ or an inner $A$. So $p$ is the only special vertex, it gives one vertex of $X$, and the triangles of $X$ at $p$ form one inner interval, from $E_x$ to $E_y$. The set $X$ has exactly one exception. An inner interval does not contain the first or the last triangle of the fan of $p$, so none of its triangles has a wall at $p$, and by
+Lemma~\ref{lem:fragment}(b) none is plain with apex $p$. Hence no plain triangle of $X$ has the vertex $p$. As no loaded wall ends at $p$, we have $\ch(p)=2$, and by Lemmas~\ref{lem:second} and~\ref{lem:inside},
+\begin{equation}\label{eq:rigidsum}
+\sum_{u\ne p}\ch(u)=2+\varphi(X)+r(X),
+\end{equation}
+where the sum is over the vertices $u\ne p$ of $X$. If a triangle of $X$ has a wall of $S$, no end of this wall is $p$, and if it is plain, its apex is not $p$. We shall use this often.
+
+For $c=x$ or $c=y$ we write $E_c$ for the triangle $E_x$ or $E_y$, and $\alpha_R(c)$ for the angle of $R$ at $c$. So $\alpha_R(x)=R_x(x)$; if $X=M_j$, then $\alpha_R(y)=R_y(y)$, and if $X=A$, then $y=a$ and $\alpha_R(a)=J(a)+t(a)$.
+
+\begin{definition}\label{def:rigid}
+$X$ is \emph{rigid} if the following hold.
+\begin{enumerate}
+\item[(R1)] Exactly three vertices are convex in $X$, namely $p$ and two others, $c_1$ and $c_2$.
+\item[(R2)] For $c=x$ and for $c=y$: $c$ is $c_1$ or $c_2$, or
+\begin{equation}\label{eq:gate}
+\alpha_R(c)+E_c(c)<180\dg .
+\end{equation}
+\end{enumerate}
+\end{definition}
+
+Figure~\ref{fig:gate} shows the two sums in \eqref{eq:gate}.
+
+\input{figs/fig_gate}
+
+\begin{proposition}\label{prop:rigid}
+$X$ is rigid.
+\end{proposition}
+
+\subsection{Two lemmas}\label{subsec:rigidtools}
+Condition~\eqref{eq:gate} follows from the charges in the following way.
+
+\begin{lemma}\label{lem:gate}
+Let $c$ be $x$ or $y$. Then \eqref{eq:gate} holds in each of the following cases.
+\begin{enumerate}
+\item[(a)] A link inside $X$ that is not a side of $E_c$ is reflex at $c$.
+\item[(b)] Two links inside $X$ are reflex at $c$.
+\item[(c)] $\ch(c)=0$.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+(a) The two triangles at this link lie in $X$, they are different from $E_c$, and their angles at $c$ have a sum of at least $180\dg$. All angles of $S$ at $c$ have a sum of less than $360\dg$. What remains for $R$ and $E_c$ is less than $180\dg$.
+
+(b) One of the two sides of $E_c$ at $c$ is the link $pc$, which is not inside $X$. So one of the two reflex links is not a side of $E_c$, and we have case (a).
+
+(c) Suppose first that a loaded wall ends at $c$. By Proposition~\ref{prop:apex}(a) it is the only one, and $c$ is not the apex of a plain triangle. So $r(c)=0$, and a plain triangle with the vertex $c$ has its wall at $c$ and is the first or the last one in the fan of $c$. By Lemma~\ref{lem:regular}(b) one end of this fan lies in $R$, and there is no loaded triangle there. So the
+loaded triangle is at the other end, and no plain triangle of $X$ has the vertex $c$. This gives $\ch(c)=2-0-1=1$, a contradiction. So $\ell(c)=0$, and $\rho(c)=2+r(c)\ge2$. The triangle $E_c$ has the vertex $p$ and is therefore not plain. So the only side of $E_c$ at $c$ that can be a link inside $X$ contributes at most $1$ to $\rho(c)$. Hence another link inside $X$ is reflex at $c$, and we have case (a).
+\end{proof}
+
+\begin{lemma}\label{lem:targetlink}
+Let $(t_1,J_1)$ be a reflex pair in $X$ with $t_1=(z_1,a_1,b_1)$ and target $q$, and let $J_2$ be the triangle behind the link $qz_1$ of $J_1$.
+\begin{enumerate}
+\item[(a)] $t_1'$ lies in $X$ and is not a junction, and $J_2$ is a junction. If $q\ne p$, then $J_2$ lies in $X$.
+\item[(b)] If $J_2$ lies in $X$, then $qz_1$ is reflex at $q$.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+(a) By Lemma~\ref{lem:inside}, both links of $t_1$ lie inside $X$. So $t_1'$ is in $X$ and hence not $d$, and by Definition~\ref{def:critical}(b) it is not a junction. By Lemma~\ref{lem:behind}, $J_2$ is a junction. The apex $z_1$ of $t_1$ is not $p$. So if $q\ne p$, the link $qz_1$ is neither $px$ nor $py$, and $J_2$ lies in $X$.
+
+(b) The links $z_1a_1$ and $z_1b_1$ are reflex at $z_1$. By \eqref{eq:reflex} there is no third link that is reflex at $z_1$. Now $q\ne a_1$, and $q\ne b_1$ because $a_1$ and $b_1$ lie on one boundary curve and $q$ lies on another one. So $qz_1$ is not reflex at $z_1$. Suppose that it is flippable. Let $J_2=(q,z_1,w)$. The triangles $J_1$ and $J_2$ are junctions in $X$, so they are not $d$, and by
+Lemma~\ref{lem:flips}(a) the flip of $qz_1$ is allowed and gives two junctions,
+\[
+N_1=(z_1,a_1,w)\quad\text{and}\quad N_2=(q,a_1,w).
+\]
+Let $S'$ be the new complex. By Lemma~\ref{lem:stay} the new triangles together with the other triangles of $X$ form a fragment $X'$ of $S'$ to which everything applies that we have proved for $X$. The triangle $t_1'$ is no junction, so it is neither $J_1$ nor $J_2$ and has not changed. So $z_1b_1$ is still reflex at $z_1$. Behind $z_1a_1$ now lies $N_1$, whose angle at $z_1$ is $J_1(z_1)+J_2(z_1)$. So $z_1a_1$ is still reflex at $z_1$, too, and $(t_1,N_1)$ is a
+reflex pair in $X'$ with target $w$. We apply Lemma~\ref{lem:pairs} to it.
+
+If \al{} holds, then $w$ is a regular vertex of $X'$ with $v(w)=0$ in $S'$. The flip has changed neither the plain nor the loaded triangles. So $w\ne p$ and $v(w)=0$ hold for $X$ and $S$ as well, and $w$ is an exceptional vertex of $X$. But by Lemma~\ref{lem:pairs} for $(t_1,J_1)$, the only exception of $X$ is the vertex $q$ or a loaded wall, and $w\ne q$, because both are vertices of $J_2$.
+
+If \be{} holds, then the neighbor of $N_1$ behind $wa_1$ is loaded. But this neighbor is the junction $N_2$. So $qz_1$ is not flippable, and hence it is reflex at $q$.
+\end{proof}
+
+\subsection{Three cases}\label{subsec:rigidcases}
+We prove Proposition~\ref{prop:rigid} in three lemmas. By Lemma~\ref{lem:pairs} and because $X$ has only one exception, they cover all cases. We use the numbers $n_1,n_2,n_3$ of Corollary~\ref{cor:pay}; now all vertices of $X$ except $p$ are regular. So at most $n_1+2n_2+n_3$ vertices other than $p$ are convex. Since $X$ has at least three convex vertices by
+Lemmas~\ref{lem:parts} and~\ref{lem:convex}, at least two vertices other than $p$ are convex.
+
+\begin{lemma}\label{lem:nopair}
+If there is no critical pair in $X$, then $X$ is rigid.
+\end{lemma}
+\begin{proof}
+By Lemma~\ref{lem:counted}, $\varphi(X)=r(X)=0$, so the sum in \eqref{eq:rigidsum} is $2$. By Lemma~\ref{lem:inside}, case (iii) of Lemma~\ref{lem:pay} does not occur. So $2n_1+2n_2+n_3\le2$ by Corollary~\ref{cor:pay}, while $n_1+2n_2+n_3\ge2$. This leaves two possibilities: $n_2=1$ and $n_1=n_3=0$, or $n_3=2$ and $n_1=n_2=0$. In the first case, the convex vertices other than $p$ lie on the wall of one trivial fragment. In the
+second case they are ends of an exceptional wall, and there is only one exception. In both cases there are exactly two of them, the two ends $c_1$ and $c_2$ of one loaded wall. As there are at least three convex vertices, $p$ is convex, which proves (R1). The charges of $c_1$ and $c_2$ are $1$ by \eqref{eq:convexcharge}, so all other vertices except $p$ have charge $0$. Now (R2) follows from
+Lemma~\ref{lem:gate}(c).
+\end{proof}
+
+\input{figs/fig_wallcase}
+
+\begin{lemma}\label{lem:wallcase}
+If \be{} of Lemma~\ref{lem:pairs} holds for a critical pair in $X$, then $X$ is rigid.
+\end{lemma}
+\begin{proof}
+Let $(t_1,J_1)$ be this pair, with the notation of Lemma~\ref{lem:pairs}: $t_1=(z_1,a_1,b_1)$ and $J_1=(z_1,a_1,q)$, the triangle $E_1=(q,a_1,u_1)$ has the exceptional wall $a_1u_1$, and $g_1$, behind $qu_1$, is plain with apex $q$. Figure~\ref{fig:wallcase} shows these triangles.
+
+\step{There is only one critical pair in $X$.} Let $(t_2,J_2')$ be a critical pair in $X$. The only exception of $X$ is the wall $a_1u_1$. So \be{} holds for $(t_2,J_2')$ with the same loaded triangle $E_1$. Hence its target is the vertex $q$ of $E_1$ opposite the loaded wall, and $J_2'$ is a neighbor of $E_1$. The two neighbors of $E_1$ are $J_1$ and the plain triangle $g_1$, so $J_2'=J_1$. The triangle $t_2$ lies behind the side of $J_1$ opposite $q$, so $t_2=t_1$.
+
+\step{The vertex $a_1$.} The fan of $a_1$ is $t_1,J_1,E_1$, because $t_1$ and $E_1$ have walls at $a_1$. All three triangles lie in $X$. The fans of $x$ and $y$ contain a triangle of $R$, so $a_1$ is neither $x$ nor $y$. Only one triangle at $a_1$ is plain, namely $t_1$, and its link $z_1a_1$ is flippable or reflex at $z_1$. So $\rho(a_1)=0$. As a loaded wall ends at $a_1$, the vertex $a_1$ is no apex, and
+$\ch(a_1)=2-0-1+0=1$.
+
+By Lemma~\ref{lem:counted}, $\varphi(X)+r(X)$ is $1$ if the pair is flippable or counted, and $0$ otherwise.
+
+\step{\textup{(A)} The pair is a reflex pair that is not counted.} Then the sum in \eqref{eq:rigidsum} is $2$. By Lemma~\ref{lem:targetlink}(a), $t_1'$ lies in $X$ and is not a junction. As the pair is not counted, $t_1'$ is not plain either. So it is loaded. Its loaded wall does not end at $z_1$, because $z_1$ is the apex of a plain triangle. So $t_1'=(z_1,b_1,c)$ with the loaded wall $b_1c$, and the fan of $b_1$ is $t_1,t_1'$.
+The only link at $b_1$ is $z_1b_1$, which is reflex at $z_1$. So $\rho(b_1)=0$ and $\ch(b_1)=1$. Now $a_1$ and $b_1$ have together the charge $2$, and all other vertices except $p$ have charge $0$. A convex vertex has a positive charge by \eqref{eq:convexcharge}. So $p$, $a_1$, and $b_1$ are the only vertices that can be convex, and since there are at least three convex vertices, (R1) holds with $a_1$ and $b_1$ as $c_1$ and $c_2$. For all other
+vertices (R2) follows from Lemma~\ref{lem:gate}(c).
+
+\smallskip
+From now on the pair is flippable or counted. So the sum in \eqref{eq:rigidsum} is $3$, and the vertices other than $p$ and $a_1$ have together the charge $2$. In case (iii) of Lemma~\ref{lem:pay} there would be, by Lemma~\ref{lem:inside}, a reflex pair in $X$ that is not counted. So this case does not occur. We shall use the following consequence of Lemma~\ref{lem:pay}.
+\begin{equation}\label{eq:bring}
+\parbox{0.88\textwidth}{Let $c$ be a convex vertex of $X$ other than $p$, $a_1$, and $u_1$. Then $c$ alone has charge $2$, or $c$ is an end $c_1$ of the wall of a trivial fragment $(u,c_1,c_2)$ of a regular hub $u$, and $c_1$ together with $c_2$ or with $u$ has a charge of at least $2$. In the last case, $uc_1$ is the only link that is reflex at $u$. None of the vertices $c$, $c_2$, $u$ is $a_1$ or $u_1$.}
+\end{equation}
+For $a_1u_1$ is the only exceptional wall, so a loaded wall that ends at $c$ belongs to a trivial fragment of a regular hub, and Lemma~\ref{lem:pay} applies. The last sentence holds because by Proposition~\ref{prop:apex}(a) $a_1u_1$ is the only loaded wall at $a_1$ and at $u_1$, and neither of these vertices is an apex.
+
+\step{\textup{(B)} $a_1$ is not convex in $X$.} In Corollary~\ref{cor:pay}, the charge of $a_1$ is not used, because $a_1$ is not convex, not a hub, and not on the wall of a trivial fragment of a regular hub. So $2n_1+2n_2+n_3\le2$. The only convex end of the exceptional wall can be $u_1$, so $n_3\le1$, and $n_1+2n_2+n_3\ge2$ as before. Hence $n_2=1$ and $n_1=n_3=0$. So exactly two vertices other than $p$ are convex, the ends $c_1$ and
+$c_2$ of the wall of one trivial fragment, and $p$ is convex, too. This is (R1). Both $c_1$ and $c_2$ have charge $1$, so all vertices other than $p,a_1,c_1,c_2$ have charge $0$. As $a_1$ is neither $x$ nor $y$, (R2) follows from Lemma~\ref{lem:gate}(c).
+
+\step{\textup{(C)} If the pair is flippable and $a_1$ is convex, then $qa_1$ is reflex at $q$.} Flip $z_1a_1$ as in Lemma~\ref{lem:flips}(b), and let $S'$ be the new complex. The new triangles are the plain triangle $V=(q,a_1,b_1)$ with apex $q$ and the junction $N=(q,b_1,z_1)$. Behind the link $qa_1$ of $V$ lies $E_1$, which is not a junction, and $V\ne d$, because $d$ lies in $R$. So by Lemma~\ref{lem:plain}(a) for $S'$, $qa_1$ is not flippable in $S'$. The fan of $a_1$
+is now $V,E_1$, and the angle at $a_1$ is the same as before, so it is less than $180\dg$. Hence $qa_1$ is not reflex at $a_1$ in $S'$, and so it is reflex at $q$, that is, $V(q)+E_1(q)\ge180\dg$. The flip keeps the angle at $q$, so $J_1(q)=V(q)+N(q)$. Therefore $J_1(q)+E_1(q)>180\dg$, and $qa_1$ is reflex at $q$ in $S$.
+
+\step{\textup{(D)} $a_1$ is convex and $q\ne p$.} Then $q$ is regular, and $g_1$ lies in $X$ by Lemma~\ref{lem:regular}(b). None of the vertices $q$, $a_1$, $z_1$, $u_1$ is $p$; for $z_1$, $a_1$, and $u_1$ see the remark at the beginning of Section~\ref{sec:rigid}. So the links $qa_1$, $qz_1$, and $qu_1$ are neither $px$ nor $py$, and they are inside $X$. Let $e$ be the link $qa_1$ if the pair is flippable, and $qz_1$ if it is a reflex pair. By (C) and Lemma~\ref{lem:targetlink}(b), $e$ is reflex at $q$. So $q$ is not convex. The two
+triangles at $e$ are $J_1$ and $E_1$, or $J_1$ and the triangle $J_2$ behind $qz_1$, which is a junction by Lemma~\ref{lem:targetlink}(a). None of them is plain, so $e$ contributes nothing to $\rho(q)$. No loaded wall ends at $q$, because $q$ is the apex of $g_1$.
+
+The link $qu_1$ of $g_1$ is not flippable, by Lemma~\ref{lem:plain}(a), because $g_1\ne d$ and $E_1$ is not a junction. \emph{Suppose that it is reflex at $u_1$.} Then $u_1$ is not convex. If another link besides $e$ is reflex at $q$, it is a side of one of the two triangles at $e$ by \eqref{eq:reflex}. If $e=qa_1$, it is not a side of $E_1$, because the other link of $E_1$ is $qu_1$, which is not reflex at $q$. So in both cases it is a side of $J_1$ or $J_2$, and as these
+are junctions, it contributes at most $1$ to $\rho(q)$. Hence $\ch(q)\ge1$. Since at least two vertices other than $p$ are convex, there is a convex vertex $c$ other than $p$ and $a_1$. It is neither $u_1$ nor $q$, and we apply \eqref{eq:bring}. The vertex $q$ is not $c$, and it is not $c_2$, because no loaded wall ends at $q$. If $q$ is $u$ and the charge of $u$ is used, then $uc_1$ is the only link that is reflex at $q$, so $e=qc_1$. But $c_1\ne a_1$ by \eqref{eq:bring}, and
+$c_1\ne z_1$, because $z_1$ is an apex and no loaded wall ends there. So the charge of at least $2$ in \eqref{eq:bring} is neither at $a_1$ nor at $q$. The sum in \eqref{eq:rigidsum} is then at least $1+1+2=4$, a contradiction.
+
+So $qu_1$ is reflex at $q$. By \eqref{eq:reflex}, $e$ and $qu_1$ are sides of one triangle. The triangles at $qu_1$ are $E_1$ and $g_1$, and no triangle at $e$ is plain. So this triangle is $E_1$. It is loaded, so it is neither $J_1$ nor $J_2$. Hence $e=qa_1$, and the pair is flippable. No third link is reflex at $q$, and of the triangles at $qa_1$ and $qu_1$ only $g_1$ is plain. So $\rho(q)=1$ and $\ch(q)\ge1$. The wall of $g_1$ is opposite $q$ and so ends at $u_1$. Hence the fan of $u_1$ is $E_1,g_1$, its only link is $qu_1$, and
+$\rho(u_1)=0$. As a loaded wall ends at $u_1$, we have $\ch(u_1)=1$. So $a_1$, $q$, and $u_1$ have charge $1$ each, and all other vertices except $p$ have charge $0$. As $q$ is not convex, $p$, $a_1$, and $u_1$ are the only vertices that can be convex. So (R1) holds with $a_1$ and $u_1$ as $c_1$ and $c_2$. If $q$ is $x$ or $y$, \eqref{eq:gate} holds by Lemma~\ref{lem:gate}(b), because $qa_1$ and $qu_1$ are inside $X$ and
+reflex at $q$. For all other vertices (R2) follows from Lemma~\ref{lem:gate}(c).
+
+\step{\textup{(E)} $a_1$ is convex and $q=p$.} Then $X$ is an inner $A$, $u_1=x$, and $g_1=R_x$. So $E_1=E_x$, and the fan of $x$ is $E_1,R_x$. Its only link leads out of $X$, so $\rho(x)=0$ and $\ch(x)=1$. Together with $a_1$ this is a charge of $2$. If a vertex other than $p$, $a_1$, and $x$ were convex, the sum would be at least $4$ by \eqref{eq:bring}. So exactly $p$, $a_1$, and $x$ are convex, and (R1) holds with $a_1$ and $x$ as $c_1$ and $c_2$.
+
+It remains to check (R2) for $y=a$. The link $pa_1$ lies between the triangles $J_1$ and $E_1$ of $X$. If the pair were flippable, this link would be reflex at $p$ by (C), but $p$ is convex. So $(t_1,J_1)$ is a reflex pair. If the triangle $J_2$ behind $pz_1$ were in $X$, the link $pz_1$ would be reflex at $p$ by Lemma~\ref{lem:targetlink}(b), again a contradiction. So $pz_1$ is one of the links $px$ and $pa$. By Lemma~\ref{lem:targetlink}(a), $J_2$ is a
+junction, and $R_x$ is plain. So $pz_1$ is $pa$, and $z_1=a$. Now $aa_1$ and $ab_1$ are both reflex at $a$, and both are inside $X$ by Lemma~\ref{lem:inside}. So \eqref{eq:gate} holds for $a$ by Lemma~\ref{lem:gate}(b).
+\end{proof}
+
+\begin{lemma}\label{lem:vertexcase}
+If the exception of $X$ is the vertex $y_0$ and there is a critical pair in $X$, then $X$ is rigid.
+\end{lemma}
+\begin{proof}
+Case \be{} of Lemma~\ref{lem:pairs} is not possible, because the only exception of $X$ is a vertex. So every critical pair in $X$ has the target $y_0$. This vertex is regular, and $v(y_0)=0$: it is no apex, and no loaded wall ends there. We write the critical pairs in $X$ as $(t_i,J_i)$ with $t_i=(z_i,a_i,b_i)$ and $J_i=(z_i,a_i,y_0)$.
+
+\step{If one of the pairs is flippable, it is the only one.} Let $(t_1,J_1)$ be flippable, and let $(t_2,J_2)$ be a different critical pair in $X$. Then $J_1\ne J_2$, because $t_i$ lies behind the side of $J_i$ opposite $y_0$. Also $t_1\ne t_2$. For otherwise $z_1=z_2$, and $z_1y_0$ is a side of $J_1$ and of $J_2$; by Lemma~\ref{lem:sides}(a) it is the same link, and the fan $J_1,t_1,J_2$ of $z_1$ closes up.
+
+Flip $z_1a_1$ as in Lemma~\ref{lem:flips}(b). This gives $V=(y_0,a_1,b_1)$, plain with apex $y_0$, and $N=(y_0,b_1,z_1)$. As $y_0\ne p$, Lemma~\ref{lem:stay} applies, and we get a complex $S'$ with a fragment $X'$ in the place of $X$. We claim that $(t_2,J_2)$ is a critical pair of $S'$ in $X'$. As $t_1,t_2$ are plain and $J_1,J_2$ are junctions, $t_2$ and $J_2$ are neither $t_1$ nor $J_1$, so they and the link $z_2a_2$ have not changed. This is enough if $z_2a_2$ is flippable. Otherwise $(t_2,J_2)$ is a
+reflex pair of $S$. We have to show that the triangle $t_2'$ behind $z_2b_2$ has not changed. By Lemma~\ref{lem:targetlink}(a) it is not a junction, so $t_2'\ne J_1$. Suppose that $t_2'=t_1$. The common link of $t_1$ and $t_2$ is $z_1b_1$, because $J_1$ lies behind $z_1a_1$. It ends at the apex $z_2$ of $t_2$. If $z_2=z_1$, then two plain triangles with the same apex are neighbors, against Proposition~\ref{prop:apex}(b). So $z_2=b_1$ and $b_2=z_1$. Now $J_2=(b_1,a_2,y_0)$
+has the side $b_1y_0$. But in $S'$ the link between $V$ and $N$ also joins $b_1$ and $y_0$, and $J_2$ is neither $V$ nor $N$. This contradicts Lemma~\ref{lem:sides}(a) for $S'$, and the claim is proved.
+
+In $S'$ we have $v(y_0)=1$. So the target $y_0$ of $(t_2,J_2)$ is not an exceptional vertex of $X'$, and by Lemma~\ref{lem:pairs} the neighbor of $J_2$ behind $y_0a_2$ is loaded. It is neither $V$ nor $N$. So in $S$ it was also a loaded triangle of $X$ and a neighbor of the junction $J_2$, and by Lemma~\ref{lem:first}(c) its wall is an exception of $X$. But $y_0$ is the only exception of $X$, a contradiction.
+
+\step{Reflex pairs.} Let $(t_1,J_1)$ be a reflex pair in $X$. Since $y_0\ne p$, Lemma~\ref{lem:targetlink} shows that $y_0z_1$ is reflex at $y_0$, and that it lies between two junctions in $X$. Two different reflex pairs $(t_1,J_1)$ and $(t_2,J_2)$ in $X$ have different triangles $t_1$ and $t_2$, because $J_i$ is the only neighbor of $t_i$ that is a junction. They have different apexes. For two plain triangles with the same apex are not neighbors by Proposition~\ref{prop:apex}(b), so if $z_1=z_2$, there are four links that are reflex at this vertex, against
+\eqref{eq:reflex}. So $y_0z_1$ and $y_0z_2$ are two different links that are reflex at $y_0$. By \eqref{eq:reflex} there are at most two reflex pairs in $X$. So there is exactly one critical pair in $X$, and it is flippable, or there are one or two, and they are reflex pairs.
+
+\step{The charge of $y_0$.} As $y_0$ is no apex and no loaded wall ends there, $\ch(y_0)=2-\rho(y_0)$. A plain triangle with the vertex $y_0$ has its wall at $y_0$, so it is the first or the last triangle of the fan of $y_0$ in $S$. Let $(t_1,J_1)$ be any critical pair in $X$, and let $J^*$ be the triangle behind $y_0z_1$. By Lemma~\ref{lem:behind}, it is a junction. The junctions $J_1$ and $J^*$ have two links at $y_0$, so neither of them is the first or the last triangle of
+the fan of $y_0$. Hence this fan has at least four triangles. Its first and its last link are not sides of one triangle, so by \eqref{eq:reflex} at most one of them is reflex at $y_0$. Of the two triangles at this link, one is not at an end of the fan and so not plain. So $\rho(y_0)\le1$ and $\ch(y_0)\ge1$. If there are two reflex pairs, then $y_0z_1$ and $y_0z_2$ are the only links that are reflex at $y_0$, and they lie between junctions. In this case $\rho(y_0)=0$ and $\ch(y_0)=2$. So if $\mu$ is
+the number of critical pairs in $X$, then
+\begin{equation}\label{eq:yzero}
+\ch(y_0)\ge\mu .
+\end{equation}
+
+\step{$y_0$ is not convex.} If $(t_1,J_1)$ is a reflex pair in $X$, then $y_0z_1$ is a link inside $X$ that is reflex at $y_0$. So let $\mu=1$, and let the pair be flippable. Then the sum in \eqref{eq:rigidsum} is $3$, and case (iii) of Lemma~\ref{lem:pay} does not occur, because by Lemma~\ref{lem:inside} it would give a reflex pair in $X$. If $y_0$ is convex, it is counted in $n_1$, and there is a second convex vertex other than $p$. It is not an end of an exceptional wall, so $n_1+n_2\ge2$. By
+Corollary~\ref{cor:pay} the sum is at least $4$, a contradiction.
+
+\step{Condition \textup{(R1)}.} By Lemma~\ref{lem:counted}, $\varphi(X)+r(X)\le\mu$, so the sum in \eqref{eq:rigidsum} is at most $2+\mu$. By \eqref{eq:yzero} the vertices other than $p$ and $y_0$ have together at most $2$. At least two of them are convex, and each convex vertex has a charge of at least $1$ by \eqref{eq:convexcharge}. So exactly two of them are convex, $c_1$ and $c_2$, they have charge $1$ each, all others have charge $0$, and $\ch(y_0)=\mu$. As there are at
+least three convex vertices, $p$ is convex.
+
+\step{Condition \textup{(R2)}.} Let $c$ be $x$ or $y$, and let it be neither $c_1$ nor $c_2$. If $c\ne y_0$, then $\ch(c)=0$, and \eqref{eq:gate} holds by Lemma~\ref{lem:gate}(c). So let $c=y_0$. If $\mu=2$, then $y_0z_1$ and $y_0z_2$ are links inside $X$ that are reflex at $y_0$, and \eqref{eq:gate} holds by Lemma~\ref{lem:gate}(b). Let $\mu=1$. Then $\ch(y_0)=1$ and $\rho(y_0)=1$. So there are a plain triangle $T$ of $X$ and a link $e$ of $T$ inside $X$ that is reflex at $y_0$. As we have
+seen, $T$ is at one end of the fan of $y_0$. By Lemma~\ref{lem:regular}(b), the other end lies in $R$, and the triangles of $X$ in this fan form a sequence that begins with $E_c$ and ends with $T$. Let $T^*$ be the triangle before $T$; so $e$ lies between $T^*$ and $T$. The junctions $J_1$ and $J^*$ are in the fan, too. Both lie in $X$, because $y_0$ and $z_1$ are different from $p$ and so $y_0z_1$ is inside $X$. Neither of them is $T$. So at least two triangles of $X$ come before
+$T$, and neither $T$ nor $T^*$ is $E_c$. Hence $e$ is not a side of $E_c$, and \eqref{eq:gate} holds by Lemma~\ref{lem:gate}(a).
+\end{proof}
+
+Lemmas~\ref{lem:nopair}, \ref{lem:wallcase}, and~\ref{lem:vertexcase} prove Proposition~\ref{prop:rigid}.

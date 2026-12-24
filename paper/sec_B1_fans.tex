@@ -1,0 +1,189 @@
+%=====================================================================
+\section{The fan of a vertex}\label{sec:fans}
+
+As before, $(S,d)$ is a smallest counterexample. In this section we take out the fan of a vertex and compare two ways of counting what is left.
+
+\subsection{Counting groups}\label{subsec:count}
+For a vertex $z$ of $S$ let $\ell(z)$ be the number of loaded walls that end at $z$, and let
+\[
+v(z)=(\text{number of plain triangles with apex }z)+\ell(z).
+\]
+Let $K$ be the fan of $z$. Of the pieces at $K$, consider those that do not have the vertex $z$; these are all parts of $S-K$ and the loaded walls opposite $z$. Those that hang together by touching form the \emph{groups at $z$}.
+
+\begin{lemma}\label{lem:count}
+Let $\kappa$ be the number of groups at $z$. The sum of their weights is $3k-v(z)+\kappa$. We have $\kappa\ge v(z)$, and if $\kappa=v(z)$, then the weight of every group at $z$ is divisible by~$3$.
+\end{lemma}
+\begin{proof}
+\step{The sum.} Let the fan of $z$ have $m$ triangles. By Lemma~\ref{lem:sides}(c) they are pairwise different, exactly $m-1$ links end at $z$, and every link opposite $z$ leads to a triangle outside $K$, so it is a side of only one triangle of $K$. Let $v_0$ be the number of plain triangles
+with apex $z$, $e_0$ the number of loaded walls opposite $z$, $W$ the number of all loaded walls of $S$, and $c$ the number of parts of $S-K$. With $K$ we take out $m$ triangles, $(m-1)+(m-v_0-e_0)$ links, and $e_0+\ell(z)$ loaded walls. There are no other demands, by Lemma~\ref{lem:demands}. So by
+\eqref{eq:weight} and \eqref{eq:3k} the weights of the parts have the sum
+\[
+2\bigl(F(S)-m\bigr)-\bigl(L(S)-2m+1+v_0+e_0\bigr)+c+\bigl(W-e_0-\ell(z)\bigr)=3k-v(z)-2e_0+c .
+\]
+The $e_0$ loaded walls opposite $z$ have the weight $3$ each. We have $c+e_0$ pieces in $\kappa$ groups, so for the weights of the groups we subtract $c+e_0-\kappa$. The result is $3k-v(z)+\kappa$.
+
+\step{The inequality.} Let $w_1,\dots,w_\kappa$ be the weights of the groups, and suppose that $\sum_i\floor{w_i/3}\le k-1$. We apply Lemma~\ref{lem:groups} with $A=\emptyset$ to one group after the other; in each part we choose any triangle, but $d$ if $d$ lies in the part. The flips for one group take
+place inside its parts. So, by the remark after Lemma~\ref{lem:part}, they change nothing in the other groups, and what is hit or supported in one group stays so. Let $G$ consist of $z$ and the sets for all groups. It has at
+most $k$ vertices. The vertex $z$ hits all triangles of $K$ and satisfies the demands on the walls that end at $z$. By Lemma~\ref{lem:groups}, all other triangles are hit or supported, all other demands are satisfied, and $d$ is hit. There are no leaves, by Corollary~\ref{cor:links}(a) for the complex that
+we have reached. So $G$ is good, a contradiction. Hence
+\[
+k\le\sum_{i=1}^{\kappa}\floor{\frac{w_i}3}\le\frac13\sum_{i=1}^{\kappa}w_i=k+\frac{\kappa-v(z)}3 .
+\]
+So $\kappa\ge v(z)$. If $\kappa=v(z)$, there is equality, and all $w_i$ are divisible by $3$.
+\end{proof}
+
+The other count uses links. We write down a simple fact first.
+
+\begin{lemma}\label{lem:parity}
+Let $Y$ be a set of triangles of $S$ and $C$ a boundary curve of $S$. The number of ends on $C$ of the links between $Y$ and $S-Y$ is even.
+\end{lemma}
+\begin{proof}
+Walk once around $C$. Two consecutive walls of $C$ meet at a vertex $x$ of $C$; they belong to the first and the last triangle of the fan of $x$. We go from the one to the other through the fan. In this way we step once over every link that ends at $x$. A step leads from $Y$ to $S-Y$ or back exactly if
+the link is one of those that we count. After the whole walk we are back in the triangle where we started. So the number of these steps is even. As every vertex of $C$ is passed once, it is the number of ends on $C$.
+\end{proof}
+
+\begin{proposition}\label{prop:apex}
+Let $z$ be a vertex of $S$.
+\begin{enumerate}
+\item[(a)] At most one loaded wall ends at $z$. If one does, then $z$ is the apex of no plain triangle.
+\item[(b)] Let $s_1,\dots,s_v$ be the plain triangles with apex $z$, in the order of the fan of $z$, and let $v\ge1$. None of them is the first or the last triangle of the fan, and no two of them are neighbors. The set $S-\{s_1,\dots,s_v\}$ has exactly $v$ connected
+components, and each of them has exactly two links to $\{s_1,\dots,s_v\}$.
+\end{enumerate}
+\end{proposition}
+\begin{proof}
+Let $K$ be the fan of $z$, $\kappa$ the number of groups at $z$, and $v$ the number of plain triangles with apex $z$, so $v(z)=v+\ell(z)$. If a triangle $\Delta=(z,w,w')$ of $K$ is not plain with apex $z$, then its side $ww'$ is a loaded wall or a link that leads to a part of
+$S-K$. In both cases we have a piece that belongs to a group at $z$ and has the vertices $w$ and $w'$. We call it the piece behind $\Delta$. If two such triangles are neighbors, their common link is a link $zw$, because no link opposite $z$ leads to a triangle of $K$; so the pieces behind them have the common vertex $w$ and belong to the same group.
+
+\step{The case $v=0$.} Then the pieces behind the triangles of the fan all belong to one group. There are no other pieces in the groups at $z$, because $S$ is connected, and a link between $K$ and a part is opposite $z$. So $\kappa=1$, and Lemma~\ref{lem:count} gives $\ell(z)=v(z)\le1$. This is (a).
+
+\step{The case $v\ge1$.} Let $T=\{s_1,\dots,s_v\}$, and let $c$ be the number of components of $S-T$. We show that
+\begin{equation}\label{eq:squeeze}
+v+\ell(z)\le\kappa\le c\le v .
+\end{equation}
+The first inequality is Lemma~\ref{lem:count}. For the second one, we send every triangle $\Delta$ of $S-T$ to a group at $z$: if $\Delta$ lies in $K$, to the group of the piece behind $\Delta$, and otherwise to the group of the part that contains $\Delta$. Two neighbors are sent to the same group. For two triangles of $K$ we have seen this, for two
+triangles outside $K$ it is clear, since they lie in the same part, and if $\Delta$ lies in $K$ and its neighbor $\Delta'$ does not, then $\Delta'$ lies in the piece behind $\Delta$. So all triangles of a component are sent to the same group. Every group is reached: a part consists of triangles of $S-T$, and a loaded wall opposite $z$ is the piece behind its triangle. This gives
+$\kappa\le c$. For the third inequality, each component has at least two links to the rest of $S$ by Lemma~\ref{lem:twolinks}, and they all lead to $T$. Each $s_i$ is plain, so it has two links. Hence $2c\le2v$.
+
+So there is equality everywhere in \eqref{eq:squeeze}. This gives $\ell(z)=0$, which is (a), and $c=v$. Moreover, each component has exactly two links to $T$, and all $2v$ links of the triangles $s_i$ lead to triangles outside $T$, so no two of the $s_i$ are neighbors. Both links of $s_i$ end at $z$, so $s_i$ has no wall at $z$ and is
+neither the first nor the last triangle of the fan.
+\end{proof}
+
+All links in (b) end at $z$. We call $z$ a \emph{hub} if $v(z)\ge2$. By (a), a hub is the apex of $v(z)$ plain triangles, and no loaded wall ends there. The triangles $s_1,\dots,s_v$ divide the rest of the fan of a hub into $v+1$ nonempty \emph{intervals}; the first one lies before
+$s_1$, the last one after $s_v$, and the others are called \emph{inner} intervals.
+
+\begin{corollary}\label{cor:hub}
+Let $z$ be a hub, $v=v(z)$, and let $s_1,\dots,s_v$ be as in Proposition~\ref{prop:apex}\textup{(b)}. The components of $S-\{s_1,\dots,s_v\}$ are
+\begin{enumerate}
+\item[] $M_1,\dots,M_{v-1}$, where $M_j$ contains the interval between $s_j$ and $s_{j+1}$ and no other one;
+\item[] $Q$, which contains the first and the last interval and no other one.
+\end{enumerate}
+Moreover, $w(M_j)\equiv1$ and $w(Q)\equiv2\pmod 3$.
+\end{corollary}
+\begin{proof}
+The triangles of an interval are connected by links that end at $z$. An inner interval has two links to the $s_i$, one at each end; they are different, because the interval is not empty. So a component that contains an inner interval has no further link to the $s_i$ and contains no other interval. This gives $v-1$ components. The last
+component has two links to the $s_i$, too. All links of the $s_i$ lead to intervals, so these two are the links of the first and the last interval.
+
+For the weights, let $Y$ be a component that contains $e$ intervals. By \eqref{eq:squeeze}, $\kappa=c$, so in the proof above different components are sent to different groups. Let $U$ be the group of $Y$. Then the parts in $U$ are the parts that lie in $Y$, and the loaded walls in $U$ are the loaded walls opposite $z$ of triangles in $Y$. We claim that
+\begin{equation}\label{eq:stretches}
+w(Y)=w(U)+e .
+\end{equation}
+Let $m$ be the number of triangles of $Y$ at $z$, let $e_0$ of them have a loaded wall opposite $z$, and let $Y_1,\dots,Y_r$ be the parts in $Y$. Inside $Y$ there are $m-e$ links at $z$, $m-e_0$ links opposite $z$, and the links inside the parts. No loaded wall ends at $z$. So
+\[
+w(Y)=2m-(m-e)-(m-e_0)+1+e_0+\sum_{i=1}^r\bigl(w(Y_i)-1\bigr)=\Bigl(\sum_{i=1}^rw(Y_i)+3e_0-(r+e_0-1)\Bigr)+e ,
+\]
+and the large bracket is $w(U)$. By \eqref{eq:squeeze} and Lemma~\ref{lem:count}, $w(U)$ is divisible by $3$. Now $e=1$ for $M_j$, and $e=2$ for $Q$.
+\end{proof}
+
+\input{figs/fig_hub}
+
+\begin{lemma}\label{lem:onecurve}
+Let $z$ be a hub. The walls opposite $z$ of the plain triangles with apex $z$ all lie on the same boundary curve, and $z$ does not lie on this curve.
+\end{lemma}
+\begin{proof}
+Let $s_j=(z,a_j,b_j)$, where the letters are such that $zb_j$ leads to $M_j$ for $j<v$ and $za_j$ leads to $M_{j-1}$ for $j>1$. Let $C_j$ be the curve of the wall $a_jb_j$. As $zb_j$ is a link, $z$ does not lie on $C_j$, by Corollary~\ref{cor:links}(b). For $j<v$ the two links between $M_j$ and $S-M_j$ are $zb_j$ and $za_{j+1}$. By Lemma~\ref{lem:parity}, an
+even number of their ends lie on $C_j$. The vertex $b_j$ does, and $z$ does not, so $a_{j+1}$ lies on $C_j$. But $a_{j+1}$ lies on $C_{j+1}$, and every vertex lies on only one curve. So $C_j=C_{j+1}$.
+\end{proof}
+
+\subsection{The target of a critical pair}\label{subsec:target}
+Let $(t,J)$ be a critical pair with $t=(z,a,b)$ and $J=(z,a,p)$, and let $t'$ be the triangle behind $zb$. If the pair is flippable, the flip of $za$ gives the vertex $p$ one more plain triangle. If it is a reflex pair, something similar holds without a flip: if we take $t$ out, the side
+$za$ of $J$, which is opposite $p$, becomes a wall.
+
+\begin{proposition}\label{prop:target}
+Let $(t,J)$ be a critical pair with target $p$, with the notation above.
+\begin{enumerate}
+\item[(a)] No loaded wall ends at $p$. So $v(p)$ is the number of plain triangles with apex $p$.
+\item[(b)] Let $(t,J)$ be a reflex pair and $v=v(p)\ge1$, and let $s_1,\dots,s_v$ be the plain triangles with apex $p$. None of the $v+1$ triangles $s_1,\dots,s_v,J$ is the first or the last one in the fan of $p$, and no two of them are neighbors.
+So they divide the rest of the fan of $p$ into $v+2$ nonempty intervals. The set $S-\{s_1,\dots,s_v,J,t\}$ has exactly $v+1$ connected components. One of them contains the first and the last interval, and each of the others contains exactly one interval. Every component has exactly two links to
+$\{s_1,\dots,s_v,J\}$, and these links end at $p$.
+\item[(c)] In the situation of \textup{(b)}, let $A$ be the component that contains the triangle behind $pa$, and $\Zo$ the component that contains the triangle behind $pz$. Then $A\ne\Zo$, and $t'$ lies in $\Zo$.
+\end{enumerate}
+\end{proposition}
+\begin{proof}
+If $(t,J)$ is a flippable pair, flip $za$. By Lemma~\ref{lem:flips}(b), $p$ is the apex of a plain triangle in the new complex, and the loaded walls are the same. So Proposition~\ref{prop:apex}(a) for the new complex gives (a). From now on, let $(t,J)$ be a reflex pair.
+
+\step{What we take out.} Let $K$ consist of the fan of $p$ and $t$. The vertices $z,a,p$ of $J$ are pairwise different, and $b\ne p$ by Lemma~\ref{lem:sides}(b), so $t$ does not belong to the fan of $p$. \emph{The triangle $t'$ does not belong to it either.} Otherwise $t'$ has the vertices $z,b,p$, and it has the side $zp$ in common with $J$,
+because $z$ and $p$ are joined by only one side (Lemma~\ref{lem:sides}(a)). The triangles $t'$, $t$, $J$ follow one another in the fan of $z$, over $zb$ and $za$. The next triangle, over $zp$, would be $t'$ again, against Lemma~\ref{lem:sides}(c). As the only links of $t$ are $za$ and $zb$, it follows that $za$ is the only link opposite $p$
+that leads from the fan of $p$ to $t$, and that $t'$ lies in a part of $S-K$.
+
+\step{Counting groups.} We consider the parts of $S-K$ and the loaded walls opposite $p$, and count the groups that they form by touching; let $\kappa$ be their number. Compared with the count in Lemma~\ref{lem:count} for $p$, one more triangle is taken out, namely $t$, and one more link, namely $zb$, but no further loaded wall; the link $za$ was
+already counted there as a link opposite $p$. So the sum of the weights is now smaller by $2-1=1$; it is $3k-v(p)-1+\kappa$.
+
+Let $w_1,\dots,w_\kappa$ be the weights, and suppose that $\sum_i\floor{w_i/3}\le k-1$. As in the proof of Lemma~\ref{lem:count}, we get a set $G$ of at most $k$ vertices that contains $p$. It has all properties of a good set, except that we do not know yet whether $t$ is hit or supported. (The root is not $t$; if it lies in the fan of $p$, it is hit by $p$.) Now $J$ is
+hit by $p$, and the flips have not changed $J$ and $t$. If $t'=d$, then $t'$ was the chosen triangle in its part. If $t'\ne d$, then $t'$ is not a junction, so it has exactly two links in $S$. One of them is $zb$, so $t'$ is a leaf of its part. In both cases Lemma~\ref{lem:groups} says that $t'$ is hit and has not been changed. So $za$ and $zb$ are still reflex at $z$, and
+$t$ is hit or supported by (S2). Thus $G$ is good, a contradiction. So $k\le\sum_i\floor{w_i/3}\le\frac13\sum_iw_i$, and hence $\kappa\ge v(p)+1$; if $\kappa=v(p)+1$, all $w_i$ are divisible by $3$.
+
+\step{Counting links.} Let $s_1,\dots,s_v$, $v\ge0$, be the plain triangles with apex $p$, let $T=\{s_1,\dots,s_v,J,t\}$, and let $c$ be the number of components of $S-T$. We send every triangle of $S-T$ to a group as in the proof of Proposition~\ref{prop:apex}, with $p$ in place of $z$. This is possible because the side opposite $p$ of a triangle $\Delta\ne J$ of the fan that is not one of the
+$s_i$ is a loaded wall or a link that does not lead to $t$, so there is again a piece behind $\Delta$. For the same reasons as there, neighbors are sent to the same group, and every group is reached. So $\kappa\le c$. By Lemma~\ref{lem:twolinks}, every component has at least two links to $T$. The links between $T$ and $S-T$ are among the $2v$ links of the $s_i$,
+the links $pa$ and $pz$ of $J$, and the link $zb$ of $t$. So $2c\le2v+3$, that is, $c\le v+1$. Together,
+\begin{equation}\label{eq:squeezetwo}
+v+\ell(p)+1=v(p)+1\le\kappa\le c\le v+1 .
+\end{equation}
+So there is equality everywhere, and $\ell(p)=0$. This proves (a).
+
+\step{Proof of \textup{(b)}.} Now $v\ge1$. Let $C$ be the curve of $p$. The curves of $z$ and $a$ are different from $C$, because $pz$ and $pa$ are links, and $b$ lies on the curve of $a$. Let $Y$ be a component of $S-T$. The link $zb$ has no end on $C$. All other links between $T$ and $S-T$ end at $p$, and each of them has only one end on $C$, by Corollary~\ref{cor:links}(b). So
+by Lemma~\ref{lem:parity} the number of links at $p$ between $Y$ and $\{s_1,\dots,s_v,J\}$ is even. It is not zero, because $Y$ has at least two links to $T$. So it is at least $2$ for each of the $v+1$ components. On the other hand, the triangles $s_1,\dots,s_v,J$ have only $2v+2$ links at $p$, two each. So each component has exactly two of them, and each of these
+links leads to a triangle of $S-T$. In particular, no two of the triangles $s_1,\dots,s_v,J$ are neighbors. They have no wall at $p$, so none of them is the first or the last one in the fan of $p$. An interval that is neither the first nor the last one has two links to these triangles, one at each end. So its component contains no other interval. There are $v$
+such intervals. The one component that remains also has two links at $p$, and these can only be the links of the first and the last interval.
+
+\step{Proof of \textup{(c)}.} The triangles behind $pa$ and $pz$ lie in the two intervals beside $J$. These are not both the first and the last interval, because $J$ is not the only one of the $v+1\ge2$ triangles. So they lie in different components by (b), and $A\ne\Zo$. Let $\Delta$ be the triangle behind $pz$. The piece behind $\Delta$ has the vertex $z$. The part that contains $t'$ has
+the vertex $z$, too. So these two pieces touch, and $\Delta$ and $t'$ are sent to the same group. Since $\kappa=c$ in \eqref{eq:squeezetwo}, different components are sent to different groups. So $\Delta$ and $t'$ lie in the same component, which is $\Zo$.
+\end{proof}
+
+In the situation of (b) let
+\[
+Z=\Zo\cup\{J,t\}.
+\]
+We call $A$ \emph{outer} if it contains the first and the last interval, otherwise \emph{inner}, and we do the same for $Z$ and $\Zo$. At most one of $A$ and $Z$ is outer. Figure~\ref{fig:target} shows an example.
+
+\begin{corollary}\label{cor:AZ}
+Each of the sets $A$ and $Z$ is connected and has exactly two links to the rest of $S$. For both sets, one of these links is $pa$, and the other one ends at $p$, too, and leads to one of $s_1,\dots,s_v$. The weights satisfy, modulo $3$,
+\[
+w(A)\equiv\begin{cases}1&\text{if $A$ is inner,}\\2&\text{if $A$ is outer,}\end{cases}
+\qquad
+w(Z)\equiv\begin{cases}2&\text{if $Z$ is inner,}\\0&\text{if $Z$ is outer.}\end{cases}
+\]
+\end{corollary}
+\begin{proof}
+The links of $t$ are $za$ to $J$ and $zb$ to $t'$, which lies in $\Zo$. So $A$ has no link to $t$, and its only links to the rest are the two in Proposition~\ref{prop:target}(b). One of them is $pa$. The other one does not lead to $J$, because the other link of $J$ at $p$ is $pz$, which leads to $\Zo$. The set $\Zo$ has the link $pz$ to $J$, the link $zb$ to $t$, and one more link at $p$. This one leads to
+one of $s_1,\dots,s_v$, because the other link of $J$ at $p$ is $pa$, which leads to $A$. So $Z$ is connected, and its links to the rest are this last one and the link $pa$ of $J$.
+
+As $\kappa=c$ in \eqref{eq:squeezetwo}, the parts in the group of $A$ are the parts that lie in $A$, and the loaded walls in this group are the loaded walls opposite $p$ of triangles in $A$; the same holds for $\Zo$. So the computation for \eqref{eq:stretches} applies to $A$ and to $\Zo$. The weights of the groups are divisible by $3$. So $w(A)$ and $w(\Zo)$ are congruent to the
+number of their intervals, which is $1$ or $2$. The set $Z$ has two triangles more than $\Zo$, namely $J$ and $t$, three links more, namely $pz$, $za$, and $zb$, and no further loaded wall. So $w(Z)=w(\Zo)+2\cdot2-3$.
+\end{proof}
+
+\input{figs/fig_target}
+
+\begin{lemma}\label{lem:behind}
+Let $(t,J)$ be a reflex pair, or a flippable pair whose target $p$ has $v(p)=0$. Then the triangle behind the link $zp$ of $J$ is a junction.
+\end{lemma}
+\begin{proof}
+Suppose that this triangle $\Delta=(z,p,w)$ is not a junction. By Corollary~\ref{cor:links}(a) it has exactly one wall, and this is $pw$ or $zw$. There are four cases.
+
+\step{The wall $pw$ is not loaded.} Then $\Delta$ and $t$ are plain triangles with apex $z$. They are different, because $p$ is not a vertex of $t$. So $z$ is a hub, and by Lemma~\ref{lem:onecurve} the walls $pw$ and $ab$ lie on the same curve. But $pa$ is a link, so $p$ and $a$ lie on different curves.
+
+\step{The wall $zw$ is loaded.} It ends at $z$, and $z$ is the apex of $t$, against Proposition~\ref{prop:apex}(a).
+
+\step{The wall $pw$ is loaded.} It ends at $p$, against Proposition~\ref{prop:target}(a).
+
+\step{The wall $zw$ is not loaded.} Then $\Delta$ is plain with apex $p$, so $v(p)\ge1$ and $(t,J)$ is a reflex pair. But $\Delta$ and $J$ are neighbors, against Proposition~\ref{prop:target}(b).
+\end{proof}

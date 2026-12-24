@@ -1,0 +1,85 @@
+%=====================================================================
+\section{\texorpdfstring{$X$ is $M_j$ or an inner $A$}{X is Mj or an inner A}}\label{sec:outer}
+
+By Lemma~\ref{lem:first}, $X$ is not an outer $Z$. In this section we exclude three more kinds of fragments with the help of the charges. In all three, $X$ has no exception, so by Lemma~\ref{lem:pairs} there is no critical pair in $X$, apart from $(t,J)$ if $X=Z$.
+All vertices of $X$ that are not special are regular, so the lemmas of Section~\ref{subsec:pay} apply to them.
+
+\begin{lemma}\label{lem:notZ}
+$X$ is not an inner $Z$.
+\end{lemma}
+\begin{proof}
+Let $X$ be an inner $Z$. Then $X$ has two special vertices, $p$ and $a$, and we show that both have charge $2$.
+
+The triangles of $X$ at $p$ are those of an inner interval and $J$. By Proposition~\ref{prop:target}(b) none of them is the first or the last triangle of the fan of $p$, so none has a wall at $p$. By Lemma~\ref{lem:regular}(a) none is plain with apex $p$. So no plain triangle of $X$ has the vertex $p$. As no loaded wall ends at $p$, either, $\ch(p)=2$.
+
+By Lemma~\ref{lem:regular}(a), $t$ and $J$ are the only triangles of $X$ with the vertex $a$, no loaded wall of $X$ ends at $a$, and $a$ is not the apex of a plain triangle of $X$. So $za$ is the only link inside $X$ that ends at $a$. It is reflex at $z$, hence not at $a$. This gives $\rho(a)=\ell(a)=r(a)=0$ and $\ch(a)=2$.
+
+By Lemma~\ref{lem:inside}, $\lambda(X)=0$. The pair $(t,J)$ is the only critical pair in $X$, and it is not flippable. So by Lemma~\ref{lem:counted}, $\varphi(X)=0$, and $r(X)$ is $1$ if $(t,J)$ is counted and $0$ otherwise. By \eqref{eq:second}, the regular vertices of $X$ have together the charge $4+r(X)-4=r(X)\le1$.
+
+By Lemmas~\ref{lem:parts} and~\ref{lem:convex}, $X$ has at least three convex vertices, so one of them, $c$, is regular. If no loaded wall ends at $c$, then $\ch(c)=2$ by \eqref{eq:convexcharge}, a contradiction. Otherwise this loaded wall is not exceptional, because $X$ has no exception. So it belongs to a trivial fragment
+$(u,c_1,c_2)$ of a regular hub $u$ with $c=c_1$, and Lemma~\ref{lem:pay} gives $\ch(c_1)=1$. In the cases (i) and (ii) of that lemma, one of the vertices $c_2$ and $u$ has a charge of at least $1$, too. Both are regular; for $c_2$ this follows from Lemma~\ref{lem:regular}(a). So the sum is at least $2$, a contradiction. In case (iii) there is a reflex pair that is not counted, and it lies in $X$ by
+Lemma~\ref{lem:inside}. So it is $(t,J)$, and $r(X)=0$. This contradicts $\ch(c_1)=1$.
+\end{proof}
+
+If $X$ is $Q$ or an outer $A$, the center $p$ gives two vertices $p'$ and $p''$ of $X$, one for the first and one for the last interval. For these two kinds we need one more fact about angles.
+
+\begin{lemma}\label{lem:twocopies}
+Let $X$ be $Q$ or an outer $A$, and let $\beta'$ and $\beta''$ be the angles of $X$ at $p'$ and $p''$. Then $X$ has at least two convex vertices besides $p'$ and $p''$. If it has exactly two, then $\beta'+\beta''<180\dg$.
+\end{lemma}
+\begin{proof}
+The fan of $p$ begins and ends in $X$; in between lie the triangles of $R$ at $p$. Let $\gamma>0$ be the sum of their angles at $p$. So $\alpha(p)=\beta'+\gamma+\beta''<360\dg$.
+
+Let $C$ be the boundary curve of $S$ that contains $p$. By Corollary~\ref{cor:links}(b) neither $x$ nor $y$ lies on $C$. A fan can pass from $X$ to $R$ only over $px$ or $py$. So the fan of every vertex of $C$ other than $p$ lies completely in $X$ or completely in $R$. The two walls of $C$ at $p$ belong to $X$. If we go along $C$ from $p$, we therefore stay
+in $X$ until we come back to $p$. So all walls of $C$ lie in $X$, and every vertex of $C$ other than $p$ has the same angle in $X$ as in $S$.
+
+Let $C_X$ be the boundary curve of $X$ that contains $p'$. It consists of $p'$, the vertices of $C$ other than $p$, the vertex $p''$, and a path $\Pi$ of walls of $X$ between $x$ and $y$; the sides $px$ and $py$, which are walls of $X$, join $\Pi$ to $p'$ and $p''$.
+
+If $C_X$ is not the outer curve of $X$, the outer curve contains at least three convex vertices by Lemma~\ref{lem:convex}, and none of them is $p'$ or $p''$. This proves both claims. So let $C_X$ be the outer curve of $X$. By Lemma~\ref{lem:convex}, $\tau(C_X)\ge360\dg$.
+
+\step{$C$ is a hole curve of $S$.} Then $\tau(C)\le-360\dg$. Without $p$, whose term is $180\dg-\alpha(p)$, the sum over the vertices of $C$ is at most $\alpha(p)-540\dg$. So the terms $180\dg-\alpha_X(u)$ of the vertices $u$ of $\Pi$, including $x$ and $y$, have a sum of at least
+\[
+360\dg-(180\dg-\beta')-(180\dg-\beta'')-(\alpha(p)-540\dg)=540\dg-\gamma>180\dg .
+\]
+Each term is less than $180\dg$. So at least two of them are positive, and $\Pi$ contains at least two convex vertices. If $X$ has only two convex vertices besides $p'$ and $p''$, this sum is less than $360\dg$. Hence $\gamma>180\dg$, and $\beta'+\beta''=\alpha(p)-\gamma<180\dg$.
+
+\step{$C$ is the outer curve of $S$.} Then $\tau(C)\ge360\dg$ by Lemma~\ref{lem:convex}, and without $p$ the sum is at least $360\dg-(180\dg-\alpha(p))=180\dg+\alpha(p)>180\dg$. So at least two vertices of $C$ other than $p$ are convex. If $X$ has only two convex vertices besides $p'$ and $p''$, then $180\dg+\alpha(p)<360\dg$, and
+$\beta'+\beta''<\alpha(p)<180\dg$.
+\end{proof}
+
+\begin{lemma}\label{lem:notQ}
+$X$ is neither $Q$ nor an outer $A$.
+\end{lemma}
+\begin{proof}
+Let $X$ be $Q$ or an outer $A$. There is no critical pair in $X$. So $\varphi(X)=r(X)=0$ by Lemma~\ref{lem:counted}, and by \eqref{eq:second} the sum of all charges is $4+\lambda(X)$.
+
+\step{Case \textup{(iii)} of Lemma~\textup{\ref{lem:pay}} does not occur.} Suppose that it does. Then there are a regular hub $u$, a reflex triangle $g_1$ in $X$ with apex $u$, and a junction $J'\ne d$ behind a link of $g_1$ such that $(g_1,J')$ is a reflex pair. As it does not lie in $X$, the junction $J'$ lies in $R$, and the link between $g_1$ and $J'$ is $px$ or $py$. The triangle $R_x$ is plain, and so is
+$R_y$ if $X=Q$. So $X=A$, $J'=R_y=J$, and the link is $pa$. Both links of $g_1$ end at its apex $u$, and $u\ne p$ because $u$ is regular. So $u=a$. Hence the apex of the reflex pair $(g_1,J)$ is $a$, and its target is the third vertex $z$ of $J$. By Lemma~\ref{lem:behind}, the triangle behind the link $az$ of $J$ is a junction. But this is the plain triangle $t$, a contradiction.
+
+\step{The charges of $p'$ and $p''$.} By Lemma~\ref{lem:fragment}(b), no triangle of $X$ is plain with apex $p$, and no loaded wall ends at $p$. So a plain triangle of $X$ with the vertex $p$ has its wall at $p$. It is the first or the last triangle of the fan of $p$, and it has only one link at $p$. Hence $\rho(p')\le1$, $\rho(p'')\le1$, and both charges are at least $1$. The links that lead out of $X$ end at $p$.
+So $\lambda(X)$ is the number of those of the two vertices $p'$, $p''$ at which there is a plain triangle of $X$ whose link at $p$ leads out of $X$. The fan of such a vertex in $X$ consists of this triangle alone, so no link inside $X$ ends there, and its charge is $2$. Therefore
+\begin{equation}\label{eq:twocopies}
+\ch(p')+\ch(p'')\ge2+\lambda(X),
+\end{equation}
+and the regular vertices of $X$ have together a charge of at most $2$.
+
+\step{The convex vertices.} By Lemma~\ref{lem:twocopies}, at least two regular vertices are convex in $X$. In Corollary~\ref{cor:pay} we have $n_3=0$, because $X$ has no exception. So $2n_1+2n_2\le2$. If $n_1=1$ and $n_2=0$, there is only one convex regular vertex. So $n_1=0$ and $n_2=1$, and there are exactly two convex regular vertices, the ends $c_1$ and $c_2$ of the wall of one trivial fragment.
+Each has charge $1$ by \eqref{eq:convexcharge}. So the regular vertices have together exactly the charge $2$, and
+\begin{equation}\label{eq:restzero}
+\text{every regular vertex of $X$ other than $c_1$ and $c_2$ has charge $0$.}
+\end{equation}
+It follows that there is equality in \eqref{eq:twocopies}. By Lemma~\ref{lem:twocopies}, $p'$ and $p''$ are also convex in $X$. So their charges are $2$ by \eqref{eq:convexcharge}, and $\lambda(X)=2$. This means that $E_x$ and $E_y$ are both plain. As we have seen, their walls end at $p$. So $E_x=(x,p,w)$ with the wall $pw$ and the apex $x$, and $E_y=(y,p,w')$ with the wall $pw'$ and the apex $y$. Each of them has only one link at $p$. So $E_x\ne E_y$. Neither of them is $d$, because $d$ lies in $R$. As $x$ and $y$ are apexes of plain triangles, no loaded wall ends at $x$ or $y$ by Proposition~\ref{prop:apex}(a), so $x$ and $y$ are different from $c_1$ and $c_2$.
+
+\step{The link $px$ is reflex at $p$.} It lies between $E_x$ and the plain triangle $R_x$. By Lemma~\ref{lem:plain}(a) it is not flippable. Suppose that it is reflex at $x$. We claim that then no other link is reflex at $x$. By \eqref{eq:reflex}, another one would be a side of $E_x$ or of $R_x$. The apex of $R_x$ is $p$, so its wall ends at $x$, and $px$ is its only link at $x$. If the second link $xw$ of $E_x$ is
+reflex at $x$, then $E_x$ is reflex, and by Lemma~\ref{lem:plain}(b) one of its neighbors is a junction and not $d$. This is not $R_x$, so it is the triangle behind $xw$. It lies in $X$, because $xw$ is neither $px$ nor $py$. So $E_x$ and this junction form a reflex pair in $X$, a contradiction. This proves the claim. Since $px$ is not inside $X$, we get $\rho(x)=0$ and $\ch(x)\ge2$,
+against \eqref{eq:restzero}. So $px$ is reflex at $p$.
+
+\step{$X$ is not $Q$.} If $X=Q$, then $R_y$ is also plain with apex $p$, and in the same way $py$ is reflex at $p$. By \eqref{eq:reflex}, $px$ and $py$ are sides of one triangle. But $px$ lies between $E_x$ and $R_x$, and $py$ lies between $E_y$ and $R_y$. We have $E_x\ne E_y$, and $R_x\ne R_y$ because these are the first and the last of at least two plain triangles with apex $p$. This is a contradiction.
+
+\step{$X$ is not an outer $A$.} Now let $X=A$. Then $y=a$ and $R_y=J$. The link $pa$ lies between $E_y$ and $J$, and $R_x\ne J$ because $R_x$ is plain. So as before $px$ and $pa$ are not sides of one triangle, and $pa$ is not reflex at $p$.
+
+Suppose that $pa$ is flippable. As $J$ is a junction and not $d$, $(E_y,J)$ is a flippable pair with target $z$. We flip $pa$ as in Lemma~\ref{lem:flips}(b). This gives a plain triangle $(z,p,w')$ with apex $z$ and wall $pw'$. The plain triangle $t=(z,a,b)$ with apex $z$ and wall $ab$ is still there. So $z$ is a hub of the new complex, and by Lemma~\ref{lem:onecurve} the walls $pw'$ and $ab$ lie on the same boundary curve. But $J$ has three links, so by
+Corollary~\ref{cor:links}(b) $p$ and $a$ lie on different curves, a contradiction.
+
+So $pa$ is reflex at $a$. We compute the charge of $a$. By \eqref{eq:reflex}, another link that is reflex at $a$ is a side of $J$ or of $E_y$, so it is $az$ or $aw'$. The link $az$ is reflex at $z$, because $t$ is reflex, and so it is not reflex at $a$. The link $pa$ is not inside $X$. So only $aw'$ can contribute to $\rho(a)$. It contributes at most $1$, unless it is reflex at $a$ and the triangle behind it is plain. But then $E_y$ is reflex, its two neighbors are the
+junction $J\ne d$ and this plain triangle, and $(E_y,J)$ is a reflex pair with target $z$. By Lemma~\ref{lem:behind}, the triangle behind $az$ is a junction. But it is $t$, a contradiction. So $\rho(a)\le1$, and as no loaded wall ends at $a=y$, we have $\ch(a)\ge1$. This contradicts \eqref{eq:restzero}.
+\end{proof}

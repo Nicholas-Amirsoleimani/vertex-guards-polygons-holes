@@ -1,0 +1,180 @@
+%=====================================================================
+\section{Complexes}\label{sec:complexes}
+
+\subsection{Triangles glued along sides}\label{subsec:gluing}
+Take finitely many triangles and glue some of their sides together in pairs, where the two sides of a pair belong to two
+different triangles. A glued side is a \emph{link}, every other side is a \emph{wall}. The triangle on the other side of a link is said to lie
+\emph{behind} it, and two triangles with a common link are \emph{neighbors}. Every triangle $t$ has three positive
+angles with the sum $180\dg$; we write $t(x)$ for its angle at its vertex $x$.
+
+Starting in a triangle at one of its vertices $x$, we can turn around $x$ over the links that end there. We obtain a sequence $t_1,\dots,t_m$ of triangles,
+the \emph{fan} of $x$; consecutive triangles of the fan are neighbors, and their common link ends at $x$. Different fans belong to different vertices, even if we would draw these
+vertices at the same point. The \emph{angle} at $x$ is
+\[
+\alpha(x)=t_1(x)+\dots+t_m(x).
+\]
+
+\begin{definition}\label{def:complex}
+A set $S$ of triangles, glued in this way, is a \emph{complex} if the following hold.
+\begin{enumerate}
+\item[(C1)] $S$ is connected, and as a surface it is a sphere from which one or more open disks have been removed.
+\item[(C2)] No fan closes up: the first and the last triangle of the fan of $x$ have a wall that ends at $x$.
+\item[(C3)] $\alpha(x)<360\dg$ for every vertex $x$.
+\item[(C4)] One of the closed curves that are formed by the walls is called the \emph{outer curve}. Every other one, called a \emph{hole curve}, has turning
+at most $-360\dg$; here the \emph{turning} of a curve $C$ is
+\[
+\tau(C)=\sum_{x\in C}\bigl(180\dg-\alpha(x)\bigr).
+\]
+\end{enumerate}
+\end{definition}
+
+By (C2), every vertex lies on exactly one of these boundary curves, and a curve has as many vertices as walls. (If a triangle has two
+walls, the fan of their common vertex is this triangle alone.) In a complex, the three vertices of a triangle are different; this is Lemma~\ref{lem:noloop} below. Until then, $t_i(x)$ means the angle of $t_i$ at the place where
+the fan passes through $t_i$. We write $F(S)$ and $L(S)$ for the numbers of triangles and links, and
+\[
+h(S)=L(S)-F(S)+1 .
+\]
+
+\begin{lemma}\label{lem:euler}
+A complex $S$ has $3F(S)-2L(S)$ vertices, as many walls, and $h(S)+1$ boundary curves. The sum of $\tau(C)$ over all boundary curves
+is $360\dg\,(1-h(S))$.
+\end{lemma}
+\begin{proof}
+Write $F$ and $L$ for $F(S)$ and $L(S)$. Of the $3F$ sides of the triangles, $2L$ are glued in pairs, so there are $3F-2L$ walls. By (C2), exactly two ends of walls lie at every vertex, and every
+wall has two ends. So there are as many vertices as walls. Let $N$ be this number, and let $b$ be the number of boundary curves. The surface is a sphere without $b$ open disks, and it is divided into $F$ triangles with $N+L$ sides and $N$ vertices.
+Euler's formula gives $N-(N+L)+F=2-b$, hence $b=L-F+2=h(S)+1$. Every vertex lies on one boundary curve, and the angles of the $F$ triangles add up to $180\dg F$. So the sum of all turnings is
+$180\dg N-180\dg F=360\dg(F-L)=360\dg(1-h(S))$.
+\end{proof}
+
+This proof uses only (C1) and (C2). We shall also need it when a complex is cut open:
+\begin{equation}\label{eq:cut}
+\parbox{0.85\textwidth}{Undo the gluing at $\ell$ links of a complex $S$. If the result is still connected, it satisfies (C1) and (C2), and it has $\ell$ boundary curves fewer than $S$.}
+\end{equation}
+For the fans of the result are stretches of fans of $S$, so none of them closes up. Hence all vertices lie on the boundary, and the interior of the new surface consists of the open triangles and of the open links that are left. This is an open subset of
+the interior of $S$, and so of a sphere. By the Jordan curve theorem and the classification of surfaces, a compact connected surface with boundary whose interior can be embedded in the sphere is a sphere without some open disks. This is (C1). The
+number of boundary curves is now $L-\ell-F+2$, by the proof above.
+
+A vertex $x$ is \emph{convex} if $\alpha(x)<180\dg$.
+
+\begin{lemma}\label{lem:convex}
+Let $S$ be a complex.
+\begin{enumerate}
+\item[(a)] The outer curve has turning at least $360\dg$. Every boundary curve has at least three vertices.
+\item[(b)] At least three vertices of the outer curve are convex. If $S$ has exactly three convex vertices, then the angles of $S$ at
+these three have a sum of at most $180\dg$.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+(a) By Lemma~\ref{lem:euler}, all turnings together have the sum $360\dg(1-h(S))$, and by (C4) each of the $h(S)$ hole curves contributes at most $-360\dg$. So the outer curve has at least $360\dg$. For a boundary curve with $m$ vertices, every term $180\dg-\alpha(x)$ lies strictly
+between $-180\dg$ and $180\dg$ by (C3). So a hole curve has $-180\dg m<-360\dg$, and the outer curve has $180\dg m>360\dg$. In both cases $m\ge3$.
+
+(b) On the outer curve, the terms $180\dg-\alpha(x)$ have a sum of at least $360\dg$, and each of them is less than $180\dg$. So at least three of them are positive. If $S$ has only three convex vertices, these three lie on the outer curve, and their terms alone have a sum
+of at least $360\dg$. So their angles have a sum of at most $3\cdot180\dg-360\dg=180\dg$.
+\end{proof}
+
+We often pass to a part of a complex. Let $Y$ be a set of triangles of $S$. We always take $Y$ with all links of $S$ between two of its triangles; all other sides become walls. We call $Y$
+\emph{connected} if one can get from each of its triangles to every other one over these links. A vertex $x$ of $S$ may give several vertices of $Y$, one for each stretch of
+the fan of $x$ that lies in $Y$. A set of vertices of $Y$ is also regarded as a set of vertices of~$S$. For a vertex $x$ of $Y$ we write
+$\alpha_Y(x)$ for its angle in $Y$.
+
+\begin{lemma}\label{lem:parts}
+Let $Y$ be a nonempty connected set of triangles of a complex $S$. Then $Y$ is a complex. More precisely, every boundary curve of $S$ goes into exactly one
+boundary curve of $Y$. If $C_1,\dots,C_r$ are the curves of $S$ that go into the curve $C$ of $Y$, then $r\ge1$ and
+\[
+\tau(C)=\tau(C_1)+\dots+\tau(C_r)+360\dg\,(r-1).
+\]
+The outer curve of $Y$ is the one into which the outer curve of $S$ goes. If a vertex $x'$ of $Y$ comes from the vertex $x$ of $S$, the curve of $x$ goes into the curve of $x'$. If the fans of all vertices of a curve $C_1$ of $S$ lie in $Y$, then
+$C_1$ is also a curve of $Y$, and no other curve goes into it.
+\end{lemma}
+\begin{proof}
+\step{One triangle is taken away.} Let $Y=S-t$ for a triangle $t$ with $j$ links. As $S$ is connected and $Y$ is not empty, $1\le j\le3$. The fans of $Y$ are stretches of fans of $S$, and as for \eqref{eq:cut} we see that $Y$ satisfies (C1) and (C2). As $Y$ has one triangle and $j$ links
+fewer than $S$, it has $(L(S)-j)-(F(S)-1)+2=h(S)+1-(j-1)$ boundary curves by the proof of Lemma~\ref{lem:euler}, that is, $j-1$ fewer than $S$.
+
+Consider a curve of $Y$ that contains none of the $j$ former links of $t$. The fan in $Y$ of each of its vertices begins and ends at a wall of $S$, so it is a complete fan of $S$. Hence this is a curve of $S$ that contains no vertex of $t$. Conversely,
+every curve of $S$ without a vertex of $t$ is a curve of $Y$. So if $a$ curves of $S$ contain a vertex of $t$ and $c$ curves of $Y$ contain a former link of $t$, then $a-c=j-1$. Now $c\ge1$, because $j\ge1$. And $a\le j$: the triangle $t$ has $3-j$ walls, and the
+two ends of a wall lie on the same curve. So $a=j$ and $c=1$. We say that the $j$ curves of $S$ with a vertex of $t$ \emph{go into} the only curve of $Y$ with a former link of $t$, and that every other curve goes into itself. By Lemma~\ref{lem:euler}, the sum of all turnings
+is $360\dg(1-h(S))$ for $S$ and $360\dg(1-h(S)+j-1)$ for $Y$. The curves without a vertex of $t$ keep their turning. This proves the formula, with $r=j$ for the new curve and $r=1$ for the others. The last two statements of the lemma follow from the
+construction: a curve whose fans do not contain $t$ goes into itself, and nothing else does; and if $x'$ lies on the new curve, then the curve of $x$ contains a vertex of $t$, because otherwise $x'=x$ would lie on this unchanged curve.
+
+\step{The general case.} The triangles and links of $S$ are the nodes and edges of a connected graph. Take a spanning tree of $Y$ and extend it to a spanning tree of $S$. As long as there are triangles outside $Y$, the tree has a leaf outside $Y$. Take these triangles away one after the other; the rest is always connected. So
+we get from $S$ to $Y$ by steps as above, and ``goes into'' is defined step by step. The formula is preserved: if $r_i$ curves went into $C_i$ and then $C_1,\dots,C_r$ go into $C$, then $360\dg\sum_i(r_i-1)+360\dg(r-1)=360\dg(\sum_ir_i-1)$.
+
+The angles of $Y$ are not greater than those of $S$, which gives (C3). We call the curve of $Y$ outer into which the outer curve of $S$ goes. Into every other curve $C$ of $Y$ go only hole curves of $S$, so $\tau(C)\le-360\dg\,r+360\dg(r-1)=-360\dg$. This is (C4).
+\end{proof}
+
+\begin{lemma}\label{lem:noloop}
+No side of a complex joins a vertex to itself. So the three vertices of a triangle are different, and a triangle occurs at most once in the fan of a vertex.
+\end{lemma}
+\begin{proof}
+A wall that joins a vertex to itself would be a boundary curve with one vertex, against Lemma~\ref{lem:convex}(a). Now let $e$ be a link of a complex $S$ with both ends at the vertex $x$, and undo the gluing at $e$. All boundary curves of $S$ other than that of $x$ stay, and there is at least one more curve, which contains
+$e$. So there are not fewer curves than before, and by \eqref{eq:cut} the result is not connected. It has two components, and the two triangles at $e$ lie in different ones. The fan of $x$ passes over $e$ twice, once at each end of $e$. So $e$ cuts this fan into three nonempty stretches. The middle one lies in one
+component $Y$, and the other two lie in the other component. The middle stretch is the fan of a vertex of $Y$, and it begins and ends with the wall $e$ of $Y$. So this wall joins a vertex of $Y$ to itself. But $Y$ is a complex by Lemma~\ref{lem:parts}, and we have seen that this is not possible for a wall.
+\end{proof}
+
+\subsection{Flips}\label{subsec:flips}
+Let $xy$ be a link between the triangles $t=(x,y,z)$ and $t'=(x,y,z')$. It is \emph{reflex at $x$} if $t(x)+t'(x)\ge180\dg$, and
+\emph{flippable} if it is reflex at neither end. It is never reflex at both ends, because the angles of $t$ and $t'$ at
+$z$ and $z'$ are positive. The following facts will be used all the time.
+\begin{equation}\label{eq:reflex}
+\parbox{0.85\textwidth}{No link is reflex at a convex vertex. At most two links are reflex at the same vertex $x$, and if there are two, they are
+sides of one triangle.}
+\end{equation}
+The first statement holds because the two angles beside a link at $x$ add up to at most $\alpha(x)$. If two links are reflex at $x$ and do not follow one another in the fan of $x$, they lie between four different members of the fan, and $\alpha(x)\ge360\dg$, against (C3). Among three links at $x$ there are always two that do not follow one another.
+
+To \emph{flip} a flippable link $xy$ (Figure~\ref{fig:flip}), draw $t$ and $t'$ in the plane on the two sides of the segment $xy$, with their angles and with the same length of $xy$. They form a
+strictly convex quadrilateral $xz'yz$. Replace $t$ and $t'$ by the triangles $(x,z,z')$ and $(y,z,z')$, with the angles that they have in this
+quadrilateral, and glue them together along $zz'$. The other four sides are walls or glued as before.
+
+\input{figs/fig_flip}
+
+\begin{lemma}\label{lem:flip}
+If a flippable link of a complex is flipped, the result is a complex with the same walls, the same vertices, the same boundary curves, the same numbers $F$, $L$, $h$, and the same angle
+$\alpha(x)$ at every vertex $x$.
+\end{lemma}
+\begin{proof}
+Let the link $xy$ between $t=(x,y,z)$ and $t'=(x,y,z')$ be flipped. The quadrilateral $xz'yz$ has the angles $t(x)+t'(x)<180\dg$ and $t(y)+t'(y)<180\dg$ at $x$ and $y$, and the angles of $t$ and $t'$ at $z$ and $z'$. So it is indeed strictly convex, and its diagonal $zz'$ divides it into two
+triangles with positive angles.
+
+We have to check that two glued sides still belong to different triangles. The new triangle $(x,z,z')$ has the side $xz$ of $t$ and the side $xz'$ of $t'$. If these were glued to each other, then $x$ would be glued to $x$, because the surface is orientable. But then $t$ and $t'$ would have two
+common links at $x$, and the fan of $x$ would close up. For $(y,z,z')$ the reason is the same.
+
+The new gluing gives the same surface, with another diagonal in one quadrilateral. So (C1) holds, and walls, vertices, boundary curves, $F$, $L$, and $h$ are the same. In the fans, the two consecutive triangles $t,t'$ at $x$ are replaced by the one triangle $(x,z,z')$, in the same way at $y$, and the triangle
+$t$ at $z$ is replaced by the two consecutive triangles $(x,z,z')$ and $(y,z,z')$, in the same way at $z'$. All fans still begin and end at the same walls, and the angle at every vertex is the same as before. This gives (C2), (C3), and (C4).
+\end{proof}
+
+\subsection{Demands and good sets}\label{subsec:demands}
+Some walls and some vertices of a complex may carry \emph{demands}. A set $G$ of vertices \emph{satisfies} a demand on the wall $uv$ if it contains $u$ or $v$,
+and a demand at the vertex $u$ if it contains~$u$. A wall or a vertex may carry several demands. The \emph{weight} of a complex $S$ with demands is
+\begin{equation}\label{eq:weight}
+w(S)=2F(S)-L(S)+1+\#(\text{demands on walls})+2\cdot\#(\text{demands at vertices}).
+\end{equation}
+Without demands, $w(S)=2F-L+1=(3F-2L)+(L-F+1)$ is the number of vertices plus $h(S)$. A flip keeps the weight, and the demands stay at their walls and vertices. Figure~\ref{fig:part} shows an example.
+
+\input{figs/fig_part}
+
+A set $G$ of vertices \emph{hits} a triangle if it contains one of its vertices. A triangle $t$ that is not hit by $G$ is \emph{supported} by $G$ if
+\begin{enumerate}
+\item[(S1)] a link of $t$ is flippable and the triangle behind it is hit, or
+\item[(S2)] two links of $t$ are reflex at their common vertex and the triangles behind both of them are hit.
+\end{enumerate}
+Condition (S2) is closely related to the \emph{c-triplets} in \cite[Lemma~5.5]{ORourke87}. A \emph{leaf} is a triangle with at most one link.
+
+\begin{definition}\label{def:good}
+Let $S$ be a complex with demands, and let $d$ be one of its triangles, called the \emph{root}. A set $G$ of vertices of $S$ is \emph{good} if
+\begin{enumerate}
+\item[(G1)] $G$ hits the root and every leaf;
+\item[(G2)] every other triangle is hit or supported by $G$;
+\item[(G3)] $G$ satisfies all demands.
+\end{enumerate}
+A flip is \emph{allowed} if neither of its two triangles is the root or a leaf or has a wall that carries a demand.
+\end{definition}
+
+The root, the leaves, and the triangles that have a wall with a
+demand stay as they are in every sequence of allowed flips.
+
+\begin{theorem}\label{thm:complex}
+Let $S$ be a complex with demands, and let $d$ be a triangle of $S$. After some allowed flips, perhaps none, $S$ has a good set of at most
+$\floor{w(S)/3}$ vertices.
+\end{theorem}
+
+Sections~\ref{sec:smallest} to~\ref{sec:end} contain the proof.

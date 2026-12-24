@@ -1,0 +1,89 @@
+\providecommand{\bysame}{\leavevmode\hbox to3em{\hrulefill}\thinspace}
+\providecommand{\MR}{\relax\ifhmode\unskip\space\fi MR }
+% \MRhref is called by the amsart/book/proc definition of \MR.
+\providecommand{\MRhref}[2]{%
+  \href{http://www.ams.org/mathscinet-getitem?mr=#1}{#2}
+}
+\providecommand{\href}[2]{#2}
+\begin{thebibliography}{10}
+
+\bibitem{Aggarwal84}
+Alok Aggarwal, \emph{The art gallery theorem: its variations, applications and
+  algorithmic aspects}, Ph.D. thesis, The Johns Hopkins University, 1984.
+
+\bibitem{Alipour21}
+Sharareh Alipour, \emph{On guarding polygons with holes}, Proc. 33rd Canadian
+  Conference on Computational Geometry (CCCG 2021) (Halifax), 2021,
+  \href{https://arxiv.org/abs/2102.10317}{arXiv:2102.10317}, pp.~348--350.
+
+\bibitem{Ami26}
+Nicholas Amirsoleimani, \emph{A proof of {S}hermer's conjecture for orthogonal
+  polygons with holes}, Preprint,
+  \url{https://github.com/Nicholas-Amirsoleimani/shermer-conjecture-orthogonal},
+  2026.
+
+\bibitem{BSS95}
+I.~Bjorling-Sachs and D.~L. Souvaine, \emph{An efficient algorithm for guard
+  placement in polygons with holes}, Discrete Comput. Geom. \textbf{13} (1995),
+  no.~1, 77--109.
+
+\bibitem{Chvatal75}
+V.~Chv{\'a}tal, \emph{A combinatorial theorem in plane geometry}, J. Combin.
+  Theory Ser. B \textbf{18} (1975), no.~1, 39--41.
+
+\bibitem{Lean4}
+Leonardo de~Moura and Sebastian Ullrich, \emph{The {L}ean 4 theorem prover and
+  programming language}, Automated Deduction -- CADE 28, Lecture Notes in
+  Computer Science, vol. 12699, Springer, 2021, pp.~625--635.
+
+\bibitem{Fisk78}
+Steve Fisk, \emph{A short proof of {C}hv{\'a}tal's watchman theorem}, J.
+  Combin. Theory Ser. B \textbf{24} (1978), no.~3, 374.
+
+\bibitem{HKK91}
+F.~Hoffmann, M.~Kaufmann, and K.~Kriegel, \emph{The art gallery theorem for
+  polygons with holes}, Proc. 32nd Annual Symposium on Foundations of Computer
+  Science (FOCS 1991), IEEE Comput. Soc. Press, 1991, pp.~39--48.
+
+\bibitem{HK93}
+Frank Hoffmann and Klaus Kriegel, \emph{A graph coloring result and its
+  consequences for polygon guarding problems}, Report B 93-08, Freie
+  Universit{\"a}t Berlin, Fachbereich Mathematik und Informatik, 1993,
+  \url{https://doi.org/10.17169/refubium-22085}.
+
+\bibitem{HK96}
+\bysame, \emph{A graph-coloring result and its consequences for
+  polygon-guarding problems}, SIAM J. Discrete Math. \textbf{9} (1996), no.~2,
+  210--224.
+
+\bibitem{ORourke87}
+Joseph O'Rourke, \emph{Art gallery theorems and algorithms}, International
+  Series of Monographs on Computer Science, vol.~3, Oxford University Press,
+  New York, 1987.
+
+\bibitem{ORourke92}
+\bysame, \emph{Computational geometry column 15}, ACM SIGACT News \textbf{23}
+  (1992), no.~2, 26--28.
+
+\bibitem{Shermer84}
+Thomas~C. Shermer, \emph{Triangulation graphs that require extra guards},
+  Report 3D-13, New York Institute of Technology, Computer Graphics Laboratory,
+  1984.
+
+\bibitem{Shermer92}
+\bysame, \emph{Recent results in art galleries}, Proc. IEEE \textbf{80} (1992),
+  no.~9, 1384--1399.
+
+\bibitem{Stepanek26}
+Lubom{\'i}r {\v{S}}t{\v{e}}p{\'a}nek, \emph{A triangulation-free guard bound
+  for polygonal domains with holes: structural guarding by outer reflex and
+  hole vertices}, Proc. 21st Conference on Computer Science and Intelligence
+  Systems (FedCSIS), Annals of Computer Science and Information Systems,
+  vol.~47, Polish Information Processing Society, 2026, pp.~627--632.
+
+\bibitem{Mathlib}
+{The mathlib Community}, \emph{The {L}ean mathematical library}, Proc. 9th ACM
+  SIGPLAN International Conference on Certified Programs and Proofs (CPP 2020),
+  ACM, 2020, pp.~367--381.
+
+\end{thebibliography}

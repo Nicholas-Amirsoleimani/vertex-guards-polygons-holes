@@ -1,0 +1,123 @@
+%=====================================================================
+\section{Charges}\label{sec:charges}
+
+\subsection{The second count}\label{subsec:charges}
+In this section $X$ is the fragment of Section~\ref{sec:fragments}, or $X=S$. For a vertex $u$ of $X$ let
+\begin{itemize}
+\item $\rho(u)$ be the number of pairs $(t_1,e)$, where $t_1$ is a plain triangle in $X$ and $e$ is a link of $t_1$ inside $X$ that is reflex at $u$;
+\item $\ell(u)$ be the number of loaded walls of $X$ that end at $u$;
+\item $r(u)$ be the number of pairs $(t_1,t_1')$, where $t_1$ is a reflex plain triangle with apex $u$, both neighbors of $t_1$ lie in $X$, and $t_1'$ is one of them and plain.
+\end{itemize}
+Here a link is inside $X$ if both its triangles are in $X$. The \emph{charge} of $u$ is
+\[
+\ch(u)=2-\rho(u)-\ell(u)+r(u).
+\]
+If $X$ has two vertices at $p$, each has a charge of its own.
+
+\begin{lemma}\label{lem:nonneg}
+$\ch(u)\ge0$ for every vertex $u$ of $X$.
+\end{lemma}
+\begin{proof}
+By Proposition~\ref{prop:apex}(a), $\ell(u)\le1$.
+
+Let $\ell(u)=1$. Then $u$ is the apex of no plain triangle, so every plain triangle with the vertex $u$ has its wall at $u$. A triangle with a wall at $u$ is the first or the last one in the fan of $u$. These are two different triangles, because no triangle has two walls, and one of them is loaded. So there is at most one plain triangle with the vertex $u$, and it has only one
+link at $u$. Hence $\rho(u)\le1$ and $\ch(u)\ge0$.
+
+Let $\ell(u)=0$. We have to show that $\rho(u)\le2+r(u)$. By \eqref{eq:reflex} at most two links inside $X$ are reflex at $u$. If there is at most one, then $\rho(u)\le2$, because a link belongs to only two triangles. Let there be two. They are sides of one triangle $t_0$. The triangle $t_0$ and the two triangles behind these links lie in $X$. If $t_0$ is not
+plain, only the two other triangles can contribute to $\rho(u)$, each with one link, so $\rho(u)\le2$. If $t_0$ is plain, the two links are its only links, so $u$ is its apex, and $t_0$ is reflex. The triangle $t_0$ contributes $2$ to $\rho(u)$, and each of its neighbors contributes $1$ if it is plain, and $0$ otherwise. In the first case this neighbor also contributes $1$ to $r(u)$. So
+$\rho(u)\le2+r(u)$.
+\end{proof}
+
+Let $\varphi(X)$ be the number of pairs $(t_1,e)$ where $t_1$ is a plain triangle in $X$ and $e$ a flippable link of $t_1$ inside $X$. Let $\lambda(X)$ be the number of pairs $(t_1,e)$ where $t_1$ is a plain triangle in $X$ and $e$ is a link of $t_1$ that leads out of $X$. Let $r(X)$ be the sum of
+$r(u)$ over all vertices $u$ of $X$.
+
+\begin{lemma}\label{lem:second}
+\begin{equation}\label{eq:second}
+\sum_{u}\ch(u)=
+\begin{cases}
+4+\varphi(X)+\lambda(X)+r(X)&\text{if $X$ is the fragment,}\\
+\varphi(S)+r(S)&\text{if $X=S$,}
+\end{cases}
+\end{equation}
+where the sum is over all vertices of $X$.
+\end{lemma}
+\begin{proof}
+Let $X$ have $f$ plain and $W$ loaded triangles. Every plain triangle has two links. Each of them leads out of $X$, or is flippable, or is reflex at exactly one of its ends. So the sum of $\rho(u)$ over all vertices is $2f-\varphi(X)-\lambda(X)$. The sum of $\ell(u)$ is $2W$. By Lemma~\ref{lem:euler}, $X$ has as many vertices as walls. For the fragment these are $f+W+2$, because
+the sides $px$ and $py$ are walls of $X$, too. So the sum of the charges is
+\[
+2(f+W+2)-\bigl(2f-\varphi(X)-\lambda(X)\bigr)-2W+r(X)=4+\varphi(X)+\lambda(X)+r(X).
+\]
+For $X=S$ there are $f+W$ walls, and $\lambda(S)=0$.
+\end{proof}
+
+By Lemma~\ref{lem:plain}, these numbers count critical pairs. We call a reflex pair $(t_1,J_1)$ in $X$ \emph{counted} if $t_1'$ also lies in $X$ and is plain.
+
+\begin{lemma}\label{lem:counted}
+Let $t_1\ne d$ be a plain triangle in $X$.
+\begin{enumerate}
+\item[(a)] If $e$ is a flippable link of $t_1$ inside $X$, then $t_1$ and the triangle behind $e$ form a flippable pair.
+\item[(b)] If $(t_1,t_1')$ is a pair as in the definition of $r$, then $t_1$ and its other neighbor form a counted reflex pair, and $t_1$ contributes exactly $1$ to $r(X)$.
+\end{enumerate}
+So if $X$ is the fragment, $\varphi(X)$ is the number of flippable pairs in $X$, and $r(X)$ is the number of counted reflex pairs in $X$.
+\end{lemma}
+\begin{proof}
+(a) By Lemma~\ref{lem:plain}(a), the triangle behind $e$ is a junction and not $d$. This is Definition~\ref{def:critical}(a).
+
+(b) By Lemma~\ref{lem:plain}(b), at least one neighbor of $t_1$ is a junction and not $d$. It is not $t_1'$, which is plain. So it is the other one, $J_1$. As $t_1'$ is not a junction, $(t_1,J_1)$ is a reflex pair. It lies in $X$ and is counted, because $J_1$ and $t_1'$ lie in $X$. As $J_1$ is not plain, $(t_1,t_1')$ is the only pair with the first member $t_1$ that
+contributes to $r(X)$.
+
+If $X$ is the fragment, $d$ does not lie in $X$. So (a) and (b) lead from the pairs that are counted in $\varphi(X)$ and $r(X)$ to critical pairs in $X$. Conversely, a flippable pair $(t_1,J_1)$ in $X$ gives the pair of $t_1$ and the link between $t_1$ and $J_1$, and a counted reflex pair $(t_1,J_1)$ gives the pair $(t_1,t_1')$. These two maps are inverse to each other.
+\end{proof}
+
+\subsection{Convex vertices keep their charge}\label{subsec:pay}
+A vertex $u$ of $X$ is \emph{convex in $X$} if $\alpha_X(u)<180\dg$. No link inside $X$ is reflex there, so $\rho(u)=r(u)=0$ and
+\begin{equation}\label{eq:convexcharge}
+\ch(u)=2-\ell(u)\in\{1,2\}\qquad\text{if $u$ is convex in $X$.}
+\end{equation}
+By Lemmas~\ref{lem:parts} and~\ref{lem:convex}, $X$ has at least three convex vertices. We need more: the two ends of the wall of a trivial fragment share a charge of $2$ with the hub (Figure~\ref{fig:trivial}).
+
+\begin{lemma}\label{lem:pay}
+Let $X$ be the fragment. Let $u$ be a regular hub and $E_0=(u,c_1,c_2)$ a trivial fragment $M_j$ with center $u$. Let $g_1$ and $g_2$ be the plain triangles with apex $u$ behind $uc_1$ and $uc_2$. Then all these triangles lie in $X$, and for $i=1,2$ the charge
+$\ch(c_i)$ is $0$ if $uc_i$ is reflex at $c_i$, and $1$ otherwise. If $c_1$ is convex in $X$, then $\ch(c_1)=1$, the link $uc_1$ is reflex at $u$, and at least one of the following holds:
+\begin{enumerate}
+\item[(i)] $\ch(c_2)=1$;
+\item[(ii)] $uc_1$ is the only link that is reflex at $u$, and $\ch(u)\ge1$;
+\item[(iii)] $g_1$ is reflex, its neighbor other than $E_0$ is a junction and not $d$, and $g_1$ and this junction form a reflex pair. This pair is not counted.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+By Lemma~\ref{lem:regular}(b), $g_1$ and $g_2$ lie in $X$, and by Lemma~\ref{lem:reghubs} so does $E_0$. In particular, none of the three is~$d$.
+
+The wall of $g_1$ is opposite $u$, so it ends at $c_1$. The loaded wall $c_1c_2$ ends at $c_1$, too. So the fan of $c_1$ consists of $g_1$ and $E_0$, and $uc_1$ is the only link that ends at $c_1$. It is inside $X$. As $E_0$ is not plain, $\rho(c_1)$ is $1$ if $uc_1$ is reflex at $c_1$, and $0$ otherwise. By Proposition~\ref{prop:apex}(a), $\ell(c_1)=1$, and $c_1$ is the apex of no plain
+triangle, so $r(c_1)=0$. This gives the value of $\ch(c_1)$. The same holds for $c_2$ and $g_2$.
+
+As $E_0$ is not a junction, Lemma~\ref{lem:plain}(a) for $g_1$ and for $g_2$ shows that neither $uc_1$ nor $uc_2$ is flippable. Let $c_1$ be convex in $X$. Then $uc_1$ is not reflex at $c_1$, so $\ch(c_1)=1$, and $uc_1$ is reflex at $u$. If $uc_2$ is not reflex at $c_2$, we have~(i). So let $uc_2$ be reflex at $c_2$. Then it is not reflex at $u$.
+
+Suppose that $uc_1$ is the only link that is reflex at $u$. As $E_0$ is not plain, only the pair $(g_1,uc_1)$ lowers the charge of $u$ through a reflex link. No loaded wall ends at the hub $u$. So $\ch(u)\ge2-1$, and we have (ii).
+
+Otherwise a second link $e$ is reflex at $u$. By \eqref{eq:reflex}, $e$ and $uc_1$ are sides of one triangle. It is not $E_0$, whose other link $uc_2$ is not reflex at $u$. So it is $g_1$, and $g_1$ is reflex. By Lemma~\ref{lem:plain}(b), at least one of the neighbors of $g_1$ is a junction and not $d$. It is not $E_0$, so it is the other one, and as $E_0$ is not a junction, it forms a
+reflex pair with $g_1$. The pair is not counted, because $E_0$ is not plain. This is (iii).
+\end{proof}
+
+\input{figs/fig_trivial}
+
+\begin{corollary}\label{cor:pay}
+Let $X$ be the fragment, and suppose that \textup{(iii)} of Lemma~\ref{lem:pay} never occurs in $X$. Consider the regular vertices of $X$ that are convex in $X$. Let $n_1$ be the number of those that are ends of no loaded wall, and $n_3$ the number of those that are ends of an exceptional wall. Let $n_2$ be the number of trivial fragments $M_j$ of regular hubs whose wall has an end that is convex in $X$. Then the charges of the regular vertices of $X$ have
+a sum of at least $2n_1+2n_2+n_3$. More precisely, a convex vertex that is no end of a loaded wall has charge $2$, a convex end of an exceptional wall has charge $1$, and for every trivial fragment that is counted in $n_2$, the two ends of its wall, or a convex end of its wall and the hub, have together a charge of at least $2$. In
+the last case, the hub is not convex, and no other of these trivial fragments has this hub as its center.
+\end{corollary}
+\begin{proof}
+The charges $2$ and $1$ are given by \eqref{eq:convexcharge}. For a trivial fragment that is counted in $n_2$, let $c_1$ be convex in the notation of Lemma~\ref{lem:pay}. Then $\ch(c_1)=1$, and by (i) or (ii) one of $\ch(c_2)$ and $\ch(u)$ is at least $1$. Suppose that (ii) holds. Then $uc_1$ is reflex at $u$, so $u$ is not convex. If $E_0'$ is another trivial fragment with
+center $u$ that is counted in $n_2$, and $c_1'$ a convex end of its wall, then $uc_1'$ is reflex at $u$, too. So $uc_1'=uc_1$, and $E_0$ and $E_0'$ are neighbors. But the neighbors of $E_0$ are plain.
+
+It remains to see that no vertex is used twice in the sum. The ends of loaded walls of $X$ are regular by Lemma~\ref{lem:regular}(a), so all vertices that we use are regular. By Proposition~\ref{prop:apex}(a), every vertex is an end of at most one loaded wall. So the ends of the walls of different trivial fragments are different, and they are different from the $n_3$ ends of exceptional walls and, of course, from the $n_1$
+vertices that are ends of no loaded wall. A hub $u$ that we use in case (ii) is not convex and is no end of a loaded wall, so it is different from all these vertices, and we use it for only one trivial fragment. By Lemma~\ref{lem:nonneg}, the other charges are not negative.
+\end{proof}
+
+\begin{lemma}\label{lem:inside}
+If $X$ is $M_j$, an inner $A$, or an inner $Z$, then $\lambda(X)=0$. In particular, the pair in \textup{(iii)} of Lemma~\ref{lem:pay} then lies in $X$.
+\end{lemma}
+\begin{proof}
+A link of a triangle in $X$ that leads out of $X$ is $px$ or $py$. The triangle of $X$ at this link lies in an inner interval of the fan of $p$, or it is $J$. In the first case it is neither the first nor the last triangle of the fan of $p$, so it has no wall at $p$, and by Lemma~\ref{lem:fragment}(b) it is not plain with apex $p$. In the second case it is a junction. So it is not plain, and $\lambda(X)=0$. The triangle
+$g_1$ in Lemma~\ref{lem:pay} is plain and lies in $X$. So both its neighbors lie in $X$.
+\end{proof}

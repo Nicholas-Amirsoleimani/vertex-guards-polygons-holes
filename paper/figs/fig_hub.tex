@@ -1,0 +1,65 @@
+% computed by figures.py; do not edit
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}
+\fill[lightq] (1.87,-2.55) -- (0.68,-1.105) -- (-1.87,-2.55) -- cycle;
+\fill[lightq] (1.87,-2.55) -- (3.4,-0.17) -- (0.68,-1.105) -- cycle;
+\fill[lightq] (-1.87,-2.55) -- (0.68,-1.105) -- (-0.68,-1.105) -- cycle;
+\fill[lightq] (-1.87,-2.55) -- (-0.68,-1.105) -- (-3.4,-0.17) -- cycle;
+\fill[lightq] (0.68,-1.105) -- (3.4,-0.17) -- (0,0) -- cycle;
+\fill[lightq] (-0.68,-1.105) -- (0,0) -- (-3.4,-0.17) -- cycle;
+\fill[lightq] (0.765,1.275) -- (0.935,2.38) -- (0.255,3.4) -- cycle;
+\fill[lightq] (0.765,1.275) -- (2.89,1.7) -- (1.785,1.7) -- cycle;
+\fill[lightq] (0.765,1.275) -- (0.255,3.4) -- (0,0) -- cycle;
+\fill[lightq] (0.765,1.275) -- (0,0) -- (2.89,1.7) -- cycle;
+\fill[lightq] (1.785,1.7) -- (2.89,1.7) -- (0.935,2.38) -- cycle;
+\fill[lightq] (0.935,2.38) -- (2.89,1.7) -- (0.255,3.4) -- cycle;
+\fill[lightq] (-1.275,2.975) -- (-2.805,1.785) -- (0,0) -- cycle;
+\fill[hole] (0,0) -- (0.68,-1.105) -- (-0.68,-1.105) -- cycle;
+\fill[hole] (0.765,1.275) -- (1.785,1.7) -- (0.935,2.38) -- cycle;
+\draw[link] (1.87,-2.55) -- (0.68,-1.105);
+\draw[link] (-1.87,-2.55) -- (0.68,-1.105);
+\draw[link] (-1.87,-2.55) -- (-0.68,-1.105);
+\draw[link] (0.68,-1.105) -- (3.4,-0.17);
+\draw[link] (-0.68,-1.105) -- (-3.4,-0.17);
+\draw[link] (0.765,1.275) -- (2.89,1.7);
+\draw[link] (0.765,1.275) -- (0.255,3.4);
+\draw[link] (0.765,1.275) -- (0,0);
+\draw[link] (1.785,1.7) -- (2.89,1.7);
+\draw[link] (0.935,2.38) -- (2.89,1.7);
+\draw[link] (0.935,2.38) -- (0.255,3.4);
+\draw[link] (3.4,-0.17) -- (0,0);
+\draw[link] (2.89,1.7) -- (0,0);
+\draw[link] (0.255,3.4) -- (0,0);
+\draw[link] (-1.275,2.975) -- (0,0);
+\draw[link] (-2.805,1.785) -- (0,0);
+\draw[link] (-3.4,-0.17) -- (0,0);
+\draw[wall] (3.4,-0.17) -- (2.89,1.7) -- (0.255,3.4) -- (-1.275,2.975) -- (-2.805,1.785) -- (-3.4,-0.17) -- (-1.87,-2.55) -- (1.87,-2.55) -- cycle;
+\draw[wall] (0,0) -- (0.68,-1.105) -- (-0.68,-1.105) -- cycle;
+\draw[wall] (0.765,1.275) -- (1.785,1.7) -- (0.935,2.38) -- cycle;
+\draw[wall] (-1.416,2.961) -- (-2.756,1.918);
+\node[vtx] at (1.87,-2.55) {};
+\node[vtx] at (-1.87,-2.55) {};
+\node[vtx] at (0.68,-1.105) {};
+\node[vtx] at (-0.68,-1.105) {};
+\node[vtx] at (0.765,1.275) {};
+\node[vtx] at (1.785,1.7) {};
+\node[vtx] at (0.935,2.38) {};
+\node[vtx] at (3.4,-0.17) {};
+\node[vtx] at (2.89,1.7) {};
+\node[vtx] at (0.255,3.4) {};
+\node[vtx] at (-1.275,2.975) {};
+\node[vtx] at (-2.805,1.785) {};
+\node[vtx] at (-3.4,-0.17) {};
+\node[vtx] at (0,0) {};
+\node[lab] at (2.097,0.51) {$s_1$};
+\node[lab] at (-0.34,2.125) {$s_2$};
+\node[lab] at (-2.068,0.538) {$s_3$};
+\node[lab,anchor=south west] at (1.615,2.635) {$M_1$};
+\node[lab,anchor=south east] at (-2.125,2.465) {$M_2$};
+\node[lab,anchor=north] at (0,-2.55) {$Q$};
+\node[lab,fill=white,inner sep=0.7pt] at (0,-0.32) {$z$};
+\end{tikzpicture}
+\caption{A hub $z$ with $v(z)=3$, drawn in a polygon with two holes. If the plain triangles $s_1,s_2,s_3$ (white) are taken out, the three gray components
+$M_1$, $M_2$, $Q$ remain. Each of them has exactly two links to the $s_i$, and these end at $z$. The component $M_2$ is a single triangle with a loaded wall (double line).}\label{fig:hub}
+\end{figure}

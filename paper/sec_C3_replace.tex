@@ -1,0 +1,129 @@
+%=====================================================================
+\section{One triangle in place of \texorpdfstring{$X$}{X}}\label{sec:replace}
+
+We know now that $X$ is $M_j$ or an inner $A$ and that it is rigid. In this section we derive a contradiction, which proves Proposition~\ref{prop:trivial}. As $w(X)\equiv1\pmod3$, we write
+\[
+w(X)=3m+1 .
+\]
+
+\subsection{The smaller complex}\label{subsec:newcomplex}
+By Lemmas~\ref{lem:parts} and~\ref{lem:convex}, applied to $X$, and by (R1), $\alpha_X(p)+\alpha_X(c_1)+\alpha_X(c_2)\le180\dg$. So there is a triangle $E=(p,x,y)$ with positive angles that satisfy
+\begin{equation}\label{eq:E}
+E(p)=\alpha_X(p),\qquad E(c)\ge\alpha_X(c)\quad\text{if $c\in\{x,y\}$ is $c_1$ or $c_2$.}
+\end{equation}
+For if $x$ is $c_1$ or $c_2$, we take $E(x)=\alpha_X(x)$, and what is left for $E(y)$ is at least the angle at the other one of $c_1$ and $c_2$. If only $y$ is one of them, we exchange $x$ and $y$. If neither is, we divide $180\dg-\alpha_X(p)$ in any way.
+Let $S_0$ consist of $R$ and $E$, where $E$ is glued to $R$ along $px$ and $py$, and let the wall $xy$ of $E$ carry one demand. All other demands are those of $S$ in $R$. Figure~\ref{fig:replace} shows an example.
+
+\input{figs/fig_replace}
+
+\begin{lemma}\label{lem:newcomplex}
+$S_0$ is a complex with fewer triangles than $S$, and $w(S_0)=3(k-m+1)+2$.
+\end{lemma}
+\begin{proof}
+\step{Size and weight.} As $X$ is not trivial, it has at least two triangles by Lemma~\ref{lem:fragment}(c). So $S_0$ has fewer triangles than $S$. For a set $Y$ of triangles let
+\[
+w'(Y)=2F(Y)-L(Y)+\#(\text{demands on walls in }Y).
+\]
+For a connected set, $w(Y)=w'(Y)+1$. If two disjoint sets are joined by $j$ links, then $w'$ of their union is the sum of their values minus $j$. We have $w'(S)=3k+1$ and $w'(X)=3m$, so $w'(R)=3k+1-3m+2=3(k-m+1)$. The triangle $E$ with its demand brings $2+1$ and two links. Hence $w'(S_0)=3(k-m+1)+1$, and $w(S_0)=3(k-m+1)+2$.
+
+\step{\textup{(C1)}.} The vertex $p$ of $X$ lies between the walls $px$ and $py$ of $X$, and $x\ne y$. Draw in the surface $X$ a curve from $x$ to $y$ that stays close to these two sides. Between it and the two sides lies a disk $D$. We can put $E$ in the place of $D$, so as a surface $S_0$ is the same as the subset $R\cup D$ of $S$. It is connected because $R$ is, and its interior is a part of a sphere. So (C1) holds for the same reason as in \eqref{eq:cut}.
+
+\step{\textup{(C2)} and \textup{(C3)}.} A fan of $S$ can pass between $X$ and $R$ only over $px$ or $py$. So the fan of every vertex of $S$ other than $p$, $x$, and $y$ lies completely in $X$ or completely in $R$, and in the second case it is not changed. In the fan of $p$, the interval of $X$ is replaced by $E$. This interval is inner, so the fan of $p$ in $S_0$ begins and ends in $R$, with the same walls as before, and since $E(p)=\alpha_X(p)$ the angle is the same. By
+Lemma~\ref{lem:regular}(b), the fan of $x$ in $S_0$ is $E,R_x$, and the fan of $y$ is $E,R_y$ if $X=M_j$ and $E,J,t$ if $X=A$. Each of them begins with the wall $xy$ and ends with a wall in $R$. This is (C2). Now $R_x(x)<180\dg$ and $R_y(y)<180\dg$. If $X=A$, then $J(z)+t(z)\ge180\dg$, because $t$ is reflex. The angles of $J$ and $t$ have together the sum $360\dg$, so $J(a)+t(a)<180\dg$. So in all cases $\alpha_R(x)<180\dg$ and $\alpha_R(y)<180\dg$. As the angles of $E$ are less than $180\dg$, too, the angles of $S_0$ at $x$ and $y$ are less than $360\dg$. This is (C3).
+
+\step{The boundary curves.} Let $C_X$ be the boundary curve of $X$ that contains $p$. It consists of the sides $px$ and $py$ and of a path $\Pi$ of walls of $S$ from $x$ to $y$ in $X$. So $x$ and $y$ lie on one boundary curve $B$ of $S$. Let $C$ be the curve of $p$ in $S$; by Corollary~\ref{cor:links}(b), $C\ne B$. We consider the fans. The walls at $p$ lie in $R$, and the fans of the other vertices of $C$ do not pass between $X$ and $R$; so $C$ lies in $R$. At $x$ and at $y$,
+one wall lies in $X$ and one in $R$; so $B$ consists of $\Pi$ and a path in $R$. The fans of all vertices of any other curve of $S$ lie in $X$, or all of them lie in $R$. Hence the boundary curves of $S_0$ are $C$, the curves of $S$ in $R$ other than $B$ and $C$, and the curve $B'$ that we obtain from $B$ if we replace $\Pi$ by the wall $xy$. All of them except $B'$ have the same turning as in $S$.
+
+By (R1) and Lemma~\ref{lem:convex}(b), the three convex vertices of $X$ lie on its outer curve. So $C_X$ is the outer curve of $X$, and $\tau(C_X)\ge360\dg$. Let $\sigma$ be the sum of $180\dg-\alpha(u)$ over the vertices $u$ of $\Pi$ other than $x$ and $y$. Then
+\begin{gather*}
+\tau(C_X)=\sigma+540\dg-\alpha_X(p)-\alpha_X(x)-\alpha_X(y),\\
+\tau(B')=\tau(B)-\sigma+\alpha_X(x)-E(x)+\alpha_X(y)-E(y).
+\end{gather*}
+Since $\alpha_X(p)+E(x)+E(y)=180\dg$, the sum of the two equations gives
+\begin{equation}\label{eq:newturning}
+\tau(B')=\tau(B)+360\dg-\tau(C_X)\le\tau(B).
+\end{equation}
+
+\step{\textup{(C4)}.} The outer curve of $S$ is one of the curves that have a counterpart in $S_0$. For otherwise all fans of its vertices lie in $X$. Then it is a curve of $X$ and, by Lemma~\ref{lem:parts}, it is the outer curve of $X$, that is, $C_X$. But $C_X$ is not a curve of $S$. We call the counterpart the outer curve of $S_0$; it is $B'$ if the outer curve of $S$ is $B$. Every other curve of $S_0$ comes from a hole curve of $S$, and by \eqref{eq:newturning} its turning is at most
+$-360\dg$. This is (C4).
+\end{proof}
+
+By induction, $S_0$ with the root $d$ has after some allowed flips a good set $G_0$ of at most $k-m+1$ vertices. The triangle $E$ is loaded, so the flips do not change it, and all of them take place in $R$. They are also allowed flips of $S$, because $S$ has the same root, the same loaded triangles in $R$, and, by Corollary~\ref{cor:links}(a), no leaves. Let $R'$ be the result of these flips in $R$, let
+$S_0'=R'\cup E$, and let $R'_x$ and $R'_y$ be the triangles of $R'$ at $px$ and $py$. A flip keeps the angle at every vertex, so
+\begin{equation}\label{eq:Rprime}
+\alpha_{R'}(x)=\alpha_R(x)\quad\text{and}\quad\alpha_{R'}(y)=\alpha_R(y).
+\end{equation}
+
+\subsection{Solutions for \texorpdfstring{$X$}{X}}\label{subsec:solutionsX}
+Let a \emph{solution} for $X$ be a set $G$ of vertices of $X$, after allowed flips of $S$ between triangles of $X$, that satisfies the demands in $X$ and such that every triangle of $X$ is hit by $G$ or supported by $G$ in $S$.
+
+\begin{lemma}\label{lem:solutions}
+\begin{enumerate}
+\item[(a)] No solution for $X$ with at most $m$ vertices contains $p$.
+\item[(b)] There is a solution for $X$ with at most $m$ vertices that contains $x$ and hits $E_y$, and there is one with at most $m$ vertices that contains $y$ and hits $E_x$. The flips for these two solutions do not change $E_x$ and $E_y$.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+(a) Let $G_1$ be a solution with at most $m$ vertices and with $p\in G_1$. We carry out its flips and denote the new complex by $S$ again; $R$ is not changed. Let $K$ be the set of the triangles of $X$ together with $R_x$ and $R_y$ if $X=M_j$, and together with $R_x$, $J$, and $t$ if $X=A$. Let $Y=S-K$.
+
+\step{$Y$ is not empty, it is connected, and $w(Y)=3(k-m)+2$.} The set $K$ is connected, because $R_x$ and $R_y$ have links to $X$, and $t$ has one to $J$. Apart from $px$ and $py$ there is no link between $X$ and $R$. The plain triangle $R_x$ with apex $p$ has two links, $px$ and a second one at $p$. Let $X=M_j$. Then $R_y$ also has a second link at $p$. By Proposition~\ref{prop:apex}(b), $R_x$ and $R_y$ are not neighbors.
+So both of these second links lead to $Y$, and $K$ has exactly two links to $Y$. Let $X=A$. The
+links of $J$ are $pa$, $pz$, and $za$, and $t$ has the links $za$ and $zb$. By Proposition~\ref{prop:target}(b), $R_x$ and $J$ are not neighbors in the fan of $p$. By Proposition~\ref{prop:target}(c), the triangle $t'$ behind $zb$ lies in $\Zo$, so it is neither $J$ nor one of the plain triangles with apex $p$; in particular, $t'\ne R_x$, so $R_x$ is a neighbor neither of $J$ nor of $t$. Hence the second link of $R_x$, the link $pz$, and the link $zb$ lead to $Y$, and $K$ has exactly three links to $Y$. In both cases $Y$ is not empty,
+and it is connected by Corollary~\ref{cor:links}(c).
+
+For the weight we use $w'$ from the proof of Lemma~\ref{lem:newcomplex}. The triangles $R_x,R_y,J,t$ have no loaded wall. If $X=M_j$, there are two more triangles and two more links in $K$ than in $X$, so $w'(K)=3m+4-2$ and $w'(Y)=3k+1-(3m+2)+2$. If $X=A$, there are three more triangles and the three links $px,pa,za$, so $w'(K)=3m+6-3$ and $w'(Y)=3k+1-(3m+3)+3$. In both cases $w'(Y)=3(k-m)+1$.
+
+\step{A good set of $k$ vertices.} We apply Lemma~\ref{lem:part} to $Y$, with $d'=d$ if $d$ lies in $Y$ and with any $d'$ otherwise. After flips between triangles of $Y$ we get a set $G_2$ of at most $k-m$ vertices with the properties (a) and (b) of that lemma. We claim that $G=G_1\cup G_2$ is a good set of $S$ after these flips. It has at most $k$ vertices. All loaded walls lie in $X$ or $Y$, so all demands are satisfied, and $S$ has no leaves. Every triangle of $Y$ is hit or supported. The triangles of
+$X$ and their neighbors $R_x$ and $R_y$ have not been changed by the last flips, so the triangles of $X$ are still hit or supported. The triangles $R_x$ and $R_y$ have the vertex $p$ and are hit; for $X=A$ this includes $J=R_y$. If $d$ does not lie in $Y$, it is $R_x$ or $R_y$, because $d$ is not in $X$ and $t\ne d$; so $d$ is hit in every case. It remains to consider $t$ if $X=A$. If $t'=d$, then $t'$ is hit by $G_2$ and has not been changed. Otherwise $t'$ is not a junction by
+Definition~\ref{def:critical}(b). So it has only one link other than $zb$, it is a leaf of $Y$, and again it is hit by $G_2$ and has not been changed. The links $za$ and $zb$ are still reflex at $z$, and the triangles $J$ and $t'$ behind them are hit. So $t$ is hit or supported. Thus $G$ is good, a contradiction.
+
+(b) We apply Lemma~\ref{lem:part} to $X$ with one further demand on the wall $px$ of $X$ and with $d'=E_y$. The weight is now $3m+2$, so we get a solution with at most $m$ vertices that hits $E_y$ and contains $p$ or $x$. By (a) it contains $x$. The flips do not change $E_y=d'$, and they do not change $E_x$, which has a wall with a demand. For the second solution we put the demand on $py$ and take $d'=E_x$.
+\end{proof}
+
+\subsection{Going back}\label{subsec:back}
+Now we put $X$, after flips, back in the place of $E$. The links between $R'$ and $E$, and between $R'$ and $X$, are $px$ and $py$. So in $S_0'$ and in the new complex, only the triangles $R'_x$ and $R'_y$ of $R'$ have different neighbors. We have $R'_x\ne R'_y$, for otherwise the fan of $p$ in $S_0'$ would consist of $E$ and this triangle and close up.
+
+\begin{lemma}\label{lem:back}
+Let $X'$ be reached from $X$ by flips as in Lemma~\textup{\ref{lem:solutions}(b)}, and let $S''=R'\cup X'$.
+\begin{enumerate}
+\item[(a)] Let $u$ be $p$ or $y$. If $py$ is not reflex at $u$ in $S_0'$, then it is not reflex at $u$ in $S''$.
+\item[(b)] Let $G$ be a set of vertices of $S''$ that hits $E_y$ and contains all vertices of $G_0$. If $R'_y$ is supported by $G_0$ in $S_0'$, then it is hit or supported by $G$ in $S''$.
+\end{enumerate}
+The same holds with $x$ in place of $y$.
+\end{lemma}
+\begin{proof}
+(a) In $S_0'$ the link $py$ lies between $R'_y$ and $E$, in $S''$ between $R'_y$ and $E_y$. Let $py$ not be reflex at $u$ in $S_0'$, so $R'_y(u)+E(u)<180\dg$. If $u=p$, then $E_y(p)\le\alpha_X(p)=E(p)$. If $u=y$ and $y$ is $c_1$ or $c_2$, then $E_y(y)\le\alpha_X(y)\le E(y)$ by \eqref{eq:E}. In both cases $R'_y(u)+E_y(u)<180\dg$. If $u=y$ is neither $c_1$ nor $c_2$, then by \eqref{eq:Rprime} and \eqref{eq:gate}
+\[
+R'_y(y)+E_y(y)\le\alpha_{R'}(y)+E_y(y)=\alpha_R(y)+E_y(y)<180\dg .
+\]
+
+(b) Let $R'_y$ not be hit by $G$. The triangles behind its links other than $py$ lie in $R'$, because $R'_y\ne R'_x$. They are the same in $S_0'$ and in $S''$, and if they are hit by $G_0$, they are hit by $G$. So if $R'_y$ is supported in $S_0'$ without the use of $py$, it is supported in $S''$ in the same way. There are two other cases.
+
+\step{\textup{(S1)} with $py$.} The link $py$ is flippable in $S_0'$, that is, reflex neither at $p$ nor at $y$. By (a) it is flippable in $S''$, too. The triangle behind it is now $E_y$, which is hit by $G$. So $R'_y$ is supported.
+
+\step{\textup{(S2)} with $py$ and another link $e$ of $R'_y$.} Both links are reflex at their common vertex $u$, which is $p$ or $y$, and the triangle behind $e$ is hit by $G_0$. All this remains true for $e$ in $S''$. If $py$ is also reflex at $u$ in $S''$, then $R'_y$ is supported by (S2), because $E_y$ is hit. Now let $py$ not be reflex at $u$ in $S''$. In $S_0'$ it is not reflex at its other end, because a link is never reflex at both ends. By (a), it is not
+reflex there in $S''$ either. So it is flippable in $S''$, and $R'_y$ is supported by (S1), because $E_y$ is hit.
+
+The proof for $x$ is the same, with $E_x$, $R'_x$, and condition \eqref{eq:gate} for $c=x$.
+\end{proof}
+
+\begin{proof}[Proof of Proposition~\ref{prop:trivial}]
+The flips in $R$ that lead to $R'$ and allowed flips of $S$ between triangles of $X$ do not interfere with each other, because $px$ and $py$ are never flipped. So for every $X'$ below, $S''=R'\cup X'$ is reached from $S$. We look for a good set of $S''$ with at most $k$ vertices.
+
+Since $G_0$ satisfies the demand on $xy$, it contains $x$ or $y$. We choose a set $G_1$ of vertices of $X$ after flips of $X$, which lead to $X'$, as follows.
+
+\step{\textup{(1)} At least two of $p,x,y$ lie in $G_0$.} Take two of them, and apply Lemma~\ref{lem:part} to $X$ with a further demand at each of the two and with any $d'$. The weight is $3m+1+4=3(m+1)+2$, so there is a solution $G_1$ with at most $m+1$ vertices that contains both.
+
+\step{\textup{(2)} Only $x$ lies in $G_0$.} Let $G_1$ be the first solution of Lemma~\ref{lem:solutions}(b). It has at most $m$ vertices, contains $x$, and hits $E_y$.
+
+\step{\textup{(3)} Only $y$ lies in $G_0$.} Let $G_1$ be the second solution of Lemma~\ref{lem:solutions}(b). It has at most $m$ vertices, contains $y$, and hits $E_x$.
+
+\smallskip
+Let $G=G_0\cup G_1$. In case (1) it has at most $(k-m+1)+(m+1)-2=k$ vertices, and in the cases (2) and (3) at most $(k-m+1)+m-1=k$. We show that $G$ is good. The complex $S''$ has no leaves, and all its demands lie in $R'$ or in $X'$ and are satisfied. The root $d$ lies in $R'$ and is hit by $G_0$.
+
+Consider the triangles of $X'$. The two that have the side $px$ or $py$ are hit by $G$: any two of the vertices $p,x,y$ hit both of them, and in the cases (2) and (3) one of them is hit by $x$ or $y$, the other one by the choice of $G_1$. All other triangles of $X'$ have only neighbors in $X'$. So they are hit or supported by $G_1$ in $S''$ in the same way as in $S$.
+
+Consider the triangles of $R'$. A triangle other than $R'_x$ and $R'_y$ has the same neighbors in $S''$ as in $S_0'$, and all of them lie in $R'$. So it is hit or supported by $G$, because it was hit or supported by $G_0$. In case (1), $R'_x$ and $R'_y$ are both hit. In case (2), $R'_x$ is hit by $x$. The triangle $R'_y$ was hit or supported by $G_0$ in $S_0'$, so by Lemma~\ref{lem:back}(b) it is hit or supported by $G$. In case (3) the same is true with $x$ and $y$ exchanged.
+
+So $G$ is a good set of at most $k$ vertices of a complex that is reached from $S$. This contradiction proves the proposition.
+\end{proof}

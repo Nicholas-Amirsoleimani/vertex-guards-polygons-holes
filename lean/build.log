@@ -1,0 +1,175 @@
+✔ [1890/1894] Built Corners.Core.Defs (2.6s)
+✔ [2478/2490] Built Corners.Core.Reg (986ms)
+✔ [2482/2570] Built Corners.Core.Lines (968ms)
+✔ [2549/2570] Built Corners.Core.Posts (676ms)
+✔ [2566/2715] Built Corners.Core.Run (511ms)
+✔ [2579/2715] Built Corners.Core.PieceA (928ms)
+✔ [2581/2715] Built Corners.Core.PieceB (767ms)
+✔ [2582/2715] Built Corners.Core.Row (820ms)
+⚠ [2583/2715] Built Corners.Core.Flip (855ms)
+warning: Corners/Core/Flip.lean:741:2: Try this: 
+  haveI̵
+
+The goal is a proposition, so `have` is preferred over `haveI`.
+The difference between `have` and `haveI` is that `haveI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+✔ [2587/2715] Built Corners.Core.K (897ms)
+✔ [2588/2715] Built Corners.Core.Mirror (851ms)
+✔ [2591/2715] Built Corners.Core.Small (1.1s)
+✔ [2593/2715] Built Corners.Core.RowMin (476ms)
+✔ [2595/2715] Built Corners.Core.Serve (992ms)
+✔ [2597/2715] Built Corners.Core.Groups (500ms)
+✔ [2599/2715] Built Corners.Core.Cut (559ms)
+✔ [2601/2715] Built Corners.Core.Windows (597ms)
+✔ [2603/2717] Built Corners.Core.Lobes (890ms)
+✔ [2605/2719] Built Corners.Core.Values (855ms)
+✔ [2609/2719] Built Corners.Core.Chain (957ms)
+✔ [2613/2729] Built Corners.Core.Drop (538ms)
+✔ [2615/2731] Built Corners.Core.Flag (638ms)
+✔ [2619/2735] Built Corners.Core.FlagB (536ms)
+✔ [2625/2737] Built Corners.Core.SideDefs (469ms)
+✔ [2631/2745] Built Corners.Core.SideLobe (522ms)
+✔ [2640/2749] Built Corners.Core.SideIn (604ms)
+✔ [2647/2751] Built Corners.Core.SideFacts (601ms)
+✔ [2653/2751] Built Corners.Core.SideCap (558ms)
+✔ [2661/2751] Built Corners.Core.SideWords (525ms)
+✔ [2662/2751] Built Corners.Core.SideChain (544ms)
+✔ [2665/2755] Built Corners.Core.SideCount (695ms)
+✔ [2667/2755] Built Corners.Core.SideAll (556ms)
+✔ [2668/2757] Built Corners.Core.SideFlip (627ms)
+✔ [2674/2757] Built Corners.Core.SideTurn (510ms)
+✔ [2675/2765] Built Corners.Core.SideTwo (523ms)
+✔ [2681/2773] Built Corners.Core.SideFlag (604ms)
+✔ [2685/2785] Built Corners.Core.SideMin (492ms)
+✔ [2691/2785] Built Corners.Core.Side (523ms)
+✔ [2699/2789] Built Corners.Core.NetDefs (472ms)
+✔ [2705/2789] Built Corners.Core.NetInner (473ms)
+✔ [2706/2789] Built Corners.Core.NetMir (541ms)
+✔ [2707/2793] Built Corners.Core.NetCount (737ms)
+✔ [2717/2797] Built Corners.Core.NetPay (595ms)
+✔ [2725/2803] Built Corners.Core.Net (417ms)
+✔ [2733/2803] Built Corners.Core.OuterTwo (642ms)
+✔ [2734/2803] Built Corners.Core.OuterA (535ms)
+✔ [2735/2807] Built Corners.Core.RigidDefs (556ms)
+✔ [2747/2807] Built Corners.Core.OuterB (519ms)
+✔ [2748/2807] Built Corners.Core.OuterJin (448ms)
+✔ [2749/2807] Built Corners.Core.RigidTurn (574ms)
+✔ [2750/2807] Built Corners.Core.RigidLink (580ms)
+✔ [2751/2807] Built Corners.Core.RigidGate (627ms)
+✔ [2752/2809] Built Corners.Core.CapDefs (691ms)
+✔ [2765/2809] Built Corners.Core.OuterC (552ms)
+✔ [2767/2809] Built Corners.Core.RigidFA (542ms)
+⚠ [2768/2809] Built Corners.Core.RigidBeta (660ms)
+warning: Corners/Core/RigidBeta.lean:142:8: `if_neg` has been deprecated: Use `ite_eq_right` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
+warning: Corners/Core/RigidBeta.lean:142:19: `if_neg` has been deprecated: Use `ite_eq_right` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
+✔ [2769/2823] Built Corners.Core.CapRest (593ms)
+✔ [2777/2823] Built Corners.Core.OuterD (596ms)
+✔ [2778/2823] Built Corners.Core.RigidFB (598ms)
+✔ [2779/2823] Built Corners.Core.RigidBetaD (643ms)
+✔ [2781/2827] Built Corners.Core.CapReg (597ms)
+✔ [2789/2827] Built Corners.Core.Outer (442ms)
+✔ [2790/2827] Built Corners.Core.RigidIdle (508ms)
+✔ [2792/2827] Built Corners.Core.CapOk (1.0s)
+✔ [2799/2827] Built Corners.Core.Rigid (465ms)
+✔ [2801/2829] Built Corners.Core.CapLift (527ms)
+✔ [2808/2829] Built Corners.Core.CapBack (557ms)
+✔ [2814/2835] Built Corners.Core.CapLean (635ms)
+✔ [2818/2837] Built Corners.Core.CapGlue (546ms)
+✔ [2823/2845] Built Corners.Core.CapSolve (534ms)
+✔ [2828/2845] Built Corners.Core.CapAlone (672ms)
+✔ [2838/2853] Built Corners.Core.Cap (548ms)
+✔ [2843/2963] Built Corners.Core.End (551ms)
+✔ [3597/3751] Built Plane.Statement (947ms)
+✔ [6823/6877] Built Plane.Tri (2.0s)
+✔ [6829/6877] Built Plane.Plane (931ms)
+✔ [6831/6883] Built Plane.Wind (871ms)
+✔ [6833/6883] Built Plane.Near (895ms)
+✔ [6835/6899] Built Plane.Rim (841ms)
+✔ [6837/6899] Built Plane.Next (1.3s)
+✔ [6839/6907] Built Plane.Turn (803ms)
+✔ [6843/6907] Built Plane.Peel (1.3s)
+⚠ [6844/6907] Built Challenge (555ms)
+warning: Challenge.lean:80:8: declaration uses `sorry`
+✔ [6846/6907] Built Plane.Keep (571ms)
+✔ [6850/6907] Built Plane.Angle (908ms)
+✔ [6851/6907] Built Plane.Overlap (1.2s)
+✔ [6854/6907] Built Plane.Loops (1.1s)
+✔ [6855/6907] Built Plane.Step (2.3s)
+✔ [6859/6927] Built Plane.Turned (920ms)
+✔ [6861/6927] Built Plane.PeelRim (1.0s)
+⚠ [6864/6927] Built Audit.Example (1.0s)
+warning: Audit/Example.lean:228:27: this tactic is never executed
+
+Note: This linter can be disabled with `set_option linter.unreachableTactic false`
+warning: Audit/Example.lean:228:27: Unused tactic linter: `linarith [h.1.1, h.1.2, h.2.1, h.2.2]` is never executed.
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+warning: Audit/Example.lean:251:25: this tactic is never executed
+
+Note: This linter can be disabled with `set_option linter.unreachableTactic false`
+warning: Audit/Example.lean:251:25: Unused tactic linter: `linarith [h.1.1, h.1.2, h.2.1, h.2.2]` is never executed.
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+warning: Audit/Example.lean:328:10: Unused tactic linter: `linarith [h.1.1, h.1.2, h.2.1, h.2.2]` does not change the goal.
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+warning: Audit/Example.lean:329:10: Unused tactic linter: `linarith [h.1.1.1, h.1.1.2, h.1.2.1, h.1.2.2]` does not change the goal.
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+✔ [6865/6927] Built Plane.Region (819ms)
+✔ [6867/6927] Built Plane.Tiling (1.1s)
+✔ [6870/6927] Built Plane.Faces (808ms)
+✔ [6872/6927] Built Plane.Quad (1.5s)
+✔ [6873/6927] Built Plane.Triangulation (779ms)
+✔ [6874/6927] Built Plane.Sides (838ms)
+✔ [6878/6927] Built Plane.Placed (1.7s)
+✔ [6879/6927] Built Plane.Corner (1.1s)
+✔ [6880/6927] Built Plane.Right (930ms)
+✔ [6884/6927] Built Plane.Sight (890ms)
+✔ [6885/6927] Built Plane.Part (895ms)
+✔ [6886/6927] Built Plane.Planar (1.0s)
+✔ [6890/6927] Built Plane.Count (1.1s)
+✔ [6892/6927] Built Plane.Kinds (826ms)
+✔ [6893/6927] Built Plane.Pieces (824ms)
+✔ [6896/6927] Built Plane.Holes (834ms)
+✔ [6897/6927] Built Plane.Number (765ms)
+✔ [6900/6927] Built Plane.Room (864ms)
+✔ [6902/6927] Built Plane.Final (776ms)
+✔ [6905/6927] Built Corners.Main (716ms)
+✔ [6908/6927] Built Audit.OwnPolygon (789ms)
+✔ [6909/6927] Built Solution (694ms)
+✔ [6913/6927] Built Audit.OwnTheoremA (902ms)
+✔ [6914/6927] Built Audit.OwnInside (1.3s)
+✔ [6917/6927] Built Audit.OwnTheoremB (870ms)
+✔ [6919/6927] Built Audit.Tests (2.6s)
+✔ [6920/6927] Built Audit.OwnJordan (1.2s)
+✔ [6923/6927] Built Audit.SameClass (956ms)
+ℹ [6925/6927] Built Audit.Axioms (705ms)
+info: Audit/Axioms.lean:12:0: 'Corners.art_gallery_corner_guards' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Audit/Axioms.lean:14:0: 'OwnA.statement_true' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Audit/Axioms.lean:15:0: 'OwnA.region_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Audit/Axioms.lean:16:0: 'Own.Poly.toPkg' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Audit/Axioms.lean:17:0: 'Own.ofPkg' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Audit/Axioms.lean:19:0: 'OwnB.Room.isRegion' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Audit/Axioms.lean:20:0: 'OwnB.statement_true' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Audit/Axioms.lean:21:0: 'OwnB.inside_iff_enclosed' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Audit/Axioms.lean:22:0: 'OwnB.statement_jordan' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Audit/Axioms.lean:23:0: 'OwnB.isRegion_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Audit/Axioms.lean:24:0: 'OwnB.exists_unique_region' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Audit/Axioms.lean:26:0: 'Tests.triangle_isRegion' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Audit/Axioms.lean:27:0: 'Tests.triangle_one_guard' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Audit/Axioms.lean:28:0: 'Tests.ring_isRegion' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Audit/Axioms.lean:29:0: 'Tests.flat_isRegion' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Audit/Axioms.lean:30:0: 'Tests.island_isRegion' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Audit/Axioms.lean:31:0: 'Tests.curves_alone' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Audit/Axioms.lean:32:0: 'Tests.no_single_corner' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Audit/Axioms.lean:33:0: 'Tests.ring_two_guards' depends on axioms: [propext, Classical.choice, Quot.sound]
+Build completed successfully (6927 jobs).
