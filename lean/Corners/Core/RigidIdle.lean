@@ -17,7 +17,7 @@ noncomputable section
 namespace Corners
 namespace Reg
 
-variable {D V : Type} [DecidableEq D] {r : Rule V} {S : Reg D V} {d c c' s s' u x y : D} {k : ℕ}
+variable {D V : Type} [DecidableEq D] {r : Rule V} {S : Reg D V} {d c c' s s' u x y : D} {k ν : ℕ}
   {X : Finset D} {p v c₁ c₂ : V} {A : Finset V}
 
 /-! ## 1. Two critical pairs with the same target -/
@@ -37,7 +37,7 @@ theorem WT.idle_only (hw : S.WT c) (hx : x ∈ S.tri c) (hn : ¬ S.Link x) : x =
 
 /-- **Proposition 5.3(b)**: two walls that are not loaded and lie opposite the same vertex do not
 belong to neighboring triangles -/
-theorem Min.idle_posts_apart (M : Min r S d k) (hw : S.WT c) (hw' : S.Post c')
+theorem Min.idle_posts_apart (M : Min ν r S d k) (hw : S.WT c) (hw' : S.Post c')
     (e : S.pv c' = S.ob c) : False := by
   have h := M.glued
   have hcA := hw.1.1.1
@@ -59,7 +59,7 @@ theorem Min.idle_posts_apart (M : Min r S d k) (hw : S.WT c) (hw' : S.Post c')
   exact ((M.chain R hv).nb i p1).2.2.1 p2
 
 /-- two plain triangles that are neighbors of the same junction and have the same target are equal -/
-theorem Min.idle_same (M : Min r S d k) (hw : S.WT c) (hw' : S.WT c')
+theorem Min.idle_same (M : Min ν r S d k) (hw : S.WT c) (hw' : S.WT c')
     (e : S.target c' = S.target c) (h1 : S.nb c' ∈ S.tri (S.nb c)) : c' = c := by
   have h := M.glued
   have hbA := hw.nbA M
@@ -79,7 +79,7 @@ theorem Min.idle_same (M : Min r S d k) (hw : S.WT c) (hw' : S.WT c')
 
 /-- **Another critical pair `c'` with the same target** does not touch the two triangles of the flip of the
 flippable pair `c`; first step in the proof of Lemma 9.7 -/
-theorem Min.idle_out (M : Min r S d k) (f : S.FFlag d c) (f' : S.FFlag d c' ∨ S.DFlag d c')
+theorem Min.idle_out (M : Min (ν + 1) r S d k) (f : S.FFlag d c) (f' : S.FFlag d c' ∨ S.DFlag d c')
     (e : S.target c' = S.target c) (hne : c' ≠ c) :
     c' ∉ S.tri c ∪ S.tri (S.nb c) ∧ S.nb c' ∉ S.tri c ∪ S.tri (S.nb c) ∧
       (S.DFlag d c' → S.ob c' ∉ S.tri c ∪ S.tri (S.nb c)) := by
@@ -158,7 +158,7 @@ theorem Min.idle_out (M : Min r S d k) (f : S.FFlag d c) (f' : S.FFlag d c' ∨ 
       exact hd
 
 /-- the same for a critical pair `c'` of the mirror image; here `c' = c` is also impossible -/
-theorem Min.idle_out' (M : Min r S d k) (f : S.FFlag d c)
+theorem Min.idle_out' (M : Min ν r S d k) (f : S.FFlag d c)
     (f' : S.mir.FFlag d c' ∨ S.mir.DFlag d c') (e : S.mir.target c' = S.target c) :
     c' ∉ S.tri c ∪ S.tri (S.nb c) ∧ S.ob c' ∉ S.tri c ∪ S.tri (S.nb c) ∧
       (S.mir.DFlag d c' → S.nb c' ∉ S.tri c ∪ S.tri (S.nb c)) := by
@@ -228,7 +228,7 @@ theorem Min.idle_out' (M : Min r S d k) (f : S.FFlag d c)
 /-! ## 2. The exception is the target `y₀ = target c` -/
 
 section IdleC
-variable (M : Min r S d k) (h : MinS r S d X p 0) (hi : S.Inn X p) (hc : c ∈ X)
+variable (M : Min (ν + 1) r S d k) (h : MinS (ν + 1) r S d X p 0) (hi : S.Inn X p) (hc : c ∈ X)
   (ht : S.Idle (S.target c))
 include M h hi hc ht
 
@@ -242,6 +242,13 @@ theorem MinS.idle_target (f : S.FFlag d c ∨ S.DFlag d c) :
     mem_nms.2 ⟨_, (h.ts M).pv_mem (h.inner_nb M hi hc (M.flag_jn f).1).1, rfl⟩
   ⟨hv, h.idle_ne M ht, h.idle_no_free M hi hv ht, fun _ => h.idle_same M hi hv ht,
     fun _ => h.idle_same' M hi hv ht⟩
+
+end IdleC
+
+section IdleC
+variable (M : Min (ν + 2) r S d k) (h : MinS (ν + 2) r S d X p 0) (hi : S.Inn X p) (hc : c ∈ X)
+  (ht : S.Idle (S.target c))
+include M h hi hc ht
 
 /-- **A flippable pair is the only critical pair in `X`**; first step in the proof of
 Lemma 9.7 -/
@@ -285,10 +292,10 @@ theorem MinS.one_flag (f : S.FFlag d c) : S.OnlyFlag d X c := by
     obtain ⟨n1, n2, n3⟩ := M.idle_out' f f' e
     have hcA' := hX.1 hc'
     have em : (S.flip r (S.pv c)).mir = S.mir.flip r.mir (S.pv c) := mir_flip hP f.fl M.no_am
-    have M1 : Min r.mir (S.mir.flip r.mir (S.pv c)) d k := by
+    have M1 : Min (ν + 1) r.mir (S.mir.flip r.mir (S.pv c)) d k := by
       rw [← em]
       exact M'.mir
-    have h1' : MinS r.mir (S.mir.flip r.mir (S.pv c)) d X p 0 := by
+    have h1' : MinS (ν + 1) r.mir (S.mir.flip r.mir (S.pv c)) d X p 0 := by
       rw [← em]
       exact mir_minS.2 h'
     have hv1 : 1 ≤ (S.mir.flip r.mir (S.pv c)).v0 (S.mir.target c') := by

@@ -16,13 +16,13 @@ namespace Reg
 
 open Finset
 
-variable {D V : Type} [DecidableEq D] {S T : Reg D V} {r : Rule V} {d c : D} {k : ℕ} {x y q : D}
+variable {D V : Type} [DecidableEq D] {S T : Reg D V} {r : Rule V} {d c : D} {k ν : ℕ} {x y q : D}
   {z u : V} {m : ℕ} {ρ : ℕ → D} {I : Finset ℕ} {t K : Finset D} {i j l : ℕ} {G : Finset V}
 
 /-- no loaded wall ends at the vertex `u` -/
 def Bare (S : Reg D V) (u : V) : Prop := ∀ x ∈ S.A, S.org x = u ∨ S.dst x = u → S.dm x = 0
 
-theorem Row.bare (M : Min r S d k) (R : S.Row z m ρ) :
+theorem Row.bare (M : Min ν r S d k) (R : S.Row z m ρ) :
     S.Bare z ↔ S.dm (ρ 0) = 0 ∧ S.dm (S.pv (ρ (m - 1))) = 0 := by
   have h := M.glued
   have hm := R.pos
@@ -43,7 +43,7 @@ theorem Row.bare (M : Min r S d k) (R : S.Row z m ρ) :
       exact hd (e2 ▸ h2)
 
 /-- no loaded wall ends at the apex of a plain triangle: Proposition 5.3(a) -/
-theorem Min.bare (M : Min r S d k) (hz : 1 ≤ S.v0 z) : S.Bare z := by
+theorem Min.bare (M : Min ν r S d k) (hz : 1 ≤ S.v0 z) : S.Bare z := by
   have h : ∃ x ∈ S.A, S.org x = z := by
     by_contra hc
     have : S.outs z = ∅ := by
@@ -88,18 +88,18 @@ theorem v0_posts (h : S.Glued) (u : V) [DecidablePred S.Post] [DecidableEq V] :
 /-! ## The flip of a flippable pair -/
 
 section flip
-variable (M : Min r S d k) (f : S.FFlag d c)
+variable (M : Min ν r S d k) (f : S.FFlag d c)
 include M f
 
 theorem FFlag.jn : S.Jn (S.nb c) ∧ d ∉ S.tri (S.nb c) :=
   M.T1 f.wt f.nd pv_mem_tri f.fl
 
 /-- the flip of the link `z a` of a flippable pair is allowed -/
-theorem FFlag.reach : Reach r d S (S.flip r (S.pv c)) := by
+theorem FFlag.reachN : ReachN r d S 1 (S.flip r (S.pv c)) := by
   have h := M.glued
   have hcA := f.wt.1.1.1
   obtain ⟨h1, h2⟩ := f.jn M
-  refine .step .refl f.fl ?_
+  refine .step (.refl 0) f.fl ?_
   rintro y (rfl | rfl)
   · refine ⟨by rw [h.tri_pv hcA]; exact f.nd, ?_, M.no_leaf _⟩
     rintro ⟨w, hw, hw0⟩
@@ -110,7 +110,7 @@ theorem FFlag.reach : Reach r d S (S.flip r (S.pv c)) := by
     rintro ⟨w, hw, hw0⟩
     exact h.dmW w (h.tri_sub (f.wt.nbA M) hw) hw0 (h1 w hw)
 
-theorem FFlag.min : Min r (S.flip r (S.pv c)) d k := M.reach (f.reach M)
+theorem FFlag.reach : Reach r d S (S.flip r (S.pv c)) := (f.reachN M).reach
 
 omit f in
 theorem WT.six (hc : S.WT c) : S.Six (S.pv c) := by
@@ -162,8 +162,13 @@ theorem FFlag.jn' : (S.flip r (S.pv c)).Jn (S.nx (S.nb c)) := by
   · rw [h.pv_pv f.wt.1.1.1]
     exact f.wt.2.1
 
+end flip
+
+theorem FFlag.min (M : Min (ν + 1) r S d k) (f : S.FFlag d c) : Min ν r (S.flip r (S.pv c)) d k :=
+  M.reach1 (f.reachN M)
+
 /-- Proposition 5.6(a) for a flippable pair: no loaded wall ends at the target. -/
-theorem FFlag.bare : S.Bare (S.target c) := by
+theorem FFlag.bare (M : Min (ν + 1) r S d k) (f : S.FFlag d c) : S.Bare (S.target c) := by
   have h := M.glued
   have H := f.wt.six M
   obtain ⟨h1, _, _, h4⟩ := f.wt' M
@@ -180,12 +185,10 @@ theorem FFlag.bare : S.Bare (S.target c) := by
     (h.pvA f.wt.1.1.1) mem_tri_self f.wt.2.2) hw
   exact hd (h5 x hx (by rwa [e1, e2]))
 
-end flip
-
 /-! ## The target of a critical pair -/
 
 /-- Proposition 5.6(a) for a reflex pair: no loaded wall ends at the target. -/
-theorem DFlag.bare (M : Min r S d k) (f : S.DFlag d c) : S.Bare (S.target c) := by
+theorem DFlag.bare (M : Min ν r S d k) (f : S.DFlag d c) : S.Bare (S.target c) := by
   obtain ⟨m, ρ, R⟩ := M.exists_row (M.glued.pvA (f.wt.nbA M))
   have R : S.Row (S.target c) m ρ := R
   obtain ⟨j, hj, hjJ⟩ := f.wt.place M R
@@ -198,7 +201,7 @@ theorem DFlag.bare (M : Min r S d k) (f : S.DFlag d c) : S.Bare (S.target c) := 
 
 /-- **Lemma 5.8.** For a reflex pair, and for a flippable pair whose target is the apex
 of no plain triangle, the triangle behind the side `z p` of `J` is a junction, too. -/
-theorem Min.behind (M : Min r S d k)
+theorem Min.behind (M : Min (ν + 1) r S d k)
     (f : S.DFlag d c ∨ (S.FFlag d c ∧ S.v0 (S.target c) = 0)) : S.Jn (S.lk (S.nx (S.nb c))) := by
   have h := M.glued
   have hc : S.WT c := f.elim (fun f => f.wt) fun f => f.1.wt

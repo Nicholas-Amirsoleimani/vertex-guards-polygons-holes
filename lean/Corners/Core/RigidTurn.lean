@@ -23,7 +23,7 @@ namespace Reg
 
 open Finset
 
-variable {D V : Type} [DecidableEq D] {r : Rule V} {S : Reg D V} {d c l s x y q : D} {k : ℕ}
+variable {D V : Type} [DecidableEq D] {r : Rule V} {S : Reg D V} {d c l s x y q : D} {k ν : ℕ}
   {X : Finset D} {p v a u : V} {j : ℕ}
 
 /-! ## 1. Which triangles are plain -/
@@ -68,14 +68,14 @@ theorem two_ang_aux [DecidableEq V] {ln : V → ℕ} {o : ℕ} (hP : S.Piece ln 
   exact h2
 
 /-- the angles of two triangles of `X` at the same vertex are together at most the angle of `X` there -/
-theorem Min.two_ang (M : Min r S d k) (hX : X ⊆ S.A) (hx : x ∈ X) (hy : y ∈ X) (hxy : x ≠ y)
+theorem Min.two_ang (M : Min ν r S d k) (hX : X ⊆ S.A) (hx : x ∈ X) (hy : y ∈ X) (hxy : x ≠ y)
     (e : S.org y = S.org x) : S.ang x + S.ang y ≤ (S.res X).tot (S.org x) := by
   classical
   obtain ⟨ln, o, hP⟩ := M.ok
   exact two_ang_aux hP hX hx hy hxy e
 
 /-- if a link inside `X` is reflex at a vertex, this vertex is not convex in `X` -/
-theorem Min.mark_tot (M : Min r S d k) (hX : S.TSet X) (h1 : s ∈ X) (h2 : S.lk s ∈ X)
+theorem Min.mark_tot (M : Min ν r S d k) (hX : S.TSet X) (h1 : s ∈ X) (h2 : S.lk s ∈ X)
     (hs : S.Mk s) : 1 ≤ (S.res X).tot (S.org s) := by
   have h := M.glued
   obtain ⟨ln, o, hP⟩ := M.ok
@@ -92,7 +92,7 @@ theorem Min.mark_tot (M : Min r S d k) (hX : S.TSet X) (h1 : s ∈ X) (h2 : S.lk
   exact hs.2.trans h4
 
 /-- a flip inside `X` keeps the angle of `X` at every vertex -/
-theorem Min.flip_tot_res (M : Min r S d k) (hX : S.TSet X) (h1 : s ∈ X) (h2 : S.lk s ∈ X)
+theorem Min.flip_tot_res (M : Min ν r S d k) (hX : S.TSet X) (h1 : s ∈ X) (h2 : S.lk s ∈ X)
     (hs : S.Link s) (v : V) : ((S.flip r s).res X).tot v = (S.res X).tot v := by
   obtain ⟨ln, o, hP⟩ := M.ok
   have e : (S.res X).flip r s = (S.flip r s).res X := flip_res ..
@@ -134,7 +134,7 @@ theorem Bare.E_zero (hX : X ⊆ S.A) (hb : S.Bare v) : S.E X v = 0 := by
 /-- **A reflex link between two triangles that are not plain**: if no loaded wall ends at `v`, then `v` has a
 charge of at least 1. For a second link that is reflex at `v` is a side of one of these two triangles, so at
 most one pair counts in `U` -/
-theorem Min.net_one (M : Min r S d k) (hX : S.TSet X) (hv : 1 ≤ (S.res X).cop v) (hb : S.Bare v)
+theorem Min.net_one (M : Min ν r S d k) (hX : S.TSet X) (hv : 1 ≤ (S.res X).cop v) (hb : S.Bare v)
     (m : S.Mk l) (ol : S.org l = v) (w1 : ¬ S.HasWT l)
     (w2 : ¬ S.HasWT (S.lk l)) : 1 ≤ S.net X v := by
   classical
@@ -182,7 +182,7 @@ theorem Min.net_one (M : Min r S d k) (hX : S.TSet X) (hv : 1 ≤ (S.res X).cop 
 
 /-- the triangle `J₂` behind the link `z q` lies in `X`, if the target is not `p`; see
 Lemma 9.4(a) -/
-theorem MinS.behind_in (M : Min r S d k) (h : MinS r S d X p j) (hw : S.WT c) (hj : S.Jn (S.nb c))
+theorem MinS.behind_in (M : Min ν r S d k) (h : MinS ν r S d X p j) (hw : S.WT c) (hj : S.Jn (S.nb c))
     (hc : c ∈ X) (hb : S.nb c ∈ X) (hq : S.target c ≠ p) : S.lk (S.nx (S.nb c)) ∈ X := by
   by_contra hn
   have he : S.nx (S.nb c) ∈ S.exits X :=
@@ -192,7 +192,7 @@ theorem MinS.behind_in (M : Min r S d k) (h : MinS r S d X p j) (hw : S.WT c) (h
   · exact hq e1
 
 /-- in a reflex pair the link `z q` is not reflex at the apex `z`, because two other links are -/
-theorem DFlag.not_mk (M : Min r S d k) (f : S.DFlag d c) : ¬ S.Mk (S.nx (S.nb c)) := by
+theorem DFlag.not_mk (M : Min ν r S d k) (f : S.DFlag d c) : ¬ S.Mk (S.nx (S.nb c)) := by
   intro hm
   have h := M.glued
   have hcA := f.wt.1.1.1
@@ -214,7 +214,7 @@ theorem DFlag.not_mk (M : Min r S d k) (f : S.DFlag d c) : ¬ S.Mk (S.nx (S.nb c
 complex `c` is the wall of a reflex pair again, its target is the third vertex `w` of `J₂`, and the triangle
 beside its junction, which would have to be loaded, is a junction. So `w` is an exceptional vertex, and it is
 not `p` -/
-theorem MinS.turn_doubled (M : Min r S d k) (h : MinS r S d X p 0) (hi : S.Inn X p)
+theorem MinS.turn_doubled (M : Min (ν + 2) r S d k) (h : MinS (ν + 2) r S d X p 0) (hi : S.Inn X p)
     (f : S.DFlag d c) (hc : c ∈ X) (hb : S.nb c ∈ X) (ho : S.ob c ∈ X)
     (hl : S.lk (S.nx (S.nb c)) ∈ X) (hf : S.Flp (S.nx (S.nb c))) :
     S.Idle (S.org (S.pv (S.lk (S.nx (S.nb c))))) ∧ S.org (S.pv (S.lk (S.nx (S.nb c)))) ≠ p := by
@@ -234,7 +234,7 @@ theorem MinS.turn_doubled (M : Min r S d k) (h : MinS r S d X p 0) (hi : S.Inn X
   have nd : ∀ {y}, y ∈ X → d ∉ S.tri y := fun hy h1 => h.nd (hX.tri_sub hy h1)
   obtain ⟨k1, k2, -⟩ := h.flip M rfl hi hnX hl hf (Or.inl ⟨j1, j2⟩)
   obtain ⟨-, v1, v2, v3⟩ := M.flip_junctions hf j1 j2 (nd hnX) (nd hl)
-  have M' := M.reach k1
+  have M' := M.reach1 k1
   have g' := M'.glued
   -- a triangle that is not a junction is not changed
   have out : ∀ {y}, ¬ S.Jn y → y ∈ S.A → y ∉ S.tri (S.nx (S.nb c)) ∧
@@ -328,7 +328,7 @@ theorem MinS.turn_doubled (M : Min r S d k) (h : MinS r S d X p 0) (hi : S.Inn X
 
 /-- **Lemma 9.4(b)** up to its last step: in a reflex pair in `X`, with `J₂` in `X`, the link
 `z q` is reflex at `q`, or the third vertex `w` of `J₂` is an exceptional vertex other than `p` -/
-theorem MinS.mk_or_idle (M : Min r S d k) (h : MinS r S d X p 0) (hi : S.Inn X p)
+theorem MinS.mk_or_idle (M : Min (ν + 2) r S d k) (h : MinS (ν + 2) r S d X p 0) (hi : S.Inn X p)
     (f : S.DFlag d c) (hc : c ∈ X) (hb : S.nb c ∈ X) (ho : S.ob c ∈ X)
     (hl : S.lk (S.nx (S.nb c)) ∈ X) :
     S.Mk (S.lk (S.nx (S.nb c))) ∨ (S.Idle (S.org (S.pv (S.lk (S.nx (S.nb c))))) ∧

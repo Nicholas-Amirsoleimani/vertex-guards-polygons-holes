@@ -17,13 +17,13 @@ namespace Reg
 
 open Finset
 
-variable {D V : Type} [DecidableEq D] {S : Reg D V} {r : Rule V} {d : D} {k : ℕ} {x y q : D}
+variable {D V : Type} [DecidableEq D] {S : Reg D V} {r : Rule V} {d : D} {k ν : ℕ} {x y q : D}
   {z u : V} {m : ℕ} {ρ : ℕ → D} {i j : ℕ}
 
 open Classical in
 /-- if the inner components at `u` are single triangles, their walls are loaded and not exceptional,
 and there is one less of them than there are plain triangles with apex `u` -/
-theorem Min.caps_at (M : Min r S d k) (R : S.Row u m ρ)
+theorem Min.caps_at (M : Min ν r S d k) (R : S.Row u m ρ)
     (hc : ∀ i j, Nxt (S.pst m ρ) i j → i < j →
       (S.lobe ρ (S.pst m ρ) ∅ (ρ (i + 1))).card = 3) :
     S.v0 u - 1 ≤ ((S.A.filter fun q => S.CapWish q).filter fun q => S.org (S.pv q) = u).card := by
@@ -62,7 +62,7 @@ theorem Min.caps_at (M : Min r S d k) (R : S.Row u m ρ)
 /-- **Lemma 11.1.** If at every hub the components with one inner interval are single
 triangles, then every loaded wall belongs to one of them, and `v(u)` is at least 1 for every vertex
 `u`. -/
-theorem Min.count_all (M : Min r S d k)
+theorem Min.count_all (M : Min (ν + 1) r S d k)
     (hc : ∀ (z : V) (m : ℕ) (ρ : ℕ → D) (i j : ℕ), S.Row z m ρ → 2 ≤ S.v0 z →
       Nxt (S.pst m ρ) i j → i < j → (S.lobe ρ (S.pst m ρ) ∅ (ρ (i + 1))).card = 3) :
     (∀ q ∈ S.A, 0 < S.dm q → S.CapWish q) ∧ ∀ x ∈ S.A, ¬ S.Idle (S.org x) := by

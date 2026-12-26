@@ -17,14 +17,14 @@ namespace Reg
 
 open Finset
 
-variable {D V : Type} [DecidableEq D] {S T : Reg D V} {r : Rule V} {d c : D} {k : ℕ} {x y q : D}
+variable {D V : Type} [DecidableEq D] {S T : Reg D V} {r : Rule V} {d c : D} {k ν : ℕ} {x y q : D}
   {z u : V} {m : ℕ} {ρ : ℕ → D} {I : Finset ℕ} {t K : Finset D} {i j l : ℕ} {G : Finset V}
 
 /-- a wall without demand is the wall of a plain triangle -/
-theorem Min.wt (M : Min r S d k) (h : S.Post c) : S.WT c := ⟨h, M.links_of_wall h.1⟩
+theorem Min.wt (M : Min ν r S d k) (h : S.Post c) : S.WT c := ⟨h, M.links_of_wall h.1⟩
 
 namespace Windows
-variable (M : Min r S d k) (C : S.Cut z m ρ I t) (W : S.Windows m ρ I t)
+variable (M : Min ν r S d k) (C : S.Cut z m ρ I t) (W : S.Windows m ρ I t)
 include M C W
 
 /-- a component is inner exactly if it does not contain the first and the last interval -/
@@ -46,8 +46,8 @@ theorem inn_iff (hn : Nxt I i j) : S.Inn (S.lobe ρ I t (ρ (i + 1))) z ↔ i < 
     have hqA := (C.tset_lobe M).1 hq
     have key : ∀ l < m, q ∈ S.tri (ρ l) → i < l ∧ l < j := by
       intro l hl h1
-      rcases (W.mem_lobe M C hn).1 hq with h2 | ⟨l', hl', _, h2, h3⟩
-      · exact ((mem_rest.1 h2.1).2.1 (Reg.mem_band.2 ⟨l, hl, h1⟩)).elim
+      rcases W.mem_lobe M C hn hq with h2 | ⟨l', hl', _, h2, h3⟩
+      · exact ((mem_rest.1 h2).2.1 (Reg.mem_band.2 ⟨l, hl, h1⟩)).elim
       · rw [(R.run M).uniq h hl hl' h1 h3]
         rcases h2 with h2 | h2 <;> omega
     constructor
@@ -101,7 +101,7 @@ theorem eq_of_mem (hi : i ∈ I) (hj : j ∈ I) (h1 : x ∈ S.lobe ρ I t (ρ (i
 end Windows
 
 /-- **The components at a hub are fragments** (`M_j` and `Q`), if they do not contain the root. -/
-theorem Side.of_chain {d' : D} (M : Min r S d k) (R : S.Row z m ρ) (hv : 2 ≤ S.v0 z)
+theorem Side.of_chain {d' : D} (M : Min ν r S d k) (R : S.Row z m ρ) (hv : 2 ≤ S.v0 z)
     (hn : Nxt (S.pst m ρ) i j) (hd : d' ∉ S.lobe ρ (S.pst m ρ) ∅ (ρ (i + 1))) :
     S.Side d' (S.lobe ρ (S.pst m ρ) ∅ (ρ (i + 1))) (ρ (i + 1)) (S.pv (ρ (j - 1))) .wall := by
   have C := R.cut M
@@ -115,31 +115,38 @@ theorem Side.of_chain {d' : D} (M : Min r S d k) (R : S.Row z m ρ) (hv : 2 ≤ 
     exact W.quiet M C (Subset.refl _) hq hp
   · intro h1
     rw [e, W.inn_iff M C hn] at h1
-    exact W.inner M C M.no_am hn h1
+    exact W.inner M C hn h1
   · intro h1
     rw [e, W.inn_iff M C hn] at h1
-    exact W.outer M C M.no_am hn (by omega)
+    exact W.outer M C hn (by omega)
 
 section flag
-variable (M : Min r S d k) (f : S.DFlag d c) (R : S.Row (S.target c) m ρ) (hj : j < m)
+variable (M : Min ν r S d k) (f : S.DFlag d c) (R : S.Row (S.target c) m ρ) (hj : j < m)
   (hjJ : ρ j = S.pv (S.nb c))
 include M f R hj hjJ
 
 /-- Proposition 5.6(c), second part: the other neighbor `t'` of `t` lies in the
-component of the triangle behind the side `p z` of `J`. -/
+component of the triangle behind the side `p z` of `J`: both have the vertex `z`, and `z` lies in only one
+component. -/
 theorem DFlag.far : S.lk (S.nx c) ∈ S.lobe ρ (insert j (S.pst m ρ)) (S.tri c) (ρ (j + 1)) := by
   have h := M.glued
   have C := f.cut M R hj hjJ
   have W := f.windows M R hj hjJ
-  have hjI : j ∈ insert j (S.pst m ρ) := mem_insert_self _ _
-  obtain ⟨j', hn⟩ := exists_nxt hjI
-  refine (W.mem_lobe M C hn).2 (Or.inl ⟨f.out_rest M R hj hjJ, ?_⟩)
-  have h2 := (W.nb j hjI).2.1
+  have B := f.count M R hj hjJ
+  rw [f.heavy_pst M R hj hjJ] at B
+  have h1 := W.nb j (mem_insert_self _ _)
+  have a1 := C.rho_wind M h1.2.1 h1.2.2.1
+  have a2 : S.lk (S.nx c) ∈ S.wind ρ (insert j (S.pst m ρ)) (S.tri c) := by
+    obtain ⟨b1, b2, b3⟩ := Reg.mem_rest.1 (f.out_rest M R hj hjJ)
+    exact Reg.mem_wind.2 ⟨b1, fun i hi hx => b2 (Reg.mem_band.2 ⟨i, C.sub i hi, hx⟩), b3⟩
   have e1 : S.org (S.lk (S.nx c)) = S.org (S.pv c) := by rw [h.org_lk f.wt.2.1]; rfl
   have e2 : S.org (S.nx (ρ (j + 1))) = S.org (S.pv c) := by
-    have e3 := R.dst_nx M h2
-    rw [← e3, f.nx_place M R hj hjJ, f.wt.dst_nb M]
-  rw [e1, F, e2]
+    rw [← R.dst_nx M h1.2.1, f.nx_place M R hj hjJ, f.wt.dst_nb M]
+  have e := B.one_comp M.toBase (f.wt.target_not M f.jn pv_mem_tri) (mem_comps.2 ⟨_, a1, rfl⟩)
+    (mem_comps.2 ⟨_, a2, rfl⟩) ((C.tset_lobe M).2 _ (Reg.Cut.lobe_self a1)) (Reg.Cut.lobe_self a2) e2 e1
+  unfold lobe
+  rw [wind_eq, e]
+  exact Reg.Cut.lobe_self a2
 
 /-- the only link from a component to `t` is the one from `t'` -/
 theorem DFlag.into (hx : x ∈ S.lobe ρ (insert j (S.pst m ρ)) (S.tri c) y) (hl : S.Link x)
@@ -186,10 +193,10 @@ theorem Side.of_flag_out (hn : Nxt (insert j (S.pst m ρ)) i j) (hij : i ≠ j)
   · exact fun h1 => (Reg.mem_wind.1 (Reg.Cut.lobe_sub h1)).2.2 Reg.mem_tri_self
   · intro h1
     rw [e, W.inn_iff M C hn] at h1
-    exact W.inner M C M.no_am hn h1
+    exact W.inner M C hn h1
   · intro h1
     rw [e, W.inn_iff M C hn] at h1
-    exact W.outer M C M.no_am hn (by omega)
+    exact W.outer M C hn (by omega)
 
 end flag
 end Reg

@@ -715,8 +715,8 @@ theorem Lab.unlink (h : S.Glued) (hf : S.Lab f) (hx : S.Link x) (he : f (S.nx x)
 
 /-- **A link with both ends on the same curve is the only link that leaves some part.** `flat` says
 that the label has as many values as `euler_le` allows. If the gluing is undone at the link and the
-result is connected, `euler_le` allows one value fewer, a contradiction. In the smallest
-counterexample there is no such part, and this gives Corollary 4.3(b). -/
+result is connected, `euler_le` allows one value fewer, a contradiction. In a complex
+to which no reduction applies there is no such part, and this gives Corollary 4.3(b). -/
 theorem exit_of_same_line [DecidableEq α] (h : S.Glued) (hc : S.Conn) (hf : S.Lab f)
     (flat : S.A.card + 12 ≤ 6 * (S.A.image f).card + 3 * S.W.card)
     (hx : S.Link x) (he : f (S.nx x) = f x) :

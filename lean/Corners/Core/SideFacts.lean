@@ -38,12 +38,12 @@ namespace Reg
 
 open Finset
 
-variable {D V : Type} [DecidableEq D] {S T : Reg D V} {r : Rule V} {d c : D} {k : ℕ} {x y q : D}
+variable {D V : Type} [DecidableEq D] {S T : Reg D V} {r : Rule V} {d c : D} {k ν : ℕ} {x y q : D}
   {z u : V} {m : ℕ} {ρ : ℕ → D} {I : Finset ℕ} {t K X : Finset D} {i j l : ℕ} {G : Finset V}
   {κ : Gate D}
 
 section
-variable (M : Min r S d k) (H : S.Side d X x y κ)
+variable (M : Min ν r S d k) (H : S.Side d X x y κ)
 include H
 
 theorem Side.x_mem : x ∈ X ∧ S.Link x ∧ S.lk x ∉ X :=
@@ -81,7 +81,21 @@ theorem Side.v0_pos : 1 ≤ S.v0 (S.org x) := by
   rw [h.nx_pv hA]
   exact H.gx.1
 
+end
+
+section
+variable (M : Min (ν + 1) r S d k) (H : S.Side d X x y κ)
+include H
+include M
+
 theorem Side.bare : S.Bare (S.org x) := M.bare (H.v0_pos M)
+
+end
+
+section
+variable (M : Min ν r S d k) (H : S.Side d X x y κ)
+include H
+include M
 
 /-- the ends of the two links other than `p` are different -/
 theorem Side.ends : S.dst x ≠ S.org y := by

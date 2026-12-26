@@ -19,11 +19,11 @@ namespace Reg
 
 open Finset
 
-variable {D V : Type} [DecidableEq D] {r : Rule V} {S : Reg D V} {d c c' q q' x y w : D} {k : ℕ}
+variable {D V : Type} [DecidableEq D] {r : Rule V} {S : Reg D V} {d c c' q q' x y w : D} {k ν : ℕ}
   {X : Finset D} {u v p : V} {κ : Gate D} {A : Finset V} {j : ℕ}
 
 /-- every vertex is an end of at most one loaded wall -/
-theorem Min.wish_eq (M : Min r S d k) (hq : q ∈ S.A) (hq' : q' ∈ S.A) (h1 : 0 < S.dm q)
+theorem Min.wish_eq (M : Min ν r S d k) (hq : q ∈ S.A) (hq' : q' ∈ S.A) (h1 : 0 < S.dm q)
     (h2 : 0 < S.dm q') (e : S.org q = u ∨ S.dst q = u) (e' : S.org q' = u ∨ S.dst q' = u) :
     q = q' := by
   have h := M.glued
@@ -37,7 +37,7 @@ theorem Min.wish_eq (M : Min r S d k) (hq : q ∈ S.A) (hq' : q' ∈ S.A) (h1 : 
 
 /-- two convex vertices of `X` other than `p` are the ends of one loaded wall; otherwise the sum of the
 charges would be too large -/
-theorem MinSide.outer_pair (M : Min r S d k) (h : MinSide r S d X x y κ) (hκ : κ.jins = 0)
+theorem MinSide.outer_pair (M : Min (ν + 1) r S d k) (h : MinSide (ν + 1) r S d X x y κ) (hκ : κ.jins = 0)
     (ho : ¬ S.Inn X (S.org x)) (hu : u ∈ S.nms X) (hv : v ∈ S.nms X) (huv : u ≠ v)
     (hup : u ≠ S.org x) (hvp : v ≠ S.org x) (lu : (S.res X).tot u < 1)
     (lv : (S.res X).tot v < 1) :
@@ -72,7 +72,7 @@ theorem MinSide.outer_pair (M : Min r S d k) (h : MinSide r S d X x y κ) (hκ :
 
 /-- the ends of this wall are the only convex vertices besides `p`, and the angles at the copies of `p` have a
 sum of less than 180 degrees -/
-theorem MinSide.outer_wish (M : Min r S d k) (h : MinSide r S d X x y κ) (hκ : κ.jins = 0)
+theorem MinSide.outer_wish (M : Min (ν + 1) r S d k) (h : MinSide (ν + 1) r S d X x y κ) (hκ : κ.jins = 0)
     (ho : ¬ S.Inn X (S.org x)) :
     ∃ q ∈ X, 0 < S.dm q ∧ S.org q ≠ S.org x ∧ S.dst q ≠ S.org x ∧ (S.res X).tot (S.org q) < 1 ∧
       (S.res X).tot (S.dst q) < 1 ∧ (S.res X).tot (S.org x) < 1 := by
@@ -99,7 +99,7 @@ theorem MinSide.outer_wish (M : Min r S d k) (h : MinSide r S d X x y κ) (hκ :
 /-- **Equation (8.2)**: there is a loaded wall `q` in `X` such that every vertex other than `p`
 and the ends of `q` has charge 0. The triangles of `X` at the links `x` and `y` are plain, and their walls end
 at `p` -/
-theorem MinSide.ends_outer (M : Min r S d k) (h : MinSide r S d X x y κ) (hκ : κ.jins = 0)
+theorem MinSide.ends_outer (M : Min (ν + 1) r S d k) (h : MinSide (ν + 1) r S d X x y κ) (hκ : κ.jins = 0)
     (ho : ¬ S.Inn X (S.org x)) :
     ∃ q ∈ X, 0 < S.dm q ∧ S.WT (S.pv x) ∧ S.WT (S.nx y) ∧ (S.res X).tot (S.org x) < 1 ∧
       ∀ v ∈ S.nms X, v ≠ S.org x → v ≠ S.org q → v ≠ S.dst q → S.net X v = 0 := by

@@ -1,28 +1,25 @@
 module
 
-public import Corners.Core.K
-public import Corners.Core.PieceB
+public import Corners.Core.Comps
 public import Mathlib.Algebra.BigOperators.Group.Finset.Piecewise
 public import Mathlib.Algebra.Order.BigOperators.Group.Finset
 public import Mathlib.Data.Nat.Find
 public import Mathlib.Tactic.ByContra
 public import Mathlib.Tactic.Linarith
 
-/-! # A smallest counterexample
+/-! # A complex to which no reduction applies
 
-`M : Min r S d k` says that `S`, with the root `d` and the number `k`, is a counterexample to
-Theorem 2.8 with the fewest triangles, as in Section 4. If the
-theorem is false, there is one (`exists_min`). This file proves its first properties:
+`M : Min ν r S d k` says that no reduction (`Red.lean`) applies to `S`, with the root `d` and the number `k`, nor to
+any complex that is reached from `S` by at most `ν` allowed flips. A smallest counterexample to Theorem 2.8 has
+this property, but `M` does not say that `S` is a counterexample; the program looks for such complexes. This file
+proves the first properties:
 
-* `Min.solve`: Lemma 4.1, induction for a part of `S`;
-* `Min.two_exits`: Lemma 4.2, every part has at least two links to the rest;
-* `Min.no_leaf`, `Min.two_lines`, `Min.conn_of_exits`: Corollary 4.3(a), (b), (c);
-* `Min.no_am`, `Min.dm_le_one`: Lemma 4.4, no demand at a vertex and at most one on a
+* `Base.two_exits`: Lemma 4.2, every part has at least two links to the rest;
+* `Base.no_leaf`, `Base.two_lines`, `Base.conn_of_exits`: Corollary 4.3(a), (b), (c);
+* `Base.no_am`, `Base.dm_le_one`: Lemma 4.4, no demand at a vertex and at most one on a
   wall;
 * `Min.no_double`, `Min.ends_ne`: Lemma 4.5(a), no two links have the same ends, and no
-  side joins a vertex to itself.
-
-`Min.drop` is the beginning of the proof of Lemma 4.7. -/
+  side joins a vertex to itself. -/
 
 @[expose] public section
 
@@ -142,10 +139,12 @@ theorem tri_guards {V : Type} (p0 p1 p2 : V) (e0 e1 e2 a0 a1 a2 k : ℕ)
 section One
 variable {D V : Type} [DecidableEq D] {S : Reg D V} {r : Rule V} {x : D}
 
-/-- Theorem 2.8 holds if `S` is one triangle; no flip is needed. This is the first
-step of the proof of Lemma 4.2 -/
-theorem one_triangle (h : S.OK) (hx : x ∈ S.A) (hA : S.tri x = S.A) : S.Kf r x := by
-  intro k hk
+/-- **One triangle**: at most `k` of its vertices satisfy all demands, at least one if there is no demand. This is
+the first step of the proof of Lemma 4.2 -/
+theorem one_guards {k : ℕ} (h : S.OK) (hx : x ∈ S.A) (hA : S.tri x = S.A) (hk : S.val6 ≤ 18 * k + 6) :
+    ∃ G : Finset V, G.card ≤ k ∧ (∀ v ∈ G, ∃ y ∈ S.A, S.org y = v) ∧ (∀ y ∈ S.A, S.Hit G y) ∧
+      (∀ y ∈ S.A, 0 < S.dm y → S.org y ∈ G ∨ S.dst y ∈ G) ∧ ∀ y ∈ S.A, 0 < S.am y → S.org y ∈ G := by
+  classical
   obtain ⟨ln, o, hP⟩ := h
   have hg : S.Glued := hP.toGlued
   have hin : ∀ y ∈ S.A, y ∈ S.tri x := by
@@ -205,120 +204,63 @@ theorem one_triangle (h : S.OK) (hx : x ∈ S.A) (hA : S.tri x = S.A) : S.Kf r x
       exact a1 hp
     · rw [e] at hp ⊢
       exact a2 hp
-  have hfed : ∀ y ∈ S.A, S.Fed G y := fun y hy =>
-    ⟨Or.inl (hall y hy), fun _ => hall y hy, hd y hy, ha y hy⟩
-  exact ⟨S, Reach.refl, G, hG, hit, hfed⟩
+  -- only the vertices of the triangle are needed
+  have hm : ∀ {y}, y ∈ S.A → S.org y ∈ G → S.org y ∈ G.filter fun v => ∃ y ∈ S.A, S.org y = v := fun hy h1 =>
+    Finset.mem_filter.2 ⟨h1, _, hy, rfl⟩
+  refine ⟨G.filter fun v => ∃ y ∈ S.A, S.org y = v, (Finset.card_filter_le _ _).trans hG,
+    fun v hv => (Finset.mem_filter.1 hv).2, fun y hy => ?_, fun y hy h1 => ?_, fun y hy h1 => hm hy (ha y hy h1)⟩
+  · obtain ⟨z, hz, hzG⟩ := hall y hy
+    exact ⟨z, hz, hm (hg.tri_sub hy hz) hzG⟩
+  · exact (hd y hy h1).imp (hm hy) (hm (hg.nxA y hy))
+
+/-- Theorem 2.8 holds if `S` is one triangle; no flip is needed -/
+theorem one_triangle (h : S.OK) (hx : x ∈ S.A) (hA : S.tri x = S.A) : S.Kf r x := by
+  intro k hk
+  obtain ⟨G, hG, -, hall, hd, ha⟩ := one_guards h hx hA hk
+  exact ⟨S, Reach.refl, G, hG, hall x hx, fun y hy => ⟨Or.inl (hall y hy), fun _ => hall y hy, hd y hy, ha y hy⟩⟩
 
 end One
 
 /-! ## The definition -/
 
-/-- **A smallest counterexample.** `val` says that its weight is `3 k + 2` (equation (4.1)),
-`bad` that there is no good set of at most `k` vertices after any allowed flips, and `ih` that
-Theorem 2.8 holds for every complex with fewer triangles. `ih` speaks about all rules
-for the angles, so that it is the same statement for the mirror image. -/
-structure Min {D V : Type} [DecidableEq D] (r : Rule V) (S : Reg D V) (d : D) (k : ℕ) : Prop where
+/-- **No reduction applies to `S`**, with the root `d` and the number `k`. `val` says that the weight is `3 k + 2`:
+`val6 = 6 (w - 1)` -/
+structure Base {D V : Type} [DecidableEq D] (S : Reg D V) (d : D) (k : ℕ) : Prop where
   ok : S.OK
   exact : S.Exact
   hd : d ∈ S.A
   val : S.val6 = 18 * k + 6
-  bad : ¬ ∃ T : Reg D V, Reach r d S T ∧ ∃ G : Finset V, G.card ≤ k ∧ T.Good G d
-  ih : ∀ (r' : Rule V) (S' : Reg D V), S'.OK → S'.A.card < S.A.card → ∀ d' ∈ S'.A, S'.Kf r' d'
+  not0 : ¬ S.Red0 d k
 
-/-- **If Theorem 2.8 is false, there is a smallest counterexample.** We take one with
-the fewest triangles over all rules, give different names to different vertices (`exactify`), and
-put demands on one wall until the weight is `3 k + 2`. -/
-theorem exists_min (hK : ¬ KStatement) :
-    ∃ (D V : Type) (_ : DecidableEq D) (r : Rule V) (S : Reg D V) (d : D) (k : ℕ),
-      Min r S d k := by
-  classical
-  have hex : ∃ n : ℕ, ∃ (D V : Type) (_ : DecidableEq D) (r : Rule V) (S : Reg D V) (d : D),
-      S.A.card = n ∧ S.OK ∧ d ∈ S.A ∧ ¬ S.Kf r d := by
-    by_contra h0
-    refine hK ?_
-    intro D V inst r S hS d hd
-    by_contra h1
-    exact h0 ⟨S.A.card, D, V, inst, r, S, d, rfl, hS, hd, h1⟩
-  obtain ⟨D, V, inst, r, S, d, hn, hS, hd, hKf⟩ := Nat.find_spec hex
-  have hmin : ∀ (D' V' : Type) (inst' : DecidableEq D') (r' : Rule V') (S' : Reg D' V'),
-      S'.OK → S'.A.card < S.A.card → ∀ d' ∈ S'.A, S'.Kf r' d' := by
-    intro D' V' inst' r' S' hS' hc d' hd'
-    by_contra h0
-    have h1 : S'.A.card < Nat.find hex := by
-      rw [← hn]
-      exact hc
-    exact Nat.find_min hex h1 ⟨D', V', inst', r', S', d', rfl, hS', hd', h0⟩
-  -- different names for different vertices
-  obtain ⟨S1, q, h1ok, h1ex, h1A, _, h1K⟩ := exactify hS
-  have h1bad : ¬ S1.Kf (r.comap q) d := fun h => hKf (h1K r d h)
-  -- the number `k` for which it fails
-  have h2 : ∃ k : ℕ, S1.val6 ≤ 18 * k + 6 ∧ ¬ S1.Sol (r.comap q) d k := by
-    by_contra h0
-    refine h1bad ?_
-    intro k hk
-    by_contra h3
-    exact h0 ⟨k, hk, h3⟩
-  obtain ⟨k, hk, hbad⟩ := h2
-  obtain ⟨l, p, hP1⟩ := h1ok
-  have hdA : d ∈ S1.A := by
-    rw [h1A]
-    exact hd
-  -- a wall, and as many demands as are missing
-  obtain ⟨w, hw⟩ : ∃ w, S1.Wall w := by
-    obtain ⟨n, h⟩ := hP1.no_closed_run hdA
-    exact ⟨_, h⟩
-  obtain ⟨m, hm⟩ : ∃ m, S1.val6 + 6 * m = 18 * k + 6 := by
-    obtain ⟨b, hb⟩ := hP1.toGlued.six_dvd
-    exact ⟨3 * k + 1 - b, by omega⟩
-  have hu : ∀ z ∈ S1.A, 0 < wishAt w m z → ¬ S1.Link z := by
-    intro z _ hz
-    rw [wishAt_eq hz]
-    exact hw.2
-  have h0 : ∀ z ∈ S1.A, 0 < (0 : ℕ) → ¬ S1.Link z :=
-    fun _ _ h => absurd h (Nat.lt_irrefl 0)
-  have hP2 : (S1.more (wishAt w m) fun _ => 0).Piece l p := hP1.more hu h0
-  have hval : (S1.more (wishAt w m) fun _ => 0).val6 =
-      S1.val6 + 6 * (∑ z ∈ S1.A, wishAt w m z) + 12 * (∑ _z ∈ S1.A, (0 : ℕ)) := val6_more S1 _ _
-  rw [wishAt_sum hw.1, Finset.sum_const_zero] at hval
-  have hMin : Min (r.comap q) (S1.more (wishAt w m) fun _ => 0) d k :=
-    { ok := ⟨l, p, hP2⟩
-      exact := fun x y hx hy h => h1ex x y hx hy h
-      hd := hdA
-      val := by omega
-      bad := fun h => by
-        have h3 : (S1.more (wishAt w m) fun _ => 0).Sol (r.comap q) d k := h
-        exact hbad (Sol.less h3)
-      ih := fun r' S' hS' hc d' hd' => by
-        have hc1 : S'.A.card < S1.A.card := hc
-        rw [h1A] at hc1
-        exact hmin D D inst r' S' hS' hc1 d' hd' }
-  exact ⟨D, D, inst, r.comap q, S1.more (wishAt w m) fun _ => 0, d, k, hMin⟩
+/-- **No reduction applies to `S`, whatever allowed flips are made first**, up to `ν` flips, nor to a mirror
+image (`far`) -/
+structure Min {D V : Type} [DecidableEq D] (ν : ℕ) (r : Rule V) (S : Reg D V) (d : D) (k : ℕ) : Prop extends
+    S.Base d k where
+  far : ∀ T : Reg D V, ReachN r d S ν T → ¬ T.Red d k
 
 section Basic
-variable {D V : Type} [DecidableEq D] {S T : Reg D V} {r : Rule V} {d : D} {k : ℕ}
+variable {D V : Type} [DecidableEq D] {S T : Reg D V} {r : Rule V} {d : D} {k ν : ℕ}
 
-/-- **What is reached from a smallest counterexample by allowed flips is a smallest
-counterexample** -/
-theorem Min.reach (M : Min r S d k) (h : Reach r d S T) : Min r T d k where
-  ok := h.ok M.ok
-  exact := h.exact M.ok M.exact
-  hd := by
-    rw [h.A]
-    exact M.hd
-  val := h.val6.trans M.val
-  bad := fun hT => by
-    have h1 : T.Sol r d k := hT
-    have h2 : S.Sol r d k := Sol.of_reach h h1
-    exact M.bad h2
-  ih := fun r' S' hS hc d' hd' => by
-    have hc1 : S'.A.card < S.A.card := by
-      rw [← h.A]
-      exact hc
-    exact M.ih r' S' hS hc1 d' hd'
+theorem Min.of_far (hS : S.OK) (hE : S.Exact) (hd : d ∈ S.A) (hv : S.val6 = 18 * k + 6)
+    (hf : ∀ T : Reg D V, ReachN r d S ν T → ¬ T.Red d k) : Min ν r S d k :=
+  ⟨⟨hS, hE, hd, hv, fun h => hf S (.refl ν) (Or.inl h)⟩, hf⟩
 
-theorem Min.glued (M : Min r S d k) : S.Glued := M.ok.glued
+/-- **After one allowed flip the same holds with one flip less** -/
+theorem Min.reach1 (M : Min (ν + 1) r S d k) (h : ReachN r d S 1 T) : Min ν r T d k :=
+  .of_far (h.reach.ok M.ok) (h.reach.exact M.ok M.exact) (by rw [h.reach.A]; exact M.hd) (h.reach.val6.trans M.val)
+    fun U hU => M.far U (h.cons hU)
 
-theorem Min.conn (M : Min r S d k) : S.Conn := by
+theorem Min.mono (M : Min ν r S d k) {n : ℕ} (hn : n ≤ ν) : Min n r S d k :=
+  ⟨M.toBase, fun T hT => M.far T (hT.mono hn)⟩
+
+/-- no cut step of the small family is cheap -/
+theorem Base.no_cut (M : S.Base d k) {Q : Finset D} {A : Finset V} (h1 : S.Tries Q) (h2 : A.card ≤ 2)
+    (h3 : ∀ a ∈ A, ∃ x ∈ S.A, S.org x = a) (h4 : S.CutOK d Q A) : ¬ S.Cheap k Q A := fun h =>
+  M.not0 (Or.inr (Or.inr ⟨Q, A, h1, h2, h3, h4, h⟩))
+
+theorem Base.glued (M : S.Base d k) : S.Glued := M.ok.glued
+
+theorem Base.conn (M : S.Base d k) : S.Conn := by
   obtain ⟨_, _, hP⟩ := M.ok
   exact hP.conn
 
@@ -326,7 +268,7 @@ end Basic
 
 /-! ## Induction for parts -/
 section Serve
-variable {D V : Type} [DecidableEq D] {S T U : Reg D V} {r : Rule V} {d e x : D} {k j : ℕ}
+variable {D V : Type} [DecidableEq D] {S T U : Reg D V} {r : Rule V} {d e x : D} {k j ν : ℕ}
   {B : Finset D} {u v : D → ℕ} {G G2 : Finset V}
 
 /-- the weight depends only on the darts in use, the gluing, and the demands -/
@@ -350,106 +292,11 @@ theorem val6_congr {P Q : Reg D V} (hA : Q.A = P.A) (hl : Q.lk = P.lk) (hd : Q.d
       12 * (∑ x ∈ P.A, P.am x) := rfl
   rw [e1, e2, hW, hA, hd, ha]
 
-/-- flips do not change the weight of any part -/
-theorem val6_res_reach (h : Reach r d S T) (B : Finset D) : (T.res B).val6 = (S.res B).val6 :=
-  val6_congr rfl h.lk h.dm h.am
-
 /-- flips do not change which links leave a part -/
 theorem exits_reach (h : Reach r d S T) (B : Finset D) : T.exits B = S.exits B := by
   ext p
   have h1 : T.Link p ↔ S.Link p := h.link
   rw [mem_exits, mem_exits, h1, h.lk]
-
-/-- **Lemma 4.1: induction for a connected part `B` other than `S`.** The part gets
-additional demands, `u` on its walls (a link that leaves `B` is one of them) and `v` at its
-vertices. If its weight is then at most `3 j + 2`, there is after allowed flips inside `B` a set `G`
-of at most `j` vertices that satisfies the demands and hits the triangle of `e`, and every triangle
-of `B` is hit or supported by `G`. -/
-theorem Min.solve (M : Min r S d k) (hB : S.TSet B) (hc : (S.res B).Conn) (hBA : B ≠ S.A)
-    (hu : ∀ x ∈ B, 0 < u x → ¬ (S.res B).Link x) (hv : ∀ x ∈ B, 0 < v x → ¬ (S.res B).Link x)
-    (he : e ∈ B) (hd : d ∈ B → e ∈ S.tri d)
-    (hj : (S.res B).val6 + 6 * (∑ x ∈ B, u x) + 12 * (∑ x ∈ B, v x) ≤ 18 * j + 6) :
-    ∃ (T : Reg D V) (G : Finset V), Reach r d S T ∧ Same (S.A \ B) S T ∧ T.TSet B ∧ G.card ≤ j ∧
-      (∀ x ∈ B, (T.res B).Fed G x) ∧ T.Hit G e ∧
-      (∀ x ∈ B, 0 < u x → S.org x ∈ G ∨ S.dst x ∈ G) ∧ ∀ x ∈ B, 0 < v x → S.org x ∈ G := by
-  have hP : ((S.res B).more u v).OK := by
-    obtain ⟨l, p, h⟩ := M.ok.part hB hc
-    exact ⟨l, p, h.more hu hv⟩
-  have hcard : ((S.res B).more u v).A.card < S.A.card :=
-    Finset.card_lt_card (Finset.ssubset_iff_subset_ne.2 ⟨hB.1, hBA⟩)
-  have hK : ((S.res B).more u v).Kf r e := M.ih r ((S.res B).more u v) hP hcard e he
-  have hval : ((S.res B).more u v).val6 ≤ 18 * j + 6 := by
-    have h1 : ((S.res B).more u v).val6 =
-        (S.res B).val6 + 6 * (∑ x ∈ B, u x) + 12 * (∑ x ∈ B, v x) := val6_more (S.res B) u v
-    omega
-  exact Kf.lift M.ok hB hP hd hK hval
-
-/-- if a set `G` of at most `k` vertices hits the root, and hits or supports first all triangles
-outside `B` and, after flips inside `B`, also those of `B`, this is a contradiction -/
-theorem Min.glue (M : Min r S d k) (h1 : Reach r d S T) (tT : T.TSet (S.A \ B))
-    (h2 : Reach r d T U) (tU : U.TSet B) (hs : Same (S.A \ B) T U)
-    (hQ : ∀ x ∈ S.A \ B, (T.res (S.A \ B)).Fed G x) (hF : ∀ x ∈ B, (U.res B).Fed G x)
-    (hk : G.card ≤ k) (hit : U.Hit G d) : False := by
-  have hU : Reach r d S U := h1.trans h2
-  have hA : U.A = S.A := hU.A
-  have hUok : U.OK := hU.ok M.ok
-  have hg : U.Glued := hUok.glued
-  have hsub : S.A \ B ⊆ U.A := by
-    rw [hA]
-    exact Finset.sdiff_subset
-  have hall : ∀ x ∈ U.A, U.Fed G x := by
-    intro x hx
-    rw [hA] at hx
-    by_cases hxB : x ∈ B
-    · exact Fed.lift hg tU.1 hxB (hF x hxB)
-    · have hxQ : x ∈ S.A \ B := Finset.mem_sdiff.2 ⟨hx, hxB⟩
-      have h3 : (U.res (S.A \ B)).Fed G x := Fed.congr hs tT hxQ (hQ x hxQ)
-      exact Fed.lift hg hsub hxQ h3
-  exact M.bad ⟨U, hU, G, hk, hit, hall⟩
-
-/-- The second step for two parts: there is a set `G2` for the rest in `T`, and now `B` is treated,
-with additional demands `v` at its vertices. `hG` says that both sets together have at most `k`
-vertices -/
-theorem Min.second (M : Min r S d k) (hB : S.TSet B) (hBn : B.Nonempty) (hBA : B ≠ S.A)
-    (h1 : Reach r d S T) (hs : Same B S T) (tT : T.TSet (S.A \ B)) (hc : (T.res B).Conn)
-    (hQ : ∀ x ∈ S.A \ B, (T.res (S.A \ B)).Fed G2 x) (hd2 : d ∈ S.A \ B → T.Hit G2 d)
-    (hv : ∀ x ∈ B, 0 < v x → ¬ (S.res B).Link x)
-    (hj : (S.res B).val6 + 12 * (∑ x ∈ B, v x) ≤ 18 * j + 6)
-    (hG : ∀ G1 : Finset V, G1.card ≤ j → (∀ x ∈ B, 0 < v x → T.org x ∈ G1) →
-      ∃ G : Finset V, G1 ⊆ G ∧ G2 ⊆ G ∧ G.card ≤ k) : False := by
-  have MT : Min r T d k := M.reach h1
-  have tB : T.TSet B := hs.tset hB h1.A
-  have hBA' : B ≠ T.A := by
-    rw [h1.A]
-    exact hBA
-  obtain ⟨e, heB, he⟩ := exists_wanted d hBn
-  have hd : d ∈ B → e ∈ T.tri d := by
-    intro h
-    rw [he h]
-    exact mem_tri_self
-  have h0 : ∀ x ∈ B, 0 < (0 : ℕ) → ¬ (T.res B).Link x :=
-    fun _ _ h => absurd h (Nat.lt_irrefl 0)
-  have hv' : ∀ x ∈ B, 0 < v x → ¬ (T.res B).Link x := by
-    intro x hx h3 h4
-    exact hv x hx h3 ((Twin.of_same hs hB).symm.link_imp h4)
-  have hval : (T.res B).val6 + 6 * (∑ _x ∈ B, (0 : ℕ)) + 12 * (∑ x ∈ B, v x) ≤ 18 * j + 6 := by
-    rw [Finset.sum_const_zero, val6_res_reach h1 B]
-    omega
-  obtain ⟨U, G1, hU, sU, tU, cU, fU, iU, _, vU⟩ :=
-    MT.solve (u := fun _ => 0) (v := v) tB hc hBA' h0 hv' heB hd hval
-  rw [h1.A] at sU
-  obtain ⟨G, g1, g2, g3⟩ := hG G1 cU vU
-  have hQ' : ∀ x ∈ S.A \ B, (T.res (S.A \ B)).Fed G x := fun x hx => Fed.mono g2 (hQ x hx)
-  have hF' : ∀ x ∈ B, (U.res B).Fed G x := fun x hx => Fed.mono g1 (fU x hx)
-  refine M.glue h1 tT hU tU sU hQ' hF' g3 ?_
-  by_cases hdB : d ∈ B
-  · rw [he hdB] at iU
-    exact Hit.mono g1 iU
-  · have hdQ : d ∈ S.A \ B := Finset.mem_sdiff.2 ⟨M.hd, hdB⟩
-    have h3 : (T.res (S.A \ B)).Hit G2 d := hd2 hdQ
-    have h4 : (U.res (S.A \ B)).Hit G2 d := (Twin.of_same sU tT).hit_imp hdQ h3
-    have h5 : U.Hit G2 d := h4
-    exact Hit.mono g2 h5
 
 /-! ## Every part has at least two links to the rest -/
 
@@ -471,171 +318,22 @@ theorem one_exit_compl (h : S.Glued) (hx : S.exits B = {x}) : S.exits (S.A \ B) 
     rw [e]
     exact h.lk_exit hx1
 
-/-- **The two cases with one link** in the proof of Lemma 4.2. `m = 0`: both weights
-are 2 modulo 3. `m = 1`: the weight of the rest is `3 j + 1`; with a demand on the wall that comes
-from the link, one end of the link is a guard. The weight of `B` is `3 (i + 1)`; it gets a demand at
-this end, written on a wall of `B` that starts there. This guard counts only once. -/
-theorem Min.one_exit_aux (M : Min r S d k) (hB : S.TSet B) (hx : S.exits B = {x}) {i j m : ℕ}
-    (hm : m ≤ 1) (h2 : (S.res (S.A \ B)).val6 + 6 * m = 18 * j + 6)
-    (h1 : (S.res B).val6 + 12 * m = 18 * (i + m) + 6) (hij : i + j = k) : False := by
-  classical
-  have hg : S.Glued := M.glued
-  have hx1 : x ∈ S.exits B := by
-    rw [hx]
-    exact Finset.mem_singleton_self x
-  obtain ⟨hxB, hxl, hxo⟩ := mem_exits.1 hx1
-  have htQ : S.lk x ∈ S.A \ B := Finset.mem_sdiff.2 ⟨hxl.2.1, hxo⟩
-  have hQt : S.TSet (S.A \ B) := TSet.compl hg hB
-  have hQx : S.exits (S.A \ B) = {S.lk x} := one_exit_compl hg hx
-  have hQc : (S.res (S.A \ B)).Conn := one_exit_conn hg M.conn hQt hQx
-  have hBA : B ≠ S.A := by
-    intro e
-    refine hxo ?_
-    rw [e]
-    exact hxl.2.1
-  have hQA : S.A \ B ≠ S.A := by
-    intro e
-    have h3 : x ∈ S.A \ B := by
-      rw [e]
-      exact hxl.1
-    exact (Finset.mem_sdiff.1 h3).2 hxB
-  have hBQ : S.A \ (S.A \ B) = B := Finset.sdiff_sdiff_eq_self hB.1
-  -- the partner of `x` is a wall of the rest
-  have htw : ¬ (S.res (S.A \ B)).Link (S.lk x) := by
-    intro h3
-    have h4 : S.lk (S.lk x) ∈ S.A \ B := h3.2.1
-    rw [hg.lk2 x hxl.1] at h4
-    exact (Finset.mem_sdiff.1 h4).2 hxB
-  -- first the rest
-  obtain ⟨e, heQ, he⟩ := exists_wanted d (B := S.A \ B) ⟨S.lk x, htQ⟩
-  have hd1 : d ∈ S.A \ B → e ∈ S.tri d := by
-    intro h
-    rw [he h]
-    exact mem_tri_self
-  have hu : ∀ p ∈ S.A \ B, 0 < wishAt (S.lk x) m p → ¬ (S.res (S.A \ B)).Link p := by
-    intro p _ hp
-    rw [wishAt_eq hp]
-    exact htw
-  have h0 : ∀ p ∈ S.A \ B, 0 < (0 : ℕ) → ¬ (S.res (S.A \ B)).Link p :=
-    fun _ _ h => absurd h (Nat.lt_irrefl 0)
-  have hval : (S.res (S.A \ B)).val6 + 6 * (∑ p ∈ S.A \ B, wishAt (S.lk x) m p) +
-      12 * (∑ _p ∈ S.A \ B, (0 : ℕ)) ≤ 18 * j + 6 := by
-    rw [wishAt_sum htQ, Finset.sum_const_zero]
-    omega
-  obtain ⟨T, G2, hT, sT, tT, cT, fT, iT, wT, _⟩ :=
-    M.solve (u := wishAt (S.lk x) m) (v := fun _ => 0) hQt hQc hQA hu h0 heQ hd1 hval
-  rw [hBQ] at sT
-  -- now `B`, in the region `T`
-  have hTx : T.exits B = {x} := (exits_reach hT B).trans hx
-  have tB : T.TSet B := sT.tset hB hT.A
-  have hTok : T.OK := hT.ok M.ok
-  obtain ⟨lT, oT, hPT⟩ := hTok
-  have cB : (T.res B).Conn := one_exit_conn hPT.toGlued hPT.conn tB hTx
-  have hd2 : d ∈ S.A \ B → T.Hit G2 d := by
-    intro h
-    have h3 : e = d := he h
-    rw [h3] at iT
-    exact iT
-  rcases Nat.eq_zero_or_pos m with hm0 | hm0
-  · -- both weights are 2 modulo 3
-    have h3 : ∀ p ∈ B, 0 < (0 : ℕ) → ¬ (S.res B).Link p :=
-      fun _ _ h => absurd h (Nat.lt_irrefl 0)
-    have h4 : (S.res B).val6 + 12 * (∑ _p ∈ B, (0 : ℕ)) ≤ 18 * i + 6 := by
-      rw [Finset.sum_const_zero]
-      omega
-    refine M.second (v := fun _ => 0) (j := i) hB ⟨x, hxB⟩ hBA hT sT tT cB fT hd2 h3 h4 ?_
-    intro G1 c1 _
-    have c2 : (G1 ∪ G2).card ≤ G1.card + G2.card := Finset.card_union_le G1 G2
-    exact ⟨G1 ∪ G2, Finset.subset_union_left, Finset.subset_union_right, by omega⟩
-  · -- an end of `x` is a guard for the rest
-    have hend : ∃ p ∈ B, T.org p ∈ G2 := by
-      have hpos : 0 < wishAt (S.lk x) m (S.lk x) := by
-        rw [wishAt_self]
-        exact hm0
-      have h3 : S.org (S.lk x) ∈ G2 ∨ S.dst (S.lk x) ∈ G2 := wT (S.lk x) htQ hpos
-      have e1 : S.org (S.lk x) = S.dst x := hg.ends x hxl
-      have e2 : S.dst (S.lk x) = S.org x := hg.org_back hxl
-      rw [e1, e2] at h3
-      have hnB : S.nx x ∈ B := hB.2 x hxB
-      rcases h3 with h3 | h3
-      · refine ⟨S.nx x, hnB, ?_⟩
-        rw [sT.org (S.nx x) hnB]
-        exact h3
-      · refine ⟨x, hxB, ?_⟩
-        rw [sT.org x hxB]
-        exact h3
-    obtain ⟨p, hpB, hpG⟩ := hend
-    -- a wall `w` of the part `B` starts there
-    obtain ⟨c, o', hR⟩ := hPT.part tB cB
-    obtain ⟨w, hw, hwp⟩ := hR.name_has_wall (x := p) hpB
-    have hwB : w ∈ B := hw.1
-    have hwG : T.org w ∈ G2 := by
-      have h3 : T.org w = T.org p := hwp
-      rw [h3]
-      exact hpG
-    have hwS : ¬ (S.res B).Link w := fun h3 => hw.2 ((Twin.of_same sT hB).link_imp h3)
-    have h3 : ∀ q ∈ B, 0 < wishAt w m q → ¬ (S.res B).Link q := by
-      intro q _ hq
-      rw [wishAt_eq hq]
-      exact hwS
-    have h4 : (S.res B).val6 + 12 * (∑ q ∈ B, wishAt w m q) ≤ 18 * (i + m) + 6 := by
-      rw [wishAt_sum hwB]
-      omega
-    refine M.second (v := wishAt w m) (j := i + m) hB ⟨x, hxB⟩ hBA hT sT tT cB fT hd2 h3 h4 ?_
-    intro G1 c1 h5
-    have hpos : 0 < wishAt w m w := by
-      rw [wishAt_self]
-      exact hm0
-    have h6 : T.org w ∈ G1 := h5 w hwB hpos
-    have h7 : 1 ≤ (G1 ∩ G2).card :=
-      Finset.one_le_card.2 ⟨T.org w, Finset.mem_inter.2 ⟨h6, hwG⟩⟩
-    have h8 : (G1 ∪ G2).card + (G1 ∩ G2).card = G1.card + G2.card :=
-      Finset.card_union_add_card_inter G1 G2
-    exact ⟨G1 ∪ G2, Finset.subset_union_left, Finset.subset_union_right, by omega⟩
-
-/-- **Lemma 4.2**: at least two links lead from a part to the rest. With only one,
-the two weights have the sum `3 k + 4`. So both are 2 modulo 3, or one is 0 and the other one is
-1. -/
-theorem Min.two_exits (M : Min r S d k) (hB : S.TSet B) (hne : B.Nonempty) (hBA : B ≠ S.A) :
+/-- **Lemma 4.2**: at least two links lead from a part to the rest. Otherwise the second reduction applies. -/
+theorem Base.two_exits (M : S.Base d k) (hB : S.TSet B) (hne : B.Nonempty) (hBA : B ≠ S.A) :
     2 ≤ (S.exits B).card := by
   by_contra hlt
-  have hg : S.Glued := M.glued
-  have hQt : S.TSet (S.A \ B) := TSet.compl hg hB
-  have h1 : 0 < (S.exits B).card := Finset.card_pos.2 (M.conn.exit hB hne hBA)
-  have h2 : (S.exits B).card = 1 := by omega
-  obtain ⟨x, hx⟩ := Finset.card_eq_one.1 h2
-  have h3 : (S.res B).val6 + (S.res (S.A \ B)).val6 = S.val6 + 6 * (S.exits B).card :=
-    hg.val6_split hB
-  rw [h2, M.val] at h3
-  obtain ⟨b, hb⟩ := (hg.res hB).six_dvd
-  obtain ⟨q, hq⟩ := (hg.res hQt).six_dvd
-  have h4 : b + q = 3 * k + 2 := by omega
-  rcases (by omega : b % 3 = 0 ∨ b % 3 = 1 ∨ b % 3 = 2) with h5 | h5 | h5
-  · -- the second case, with the two sides exchanged
-    have hQx : S.exits (S.A \ B) = {S.lk x} := one_exit_compl hg hx
-    have hBQ : S.A \ (S.A \ B) = B := Finset.sdiff_sdiff_eq_self hB.1
-    have k1 : (S.res (S.A \ (S.A \ B))).val6 + 6 * 1 = 18 * (b / 3) + 6 := by
-      rw [hBQ]
-      omega
-    have k2 : (S.res (S.A \ B)).val6 + 12 * 1 = 18 * (q / 3 + 1) + 6 := by omega
-    exact M.one_exit_aux hQt hQx (i := q / 3) (j := b / 3) (m := 1) le_rfl k1 k2 (by omega)
-  · have k1 : (S.res (S.A \ B)).val6 + 6 * 0 = 18 * (q / 3) + 6 := by omega
-    have k2 : (S.res B).val6 + 12 * 0 = 18 * (b / 3 + 0) + 6 := by omega
-    exact M.one_exit_aux hB hx (i := b / 3) (j := q / 3) (m := 0) (Nat.zero_le 1) k1 k2 (by omega)
-  · have k1 : (S.res (S.A \ B)).val6 + 6 * 1 = 18 * (q / 3) + 6 := by omega
-    have k2 : (S.res B).val6 + 12 * 1 = 18 * (b / 3 + 1) + 6 := by omega
-    exact M.one_exit_aux hB hx (i := b / 3) (j := q / 3) (m := 1) le_rfl k1 k2 (by omega)
+  exact M.not0 (Or.inr (Or.inl ⟨B, hB, hne, hBA, by omega⟩))
 
 end Serve
 
 /-! ## Connected parts, no leaves, the two ends of a link -/
 section Conseq
-variable {D V : Type} [DecidableEq D] {S : Reg D V} {r : Rule V} {d x : D} {k : ℕ}
+variable {D V : Type} [DecidableEq D] {S : Reg D V} {r : Rule V} {d x : D} {k ν : ℕ}
   {B : Finset D} {ln : V → ℕ} {o : ℕ}
 
 /-- **A part with at most three links to the rest is connected.** The rest has the same number of
 links (`Glued.exits_compl`), so it is connected, too (Corollary 4.3(c)) -/
-theorem Min.conn_of_exits (M : Min r S d k) (hB : S.TSet B) (hne : B.Nonempty)
+theorem Base.conn_of_exits (M : S.Base d k) (hB : S.TSet B) (hne : B.Nonempty)
     (h3 : (S.exits B).card ≤ 3) : (S.res B).Conn := by
   have hg : S.Glued := M.glued
   -- a link that leaves a closed set of the part leaves the part
@@ -682,7 +380,7 @@ theorem Min.conn_of_exits (M : Min r S d k) (hB : S.TSet B) (hne : B.Nonempty)
   omega
 
 /-- **There are no leaves**: every triangle has at least two links (Corollary 4.3(a)) -/
-theorem Min.no_leaf (M : Min r S d k) (x : D) : ¬ S.Leaf x := by
+theorem Base.no_leaf (M : S.Base d k) (x : D) : ¬ S.Leaf x := by
   intro hL
   obtain ⟨hx, hc⟩ := hL
   have hg : S.Glued := M.glued
@@ -691,8 +389,7 @@ theorem Min.no_leaf (M : Min r S d k) (x : D) : ¬ S.Leaf x := by
       rw [hA]
       exact M.hd
     have hd : S.tri d = S.A := (hg.tri_eq hx hdx).trans hA
-    have hK : S.Kf r d := one_triangle M.ok M.hd hd
-    exact M.bad (hK k M.val.le)
+    exact M.not0 (Or.inl hd)
   · have h2 : 2 ≤ (S.exits (S.tri x)).card :=
       M.two_exits (hg.tset_tri hx) ⟨x, mem_tri_self⟩ hA
     have h3 : S.exits (S.tri x) ⊆ (S.tri x).filter fun y => S.Link y := by
@@ -704,7 +401,7 @@ theorem Min.no_leaf (M : Min r S d k) (x : D) : ¬ S.Leaf x := by
     omega
 
 /-- the two other sides of a triangle with a wall are links -/
-theorem Min.links_of_wall (M : Min r S d k) (hx : S.Wall x) :
+theorem Base.links_of_wall (M : S.Base d k) (hx : S.Wall x) :
     S.Link (S.nx x) ∧ S.Link (S.pv x) := by
   have hn : ¬ S.Leaf x := M.no_leaf x
   constructor
@@ -740,7 +437,7 @@ theorem Min.links_of_wall (M : Min r S d k) (hx : S.Wall x) :
     exact h4
 
 /-- **The two ends of a link lie on different boundary curves** (Corollary 4.3(b)) -/
-theorem Min.two_lines (M : Min r S d k) (hP : S.Piece ln o) (hx : S.Link x) :
+theorem Base.two_lines (M : S.Base d k) (hP : S.Piece ln o) (hx : S.Link x) :
     ln (S.org x) ≠ ln (S.dst x) := by
   intro e
   have he : ln (S.org (S.nx x)) = ln (S.org x) := e.symm
@@ -758,7 +455,7 @@ theorem Min.two_lines (M : Min r S d k) (hP : S.Piece ln o) (hx : S.Link x) :
 
 /-- `S` without the triangle of the wall `c` is connected, and its weight is at most that of `S`
 minus the demands on `c` (2 for each demand at the start of `c`) -/
-theorem Min.rest (M : Min r S d k) {c : D} (hc : S.Wall c) :
+theorem Base.rest (M : S.Base d k) {c : D} (hc : S.Wall c) :
     S.TSet (S.A \ S.tri c) ∧ (S.res (S.A \ S.tri c)).Conn ∧ S.A \ S.tri c ≠ S.A ∧
       S.lk (S.pv c) ∈ S.A \ S.tri c ∧
       (S.res (S.A \ S.tri c)).val6 + 6 * S.dm c + 12 * S.am c ≤ 18 * k + 6 := by
@@ -806,126 +503,40 @@ theorem Min.rest (M : Min r S d k) {c : D} (hc : S.Wall c) :
   refine ⟨hRt, hRc, hRA, hpR, ?_⟩
   omega
 
-/-- **The set of guards in the proof of Lemma 4.7**: after allowed flips outside the
-triangle of the wall `c`, which is not the root, there is a set `G` of at most `k` vertices that
-hits the root, and every other triangle is hit or supported. The last clause: a triangle that has at
-most one link to triangles other than that of `c` is hit. -/
-theorem Min.drop (M : Min r S d k) {c : D} (hc : S.Wall c) (hd : d ∉ S.tri c) :
-    ∃ (T : Reg D V) (G : Finset V), Reach r d S T ∧ Same (S.tri c) S T ∧
-      T.TSet (S.A \ S.tri c) ∧ G.card ≤ k ∧ T.Hit G d ∧
-      (∀ x ∈ S.A \ S.tri c, (T.res (S.A \ S.tri c)).Fed G x) ∧
-      (∀ x ∈ S.A \ S.tri c, T.Fed G x) ∧
-      ∀ x ∈ S.A \ S.tri c, (T.res (S.A \ S.tri c)).Leaf x → T.Hit G x := by
-  obtain ⟨hRt, hRc, hRA, _, hv⟩ := M.rest hc
-  have hdR : d ∈ S.A \ S.tri c := Finset.mem_sdiff.2 ⟨M.hd, hd⟩
-  have h0 : ∀ p ∈ S.A \ S.tri c, 0 < (0 : ℕ) → ¬ (S.res (S.A \ S.tri c)).Link p :=
-    fun _ _ h => absurd h (Nat.lt_irrefl 0)
-  have hd1 : d ∈ S.A \ S.tri c → d ∈ S.tri d := fun _ => mem_tri_self
-  have hval : (S.res (S.A \ S.tri c)).val6 + 6 * (∑ _p ∈ S.A \ S.tri c, (0 : ℕ)) +
-      12 * (∑ _p ∈ S.A \ S.tri c, (0 : ℕ)) ≤ 18 * k + 6 := by
-    rw [Finset.sum_const_zero]
-    omega
-  obtain ⟨T, G, hT, sT, tT, cT, fT, iT, _, _⟩ :=
-    M.solve (u := fun _ => 0) (v := fun _ => 0) hRt hRc hRA h0 h0 hdR hd1 hval
-  have ht : S.tri c ⊆ S.A := M.glued.tri_sub hc.1
-  rw [Finset.sdiff_sdiff_eq_self ht] at sT
-  have hTok : T.OK := hT.ok M.ok
-  have hfed : ∀ x ∈ S.A \ S.tri c, T.Fed G x :=
-    fun x hx => Fed.lift hTok.glued tT.1 hx (fT x hx)
-  have hleaf : ∀ x ∈ S.A \ S.tri c, (T.res (S.A \ S.tri c)).Leaf x → T.Hit G x :=
-    fun x hx hl => (fT x hx).2.1 hl
-  exact ⟨T, G, hT, sT, tT, cT, iT, fT, hfed, hleaf⟩
-
 /-- **At most one demand on a wall and none at its start** (Lemma 4.4). Otherwise take
-the triangle of `c` away and put a demand at the vertex `org c`; this costs 2, and the weight is at
+the triangle of `c` out and make the vertex `org c` a guard; this costs 2, and the weight of the rest is at
 most that of `S`. The guard at `org c` hits the triangle of `c` and satisfies its demands. -/
-theorem Min.wish_le (M : Min r S d k) {c : D} (hc : S.Wall c) : S.dm c + 2 * S.am c ≤ 1 := by
+theorem Base.wish_le (M : S.Base d k) {c : D} (hc : S.Wall c) : S.dm c + 2 * S.am c ≤ 1 := by
   by_contra hlt
-  have hg : S.Glued := M.glued
-  obtain ⟨h1, h2⟩ := M.links_of_wall hc
-  obtain ⟨hRt, hRc, hRA, hpR, hv⟩ := M.rest hc
-  -- a wall `w` of the rest starts at `org c`
-  have hw : ∃ w, (S.res (S.A \ S.tri c)).Wall w ∧ S.org w = S.org c := by
-    obtain ⟨l, p, hR⟩ := M.ok.part hRt hRc
-    obtain ⟨w, w1, w2⟩ := hR.name_has_wall (x := S.lk (S.pv c)) hpR
-    have w3 : S.org w = S.org (S.lk (S.pv c)) := w2
-    have w4 : S.org (S.lk (S.pv c)) = S.dst (S.pv c) := hg.ends (S.pv c) h2
-    exact ⟨w, w1, w3.trans (w4.trans (hg.dst_pv hc.1))⟩
-  obtain ⟨w, hw1, hw2⟩ := hw
-  have hwR : w ∈ S.A \ S.tri c := hw1.1
-  obtain ⟨e, heR, he⟩ := exists_wanted d (B := S.A \ S.tri c) ⟨w, hwR⟩
-  have hd1 : d ∈ S.A \ S.tri c → e ∈ S.tri d := by
-    intro h
-    rw [he h]
-    exact mem_tri_self
-  have h0 : ∀ p ∈ S.A \ S.tri c, 0 < (0 : ℕ) → ¬ (S.res (S.A \ S.tri c)).Link p :=
-    fun _ _ h => absurd h (Nat.lt_irrefl 0)
-  have hvw : ∀ p ∈ S.A \ S.tri c, 0 < wishAt w 1 p → ¬ (S.res (S.A \ S.tri c)).Link p := by
-    intro p _ hp
-    rw [wishAt_eq hp]
-    exact hw1.2
-  have hval : (S.res (S.A \ S.tri c)).val6 + 6 * (∑ _p ∈ S.A \ S.tri c, (0 : ℕ)) +
-      12 * (∑ p ∈ S.A \ S.tri c, wishAt w 1 p) ≤ 18 * k + 6 := by
-    rw [Finset.sum_const_zero, wishAt_sum hwR]
+  have h := M.glued
+  obtain ⟨l1, l2⟩ := M.links_of_wall hc
+  obtain ⟨tY, hYc, _, hpY, hv⟩ := M.rest hc
+  have mt : ∀ x ∈ S.tri c, S.Hit {S.org c} x := fun x hx =>
+    ⟨c, h.mem_tri_symm hc.1 hx, Finset.mem_singleton_self _⟩
+  have only : ∀ x ∈ S.tri c, ¬ S.Link x → x = c := by
+    intro x hx hl
+    rcases mem_tri.1 hx with e | e | e
+    · exact e
+    · exact absurd (e ▸ l1) hl
+    · exact absurd (e ▸ l2) hl
+  have hA := h.tri_sub hc.1
+  refine M.no_cut (Q := S.tri c) (A := {S.org c}) ⟨⟨c, mem_tri_self⟩, c, hc.1, Or.inl rfl⟩ (by simp)
+    (fun a ha => ⟨c, hc.1, (Finset.mem_singleton.1 ha).symm⟩)
+    ⟨h.tset_tri hc.1, fun x hx => Or.inl (mt x hx), fun x hx h0 => Or.inl ?_, fun x hx h0 => ?_⟩ ?_
+  · rw [only x hx (h.dmW x (hA hx) h0)]
+    exact Finset.mem_singleton_self _
+  · rw [only x hx (h.amW x (hA hx) h0)]
+    exact Finset.mem_singleton_self _
+  · have h1 : 0 < S.cops (S.A \ S.tri c) {S.org c} := by
+      refine cops_pos M.ok tY hYc hpY ?_
+      rw [h.org_lk l2, h.dst_pv hc.1]
+      exact Finset.mem_singleton_self _
+    unfold Cheap share
+    rw [comps_eq_self h tY hYc, Finset.sum_singleton, Finset.sum_singleton, Finset.card_singleton]
     omega
-  obtain ⟨T, G, hT, sT, tT, cT, fT, iT, _, vT⟩ :=
-    M.solve (u := fun _ => 0) (v := wishAt w 1) hRt hRc hRA h0 hvw heR hd1 hval
-  have ht : S.TSet (S.tri c) := hg.tset_tri hc.1
-  rw [Finset.sdiff_sdiff_eq_self ht.1] at sT
-  have hTok : T.OK := hT.ok M.ok
-  have hTg : T.Glued := hTok.glued
-  -- `org c` is a guard, so the triangle of `c` is hit and its demands are satisfied
-  have hpos : 0 < wishAt w 1 w := by
-    rw [wishAt_self]
-    exact Nat.zero_lt_one
-  have hcG : T.org c ∈ G := by
-    rw [sT.org c mem_tri_self, ← hw2]
-    exact vT w hwR hpos
-  have hcT : c ∈ T.A := by
-    rw [hT.A]
-    exact hc.1
-  have hhit : ∀ x ∈ S.tri c, T.Hit G x := by
-    intro x hx
-    have x1 : x ∈ T.tri c := by
-      rw [sT.tri ht.2 mem_tri_self]
-      exact hx
-    exact ⟨c, hTg.mem_tri_symm hcT x1, hcG⟩
-  have hwish : ∀ x ∈ S.tri c, 0 < T.dm x ∨ 0 < T.am x → T.org x ∈ G := by
-    intro x hx hp
-    have hxA : x ∈ T.A := by
-      rw [hT.A]
-      exact ht.1 hx
-    have hnl : ¬ S.Link x := by
-      intro hl
-      have hl' : T.Link x := hT.link.2 hl
-      rcases hp with hp | hp
-      · exact hTg.dmW x hxA hp hl'
-      · exact hTg.amW x hxA hp hl'
-    rcases mem_tri.1 hx with e1 | e1 | e1
-    · rw [e1]
-      exact hcG
-    · rw [e1] at hnl
-      exact absurd h1 hnl
-    · rw [e1] at hnl
-      exact absurd h2 hnl
-  have hall : ∀ x ∈ T.A, T.Fed G x := by
-    intro x hx
-    rw [hT.A] at hx
-    by_cases hxt : x ∈ S.tri c
-    · exact ⟨Or.inl (hhit x hxt), fun _ => hhit x hxt,
-        fun hp => Or.inl (hwish x hxt (Or.inl hp)), fun hp => hwish x hxt (Or.inr hp)⟩
-    · have hxR : x ∈ S.A \ S.tri c := Finset.mem_sdiff.2 ⟨hx, hxt⟩
-      exact Fed.lift hTg tT.1 hxR (fT x hxR)
-  have hit : T.Hit G d := by
-    by_cases hdt : d ∈ S.tri c
-    · exact hhit d hdt
-    · have h3 : e = d := he (Finset.mem_sdiff.2 ⟨M.hd, hdt⟩)
-      rw [h3] at iT
-      exact iT
-  exact M.bad ⟨T, hT, G, cT, hit, hall⟩
 
 /-- **No vertex carries a demand** (Lemma 4.4) -/
-theorem Min.no_am (M : Min r S d k) : ∀ x ∈ S.A, S.am x = 0 := by
+theorem Base.no_am (M : S.Base d k) : ∀ x ∈ S.A, S.am x = 0 := by
   intro x hx
   by_contra h0
   have h1 : 0 < S.am x := Nat.pos_of_ne_zero h0
@@ -934,7 +545,7 @@ theorem Min.no_am (M : Min r S d k) : ∀ x ∈ S.A, S.am x = 0 := by
   omega
 
 /-- no side carries more than one demand (Lemma 4.4) -/
-theorem Min.dm_le_one (M : Min r S d k) (hx : x ∈ S.A) : S.dm x ≤ 1 := by
+theorem Base.dm_le_one (M : S.Base d k) (hx : x ∈ S.A) : S.dm x ≤ 1 := by
   by_contra h0
   have h1 : 0 < S.dm x := by omega
   have h2 : ¬ S.Link x := M.glued.dmW x hx h1
@@ -1461,11 +1072,11 @@ end Double
 
 /-! ## No two links with the same ends; the three vertices of a triangle -/
 section NoDouble
-variable {D V : Type} [DecidableEq D] {S : Reg D V} {r : Rule V} {d x y : D} {k : ℕ}
+variable {D V : Type} [DecidableEq D] {S : Reg D V} {r : Rule V} {d x y : D} {k ν : ℕ}
   {ln : V → ℕ} {o : ℕ}
 
 /-- `S` is still connected if the gluing is undone at one link -/
-theorem Min.unlink_conn (M : Min r S d k) (hx : S.Link x) : (S.unlink x).Conn := by
+theorem Min.unlink_conn (M : Min ν r S d k) (hx : S.Link x) : (S.unlink x).Conn := by
   have hg : S.Glued := M.glued
   refine ⟨M.conn.1, fun C hC hne => ?_⟩
   by_contra hCA
@@ -1502,7 +1113,7 @@ theorem Min.unlink_conn (M : Min r S d k) (hx : S.Link x) : (S.unlink x).Conn :=
 /-- Two links with the same ends cut `S` into two parts. First the gluing is undone at `x`: the
 curves of its two ends become one, so both ends of `y` lie on the same curve, and `y` is the only
 link that leaves some part -/
-theorem Min.cut_double (M : Min r S d k) (hP : S.Piece ln o) (hx : S.Link x) (hy : S.Link y)
+theorem Min.cut_double (M : Min ν r S d k) (hP : S.Piece ln o) (hx : S.Link x) (hy : S.Link y)
     (hxy : x ≠ y) (h1 : S.org x = S.org y) (h2 : S.dst x = S.dst y) :
     ∃ B, S.TSet B ∧ S.exits B = {y, S.lk x} := by
   have hg : S.Glued := hP.toGlued
@@ -1650,7 +1261,7 @@ theorem Min.cut_double (M : Min r S d k) (hP : S.Piece ln o) (hx : S.Link x) (hy
     exact not_same_way hP hB hex hyx h1 h2 hl
 
 /-- **Two links with the same two ends are equal** (Lemma 4.5(a)) -/
-theorem Min.no_double (M : Min r S d k) (hx : S.Link x) (hy : S.Link y) (h1 : S.org x = S.org y)
+theorem Min.no_double (M : Min ν r S d k) (hx : S.Link x) (hy : S.Link y) (h1 : S.org x = S.org y)
     (h2 : S.dst x = S.dst y) : x = y := by
   by_contra hxy
   obtain ⟨ln, o, hP⟩ := M.ok
@@ -1678,7 +1289,7 @@ theorem Min.no_double (M : Min r S d k) (hx : S.Link x) (hy : S.Link y) (h1 : S.
   exact H.impossible hP M.exact hcB hcQ hl
 
 /-- **No side joins a vertex to itself** (Lemma 4.5(a)) -/
-theorem Min.ends_ne (M : Min r S d k) (hx : x ∈ S.A) : S.org x ≠ S.dst x := by
+theorem Min.ends_ne (M : Min ν r S d k) (hx : x ∈ S.A) : S.org x ≠ S.dst x := by
   obtain ⟨ln, o, hP⟩ := M.ok
   have hg : S.Glued := hP.toGlued
   by_cases hl : S.Link x
@@ -1697,7 +1308,7 @@ theorem Min.ends_ne (M : Min r S d k) (hx : x ∈ S.A) : S.org x ≠ S.dst x := 
     exact nx_mem_tri
 
 /-- the three vertices of a triangle are different -/
-theorem Min.corners (M : Min r S d k) (hx : x ∈ S.A) :
+theorem Min.corners (M : Min ν r S d k) (hx : x ∈ S.A) :
     S.org x ≠ S.dst x ∧ S.dst x ≠ S.org (S.pv x) ∧ S.org (S.pv x) ≠ S.org x := by
   have hg : S.Glued := M.glued
   have h1 : S.org (S.nx x) ≠ S.dst (S.nx x) := M.ends_ne (hg.nxA x hx)

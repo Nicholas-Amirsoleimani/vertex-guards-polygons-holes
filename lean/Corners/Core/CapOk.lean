@@ -38,7 +38,7 @@ theorem Twin.conn {P Q : Reg D V} (H : Twin P Q) (hc : P.Conn) : Q.Conn := by
     exact hB.2 z hz (H.link_imp hl)
 
 /-- a vertex of `X` other than `p`, `x'`, `y'` lies in no triangle outside `X` -/
-theorem Side.all_in (H : S.Side d X x y κ) (M : Min r S d k) (hj : κ.jins = 0) (ha : a ∈ X)
+theorem Side.all_in (H : S.Side d X x y κ) (M : Min 0 r S d k) (hj : κ.jins = 0) (ha : a ∈ X)
     (hb : b ∈ S.A) (e : S.org b = S.org a) (h1 : S.org a ≠ S.org x) (h2 : S.org a ≠ S.dst x)
     (h3 : S.org a ≠ S.org y) : b ∈ X := by
   have h := M.glued
@@ -53,7 +53,7 @@ theorem Side.all_in (H : S.Side d X x y κ) (M : Min r S d k) (hj : κ.jins = 0)
     · exact h3 (e.symm.trans e2)
 
 /-- **`p` is the only vertex of `X` on the curve of `p`** -/
-theorem Side.on_line (H : S.Side d X x y κ) (M : Min r S d k) (hj : κ.jins = 0)
+theorem Side.on_line (H : S.Side d X x y κ) (M : Min 0 r S d k) (hj : κ.jins = 0)
     (hi : S.Inn X (S.org x)) (hP : S.Piece ln i₀) (hz : z ∈ X)
     (e : ln (S.org z) = ln (S.org x)) : S.org z = S.org x := by
   have h := M.glued

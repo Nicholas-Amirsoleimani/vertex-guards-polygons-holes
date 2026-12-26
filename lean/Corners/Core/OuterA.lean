@@ -18,7 +18,7 @@ namespace Reg
 
 open Finset
 
-variable {D V : Type} [DecidableEq D] {r : Rule V} {S : Reg D V} {d c c' q x y w : D} {k : ℕ}
+variable {D V : Type} [DecidableEq D] {r : Rule V} {S : Reg D V} {d c c' q x y w : D} {k ν : ℕ}
   {X : Finset D} {u v p : V} {κ : Gate D} {A : Finset V} {j : ℕ}
 
 /-! ## Small facts -/
@@ -46,7 +46,7 @@ theorem Glued.hasWT_eq (h : S.Glued) (hw : w ∈ S.A) (hq : q ∈ S.tri w) :
   rw [h.tri_eq hw hq]
 
 /-- what a reflex pair of the mirror image is in `S`: the junction lies behind the side `nx c` -/
-theorem Min.mir_dflag (M : Min r S d k) (f : S.mir.DFlag d c) :
+theorem Min.mir_dflag (M : Min ν r S d k) (f : S.mir.DFlag d c) :
     S.WT c ∧ d ∉ S.tri c ∧ S.Mk (S.ob c) ∧ S.Mk (S.pv c) ∧ S.Jn (S.ob c) ∧ d ∉ S.tri (S.ob c) := by
   have h := M.glued
   have hcA : c ∈ S.A := f.wt.1.1.1
@@ -66,7 +66,7 @@ theorem Min.mir_dflag (M : Min r S d k) (f : S.mir.DFlag d c) :
   exact ⟨hw, n1, m1, m2, j1, j2⟩
 
 /-- what a flippable pair of the mirror image is in `S`: the junction lies behind the side `nx c` -/
-theorem Min.mir_fflag (M : Min r S d k) (f : S.mir.FFlag d c) :
+theorem Min.mir_fflag (M : Min ν r S d k) (f : S.mir.FFlag d c) :
     S.WT c ∧ S.Flp (S.nx c) ∧ S.Jn (S.ob c) := by
   have h := M.glued
   have hcA : c ∈ S.A := f.wt.1.1.1
@@ -82,7 +82,7 @@ theorem Min.mir_fflag (M : Min r S d k) (f : S.mir.FFlag d c) :
 
 /-- The special vertex `a = org y` of a Z has charge 2, and no other convex vertex uses it in
 Lemma 7.4 -/
-theorem MinSide.net_a (M : Min r S d k) (h : MinSide r S d X x y (.jin c)) :
+theorem MinSide.net_a (M : Min ν r S d k) (h : MinSide ν r S d X x y (.jin c)) :
     S.net X (S.org y) = 2 ∧ ∀ v A, v ≠ S.org y → S.Pay X v A → S.org y ∉ A := by
   classical
   have hg := M.glued
@@ -137,14 +137,14 @@ theorem MinSide.net_a (M : Min r S d k) (h : MinSide r S d X x y (.jin c)) :
 
 /-- no critical pair with `J` behind `pv c'` lies in a Z; the orientation is the one in which the reflex pair
 that defines the Z has its junction behind `nx c` -/
-theorem MinSide.jin_flag (M : Min r S d k) (h : MinSide r S d X x y (.jin c))
+theorem MinSide.jin_flag (M : Min (ν + 1) r S d k) (h : MinSide (ν + 1) r S d X x y (.jin c))
     (f : S.FFlag d c' ∨ S.DFlag d c') (h1 : c' ∈ X) (h2 : S.nb c' ∈ X) : False := by
   have h3 := (h.flag_inside M f h1 h2).2.1
   rw [Gate.jins_jin] at h3
   omega
 
 /-- the only critical pair with `J` behind `nx c'` in a Z is the one that defines it -/
-theorem MinSide.jin_flag' (M : Min r S d k) (h : MinSide r S d X x y (.jin c))
+theorem MinSide.jin_flag' (M : Min (ν + 1) r S d k) (h : MinSide (ν + 1) r S d X x y (.jin c))
     (f : S.mir.FFlag d c' ∨ S.mir.DFlag d c') (h1 : c' ∈ X) (h2 : S.ob c' ∈ X) : c' = c := by
   by_contra hne
   have h3 := (h.flag_inside' M f h1 h2 fun e => hne (Gate.jin.inj e).symm).2.1
@@ -153,7 +153,7 @@ theorem MinSide.jin_flag' (M : Min r S d k) (h : MinSide r S d X x y (.jin c))
 
 /-- so in a Z, φ(X) = 0 and r(X) ≤ 1. If r(X) = 1, the other neighbor of `t` is plain; if the pair is one that
 is not counted, as in case (iii) of Lemma 7.4, then r(X) = 0 -/
-theorem MinSide.jin_none (M : Min r S d k) (h : MinSide r S d X x y (.jin c)) :
+theorem MinSide.jin_none (M : Min (ν + 1) r S d k) (h : MinSide (ν + 1) r S d X x y (.jin c)) :
     S.phi X = 0 ∧ S.DD X ≤ 1 ∧ (S.DD X = 1 → S.HasWT (S.nb c)) ∧ (∀ v, ¬ S.Unc d X v) ∧
       ∀ v, S.mir.Unc d X v → S.DD X = 0 := by
   classical
@@ -215,7 +215,7 @@ theorem MinSide.jin_none (M : Min r S d k) (h : MinSide r S d X x y (.jin c)) :
 /-! ## The contradiction -/
 
 /-- an inner fragment has at least three convex vertices; Lemma 2.3(b) -/
-theorem MinS.convex3 (M : Min r S d k) (h : MinS r S d X p j) (hi : S.Inn X p) :
+theorem MinS.convex3 (M : Min ν r S d k) (h : MinS ν r S d X p j) (hi : S.Inn X p) :
     ∃ a ∈ S.nms X, ∃ b ∈ S.nms X, ∃ c ∈ S.nms X, a ≠ b ∧ a ≠ c ∧ b ≠ c ∧ (S.res X).tot a < 1 ∧
       (S.res X).tot b < 1 ∧ (S.res X).tot c < 1 := by
   obtain ⟨ln, o, hP⟩ := M.ok.part (h.ts M) (h.connX M)
@@ -228,7 +228,7 @@ theorem MinS.convex3 (M : Min r S d k) (h : MinS r S d X p j) (hi : S.Inn X p) :
   exact ⟨a, hn a ha, b, hn b hb, c, hn c hc, h1⟩
 
 /-- **Lemma 8.1**: the smallest fragment is not a Z -/
-theorem MinSide.no_jin (M : Min r S d k) (h : MinSide r S d X x y κ) : κ.jins = 0 := by
+theorem MinSide.no_jin (M : Min (ν + 1) r S d k) (h : MinSide (ν + 1) r S d X x y κ) : κ.jins = 0 := by
   classical
   cases κ with
   | wall => rfl
@@ -236,7 +236,7 @@ theorem MinSide.no_jin (M : Min r S d k) (h : MinSide r S d X x y κ) : κ.jins 
   | jin c =>
   exfalso
   have H := h.side
-  have hm : MinS r S d X (S.org x) 1 := h.minS
+  have hm : MinS (ν + 1) r S d X (S.org x) 1 := h.minS
   have hi := hm.jin_inn M rfl
   have hne : S.org y ≠ S.org x := H.at_p ▸ M.ends_ne H.y_mem.2.1.1
   obtain ⟨n1, n2⟩ := h.net_a M

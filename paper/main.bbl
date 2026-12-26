@@ -56,6 +56,10 @@ Frank Hoffmann and Klaus Kriegel, \emph{A graph coloring result and its
   polygon-guarding problems}, SIAM J. Discrete Math. \textbf{9} (1996), no.~2,
   210--224.
 
+\bibitem{LeeLin86}
+D.~T. Lee and A.~K. Lin, \emph{Computational complexity of art gallery
+  problems}, IEEE Trans. Inform. Theory \textbf{32} (1986), no.~2, 276--282.
+
 \bibitem{ORourke87}
 Joseph O'Rourke, \emph{Art gallery theorems and algorithms}, International
   Series of Monographs on Computer Science, vol.~3, Oxford University Press,

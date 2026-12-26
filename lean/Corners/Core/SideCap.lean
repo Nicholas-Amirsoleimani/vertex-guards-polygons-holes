@@ -17,12 +17,12 @@ namespace Reg
 
 open Finset
 
-variable {D V : Type} [DecidableEq D] {S T : Reg D V} {r : Rule V} {d c : D} {k : ℕ} {x y q : D}
+variable {D V : Type} [DecidableEq D] {S T : Reg D V} {r : Rule V} {d c : D} {k ν : ℕ} {x y q : D}
   {z u : V} {m : ℕ} {ρ : ℕ → D} {I : Finset ℕ} {t K X : Finset D} {i j l : ℕ} {G : Finset V}
   {κ : Gate D}
 
 section
-variable (M : Min r S d k) (H : S.Side d X x y κ)
+variable (M : Min ν r S d k) (H : S.Side d X x y κ)
 include M H
 
 /-! ## Trivial fragments -/
@@ -69,7 +69,7 @@ theorem Side.card_of_pv (e : y = S.pv x) : X = S.tri x := by
 omit M H in
 /-- **A trivial fragment** is one triangle with a wall that carries one demand; it is inner and not
 a `Z`. (The triangle `d'` outside `X` need not be the root.) -/
-theorem Side.cap {d' : D} (M : Min r S d k) (H : S.Side d' X x y κ) (hc : X.card = 3) : X = S.tri x ∧ y = S.pv x ∧ S.Wall (S.nx x) ∧
+theorem Side.cap {d' : D} (M : Min ν r S d k) (H : S.Side d' X x y κ) (hc : X.card = 3) : X = S.tri x ∧ y = S.pv x ∧ S.Wall (S.nx x) ∧
     S.dm (S.nx x) = 1 ∧ S.Inn X (S.org x) ∧ κ.jins = 0 := by
   classical
   have h := M.glued

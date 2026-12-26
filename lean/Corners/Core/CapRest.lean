@@ -20,7 +20,7 @@ variable {D V : Type} [DecidableEq D] {r : Rule V} {S : Reg D V} {d x y q : D} {
 
 /-- the darts outside `X` that start at a regular vertex of `X`: the dart behind `x`; for an M_j, the wall of
 the triangle behind `y`; for an A with the reflex pair given by `c`, the sides `c` of `t` and `nb c` of `J` -/
-theorem Side.outs_rest (H : S.Side d X x y κ) (M : Min r S d k) (hu : S.Regular X x y κ u)
+theorem Side.outs_rest (H : S.Side d X x y κ) (M : Min 0 r S d k) (hu : S.Regular X x y κ u)
     (hq : q ∈ S.A) (e : S.org q = u) (ho : q ∉ X) :
     q = S.lk x ∨ (κ = .wall ∧ q = S.nx (S.lk y)) ∨ ∃ c, κ = .jout c ∧ (q = c ∨ q = S.nb c) := by
   have h := M.glued
@@ -92,7 +92,7 @@ theorem Side.outs_rest (H : S.Side d X x y κ) (M : Min r S d k) (hu : S.Regular
     | jin c => exact (hua rfl (by rw [← h6, R.org_eq (by omega)])).elim
 
 /-- if `X` is an A, the darts `c` and `nb c` of the reflex pair start at the same vertex as `y` -/
-theorem Side.org_c {c : D} (H : S.Side d X x y (.jout c)) (M : Min r S d k) :
+theorem Side.org_c {c : D} (H : S.Side d X x y (.jout c)) (M : Min 0 r S d k) :
     S.org c = S.org y ∧ S.org (S.nb c) = S.org y := by
   have h := M.glued
   obtain ⟨f, _, hy⟩ : S.DFlag d c ∧ c ∉ X ∧ y = S.lk (S.pv (S.nb c)) := H.gy
@@ -103,16 +103,16 @@ theorem Side.org_c {c : D} (H : S.Side d X x y (.jout c)) (M : Min r S d k) :
     rw [show S.nb c = S.lk (S.pv c) from rfl, h.org_lk f.wt.2.2, h.dst_pv f.wt.1.1.1]
   exact ⟨(e1.trans e2).symm, e1.symm⟩
 
-theorem Side.reg_x (H : S.Side d X x y κ) (M : Min r S d k) (hj : κ.jins = 0) :
+theorem Side.reg_x (H : S.Side d X x y κ) (M : Min 0 r S d k) (hj : κ.jins = 0) :
     S.Regular X x y κ (S.dst x) :=
   ⟨⟨S.nx x, H.ts.2 _ H.x_mem.1, rfl⟩, (M.ends_ne (H.ts.1 H.x_mem.1)).symm, fun e => by omega⟩
 
-theorem Side.reg_y (H : S.Side d X x y κ) (M : Min r S d k) (hj : κ.jins = 0) :
+theorem Side.reg_y (H : S.Side d X x y κ) (M : Min 0 r S d k) (hj : κ.jins = 0) :
     S.Regular X x y κ (S.org y) :=
   ⟨⟨y, H.y_mem.1, rfl⟩, fun e => (H.three_names M).2.1 e.symm, fun e => by omega⟩
 
 /-- outside `X`, only the dart `lk x` starts at `x' = S.dst x` -/
-theorem Side.outs_x (H : S.Side d X x y κ) (M : Min r S d k) (hj : κ.jins = 0) (hq : q ∈ S.A)
+theorem Side.outs_x (H : S.Side d X x y κ) (M : Min 0 r S d k) (hj : κ.jins = 0) (hq : q ∈ S.A)
     (ho : q ∉ X) (e : S.org q = S.dst x) : q = S.lk x := by
   have h := M.glued
   have n3 := H.ends M
@@ -127,7 +127,7 @@ theorem Side.outs_x (H : S.Side d X x y κ) (M : Min r S d k) (hj : κ.jins = 0)
     · exact absurd (e.symm.trans e2) n3
 
 /-- outside `X`, only these darts start at `y' = S.org y` -/
-theorem Side.outs_y (H : S.Side d X x y κ) (M : Min r S d k) (hj : κ.jins = 0) (hq : q ∈ S.A)
+theorem Side.outs_y (H : S.Side d X x y κ) (M : Min 0 r S d k) (hj : κ.jins = 0) (hq : q ∈ S.A)
     (ho : q ∉ X) (e : S.org q = S.org y) :
     (κ = .wall ∧ q = S.nx (S.lk y)) ∨ ∃ c, κ = .jout c ∧ (q = c ∨ q = S.nb c) := by
   rcases H.outs_rest M (H.reg_y M hj) hq e ho with h1 | h1
@@ -137,7 +137,7 @@ theorem Side.outs_y (H : S.Side d X x y κ) (M : Min r S d k) (hj : κ.jins = 0)
 
 /-- **The rest has less than 180 degrees at `x'` and at `y'`.** There it has only one triangle, or it has `t`
 and `J`, whose angles at `z` are together at least 180 degrees -/
-theorem Side.rest_lt (H : S.Side d X x y κ) (M : Min r S d k) (hj : κ.jins = 0) :
+theorem Side.rest_lt (H : S.Side d X x y κ) (M : Min 0 r S d k) (hj : κ.jins = 0) :
     (S.res (S.A \ X)).tot (S.dst x) < 1 ∧ (S.res (S.A \ X)).tot (S.org y) < 1 := by
   have h := M.glued
   obtain ⟨ln, o, hP⟩ := M.ok

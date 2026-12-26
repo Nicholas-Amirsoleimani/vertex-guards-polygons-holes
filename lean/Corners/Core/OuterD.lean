@@ -24,7 +24,7 @@ namespace Reg
 
 open Finset
 
-variable {D V : Type} [DecidableEq D] {r : Rule V} {S : Reg D V} {d c c' q q' s x y w : D} {k : ℕ}
+variable {D V : Type} [DecidableEq D] {r : Rule V} {S : Reg D V} {d c c' q q' s x y w : D} {k ν : ℕ}
   {X : Finset D} {u v p : V} {κ : Gate D} {A : Finset V} {j : ℕ}
 
 /-- a vertex at which a link is reflex is not convex -/
@@ -46,7 +46,7 @@ theorem Piece.mk_tot {ln : V → ℕ} {o : ℕ} (hP : S.Piece ln o) (hm : S.Mk s
   exact hm.2.trans h2
 
 /-- the apex of a plain triangle of `X` has charge 0, so `U` is at least 2 there -/
-theorem MinSide.outer_U (M : Min r S d k) (h : MinSide r S d X x y κ) (hq : q ∈ X)
+theorem MinSide.outer_U (M : Min (ν + 1) r S d k) (h : MinSide (ν + 1) r S d X x y κ) (hq : q ∈ X)
     (hd : 0 < S.dm q)
     (h0 : ∀ v ∈ S.nms X, v ≠ S.org x → v ≠ S.org q → v ≠ S.dst q → S.net X v = 0)
     (hc : c ∈ X) (hw : S.WT c) : 2 ≤ S.U X (S.apex c) := by
@@ -77,7 +77,7 @@ theorem MinSide.outer_U (M : Min r S d k) (h : MinSide r S d X x y κ) (hq : q �
   omega
 
 /-- the link `x` is reflex at `p` -/
-theorem MinSide.outer_mk_x (M : Min r S d k) (h : MinSide r S d X x y κ)
+theorem MinSide.outer_mk_x (M : Min (ν + 1) r S d k) (h : MinSide (ν + 1) r S d X x y κ)
     (ho : ¬ S.Inn X (S.org x)) (hw : S.WT (S.pv x)) (hU : 2 ≤ S.U X (S.apex (S.pv x))) :
     S.Mk x := by
   classical
@@ -136,7 +136,7 @@ theorem MinSide.outer_mk_x (M : Min r S d k) (h : MinSide r S d X x y κ)
 
 /-- if the link `y` is reflex at its end `org y`, every link inside `X` that is reflex there is the other link
 of the triangle of `X` at `y` -/
-theorem Side.mk_at_y (M : Min r S d k) (H : S.Side d X x y κ) (h1 : S.Mk y) (hs : s ∈ X)
+theorem Side.mk_at_y (M : Min ν r S d k) (H : S.Side d X x y κ) (h1 : S.Mk y) (hs : s ∈ X)
     (hs3 : S.Mk s) (e : S.org s = S.org y) (hs2 : S.lk s ∈ X) : s = S.lk (S.pv y) := by
   have hg := M.glued
   obtain ⟨hy, hl, hly⟩ := H.y_mem
@@ -150,7 +150,7 @@ theorem Side.mk_at_y (M : Min r S d k) (H : S.Side d X x y κ) (h1 : S.Mk y) (hs
     exact hly (e2 ▸ H.ts.pv_mem hs)
 
 /-- the link `y` is reflex at `p`, if the triangle behind it is plain -/
-theorem MinSide.outer_mk_wall (M : Min r S d k) (h : MinSide r S d X x y .wall)
+theorem MinSide.outer_mk_wall (M : Min (ν + 1) r S d k) (h : MinSide (ν + 1) r S d X x y .wall)
     (ho : ¬ S.Inn X (S.org x)) (hw : S.WT (S.nx y)) (hU : 2 ≤ S.U X (S.apex (S.nx y))) :
     S.Mk (S.lk y) := by
   classical
@@ -186,7 +186,7 @@ theorem MinSide.outer_mk_wall (M : Min r S d k) (h : MinSide r S d X x y .wall)
 
 /-- the link `y` is not flippable, if `J` lies behind it: after the flip, the walls of two plain triangles
 with the same apex would lie on two different boundary curves, against Lemma 5.5 -/
-theorem Side.jout_flp (M : Min r S d k) (H : S.Side d X x y (.jout c)) (hw : S.WT (S.nx y)) :
+theorem Side.jout_flp (M : Min (ν + 1) r S d k) (H : S.Side d X x y (.jout c)) (hw : S.WT (S.nx y)) :
     ¬ S.Flp y := by
   intro hf
   have hg := M.glued
@@ -241,7 +241,7 @@ theorem Side.jout_flp (M : Min r S d k) (H : S.Side d X x y (.jout c)) (hw : S.W
   exact (hwc.lines M f0.jn hP).2.1 h1
 
 /-- the link `y` is reflex at `p`, if `J` lies behind it -/
-theorem MinSide.outer_mk_jout (M : Min r S d k) (h : MinSide r S d X x y (.jout c))
+theorem MinSide.outer_mk_jout (M : Min (ν + 1) r S d k) (h : MinSide (ν + 1) r S d X x y (.jout c))
     (hw : S.WT (S.nx y)) (hU : 2 ≤ S.U X (S.apex (S.nx y))) : S.Mk (S.lk y) := by
   classical
   have hg := M.glued
@@ -279,7 +279,7 @@ theorem MinSide.outer_mk_jout (M : Min r S d k) (h : MinSide r S d X x y (.jout 
   · exact h1.2.1
 
 /-- if both links are reflex at `p`, the same triangle lies behind both -/
-theorem Side.one_behind (M : Min r S d k) (H : S.Side d X x y κ) (hw : S.WT (S.pv x))
+theorem Side.one_behind (M : Min ν r S d k) (H : S.Side d X x y κ) (hw : S.WT (S.pv x))
     (h1 : S.Mk x) (h2 : S.Mk (S.lk y)) : S.lk x = S.pv (S.lk y) := by
   have hg := M.glued
   obtain ⟨hx, hl, hlx⟩ := H.x_mem
@@ -293,7 +293,7 @@ theorem Side.one_behind (M : Min r S d k) (H : S.Side d X x y κ) (hw : S.WT (S.
 
 /-- **the case that the paper does not have**: `S - X` is a single triangle. Then every vertex of `S` is a
 vertex of `X` -/
-theorem Side.names_all (M : Min r S d k) (H : S.Side d X x y .wall)
+theorem Side.names_all (M : Min ν r S d k) (H : S.Side d X x y .wall)
     (e : S.lk x = S.pv (S.lk y)) (hs : s ∈ S.A) : S.org s ∈ S.nms X := by
   classical
   have hg := M.glued
@@ -329,7 +329,7 @@ theorem Side.names_all (M : Min r S d k) (H : S.Side d X x y .wall)
     rfl
 
 /-- **Lemma 8.3**: the smallest fragment is inner, if it is not a Z -/
-theorem MinSide.is_inner (M : Min r S d k) (h : MinSide r S d X x y κ) (hκ : κ.jins = 0) :
+theorem MinSide.is_inner (M : Min (ν + 1) r S d k) (h : MinSide (ν + 1) r S d X x y κ) (hκ : κ.jins = 0) :
     S.Inn X (S.org x) := by
   classical
   by_contra ho

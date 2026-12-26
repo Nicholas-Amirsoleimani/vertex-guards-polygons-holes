@@ -5,8 +5,8 @@ public import Corners.Core.CapLean
 /-! # Going back: the good set
 
 The end of Section 10. `G₀` is a good set of the complex with `E`, after flips in the rest;
-`G₁` is a solution for `X`, after flips in `X`. `CapOf.join` makes the flips in the rest first and then those
-in `X`; the result is `W`. `CapOf.finish` shows that a set `G` of at most `k` vertices that contains `G₀` and
+`G₁` belongs to an answer for `X`, after flips in `X`. `CapOf.join` makes the flips in the rest first and then those
+in `X`; the result is `W`. `CapOf.finish` shows that every set `G` that contains `G₀` and
 `G₁` is good in `W`, if the two triangles of the rest behind `x` and `y` are hit or supported. Every other
 triangle of the rest has the same neighbors as in the complex with `E`. -/
 
@@ -19,16 +19,6 @@ namespace Reg
 
 variable {D V : Type} [DecidableEq D] {r : Rule V} {S T U W T₀ : Reg D V} {d x y o z w : D} {k : ℕ}
   {X : Finset D} {κ : Gate D} {c₁ c₂ v : V} {α β γ : ℝ} {G G₀ G₁ : Finset V}
-
-theorem Leans.turn (h : S.Glued) (hz : z ∈ S.A) (hw : w ∈ S.tri z) (hl : S.Leans G z) :
-    S.Leans G w := by
-  unfold Leans at hl ⊢
-  rwa [h.tri_eq hz hw]
-
-theorem Hit.turn (h : S.Glued) (hz : z ∈ S.A) (hw : w ∈ S.tri z) (hl : S.Hit G z) :
-    S.Hit G w := by
-  unfold Hit at hl ⊢
-  rwa [h.tri_eq hz hw]
 
 section Glue
 variable (Q : CapOf r S d k X x y κ c₁ c₂ o α β γ) (hT : Reach r d S T) (hTs : Same X S T)
@@ -84,25 +74,24 @@ theorem CapOf.hit_y (h1 : S.org x ∈ G ∨ S.org y ∈ G) : W.Hit G (S.lk y) :=
 include hUW
 
 /-- if the triangles of the rest behind `x` and `y` are hit or supported by `G` in `W` whenever they were
-supported by `G₀`, then `G` is a good set of `W` with at most `k` vertices; this is a contradiction -/
+supported by `G₀`, then `G` is a good set of `W` -/
 theorem CapOf.finish (hts : U.TSet X) (hG : (T.capReg X x o y α β γ).Good G₀ d)
-    (hf : ∀ z ∈ X, (U.res X).Fed G₁ z) (h0 : G₀ ⊆ G) (h1 : G₁ ⊆ G) (hk : G.card ≤ k)
+    (hf : ∀ z ∈ X, (U.res X).Fed G₁ z) (h0 : G₀ ⊆ G) (h1 : G₁ ⊆ G)
     (kx : (T.capReg X x o y α β γ).Leans G₀ (S.lk x) → W.Hit G (S.lk x) ∨ W.Leans G (S.lk x))
     (ky : (T.capReg X x o y α β γ).Leans G₀ (S.lk y) → W.Hit G (S.lk y) ∨ W.Leans G (S.lk y)) :
-    False := by
+    S.Got r d G := by
   have M := Q.M
   have H := Q.H
   have P := Q.capG' hT hTs
   have hSW := hT.trans hW
-  have MW := M.reach hSW
-  have hWg := MW.glued
+  have hWg := (hSW.ok M.ok).glued
   have hWA := hW.A
   have hTA := hT.A
   rw [← hTA] at hWs
   have tR := P.tR
   have hs' := P.same (α := α) (β := β) (γ := γ)
   have hC := P.glued (α := α) (β := β) (γ := γ)
-  refine M.bad ⟨W, hSW, G, hk, ?_, fun z hz => ?_⟩
+  refine ⟨W, hSW, ?_, fun z hz => ?_⟩
   · exact P.hit_W hWA hWs (Finset.mem_sdiff.2 ⟨by rw [hTA]; exact M.hd, H.nd⟩) h0 hG.1
   by_cases hzX : z ∈ X
   · have h2 := Fed.congr hUW hts hzX (hf z hzX)
@@ -111,13 +100,18 @@ theorem CapOf.finish (hts : U.TSet X) (hG : (T.capReg X x o y α β γ).Good G�
       exact H.ts.1
     exact Fed.mono h1 (Fed.lift hWg h3 hzX h2)
   have hzR : z ∈ T.A \ X := Finset.mem_sdiff.2 ⟨by rw [← hWA]; exact hz, hzX⟩
-  obtain ⟨f1, -, f3, f4⟩ := hG.2 z (CapG.R_sub hzR)
+  obtain ⟨f1, f2, f3, f4⟩ := hG.2 z (CapG.R_sub hzR)
+  have wtri : W.tri z = T.tri z := hWs.tri tR.2 hzR
+  have leaf : W.Leaf z → T.Leaf z := fun hl => by
+    refine ⟨(Finset.mem_sdiff.1 hzR).1, (Finset.card_le_card fun w hw => ?_).trans hl.2⟩
+    obtain ⟨h1, h2⟩ := Finset.mem_filter.1 hw
+    exact Finset.mem_filter.2 ⟨by rwa [wtri], hW.link.2 h2⟩
   have e1 : W.org z = (T.capReg X x o y α β γ).org z := (hWs.org z hzR).trans (hs'.org z hzR).symm
   have e2 : W.dst z = (T.capReg X x o y α β γ).dst z :=
     (hWs.dst tR.2 hzR).trans (hs'.dst tR.2 hzR).symm
   have e3 : W.dm z = (T.capReg X x o y α β γ).dm z := (hWs.dm z hzR).trans (hs'.dm z hzR).symm
   have e4 : W.am z = (T.capReg X x o y α β γ).am z := (hWs.am z hzR).trans (hs'.am z hzR).symm
-  refine ⟨?_, fun hl => absurd hl (MW.no_leaf z), ?_, ?_⟩
+  refine ⟨?_, fun hl => P.hit_W hWA hWs hzR h0 (f2 (P.leaf_R hzR (leaf hl))), ?_, ?_⟩
   rotate_left
   · rw [e1, e2, e3]
     exact fun h2 => (f3 h2).imp (fun h3 => h0 h3) fun h3 => h0 h3
@@ -126,7 +120,6 @@ theorem CapOf.finish (hts : U.TSet X) (hG : (T.capReg X x o y α β γ).Good G�
   rcases f1 with f1 | f1
   · exact Or.inl (P.hit_W hWA hWs hzR h0 f1)
   have eT : T.lk = S.lk := hT.lk
-  have wtri : W.tri z = T.tri z := hWs.tri tR.2 hzR
   have ctri := P.tri_R (α := α) (β := β) (γ := γ) hzR
   have zW : z ∈ W.A := hz
   -- `q` is a side of the triangle of `z` at the link of `x` or `y`
@@ -187,16 +180,16 @@ theorem CapOf.finish (hts : U.TSet X) (hG : (T.capReg X x o y α β γ).Good G�
 
 end Glue
 
-/-- **The end of the proof when only `x'` or only `y'` lies in `G₀`.** By `hx`, the triangle of the rest
+/-- **The union is good.** By `hx`, the triangle of the rest
 behind `x` is hit by `G`, or the triangle of `X` at this link is hit by `G₁`; `hy` is the same for `y`. The
-flips in `X` do not change `E_x` and `E_y`. So `CapOf.lean_x` and `CapOf.lean_y` apply, and `CapOf.finish`
-gives a contradiction -/
+flips in `X` do not change `E_x` and `E_y`. So `CapOf.lean_x` and `CapOf.lean_y` apply, and then
+`CapOf.finish` -/
 theorem CapOf.glue (Q : CapOf r S d k X x y κ c₁ c₂ o α β γ) (hT : Reach r d S T)
     (hTs : Same X S T) (_hTX : T.TSet X) (hG : (T.capReg X x o y α β γ).Good G₀ d)
     (hU : S.Inside r d X U) (hUt : Same (S.tri x ∪ S.tri y) S U)
-    (hf : ∀ z ∈ X, (U.res X).Fed G₁ z) (h0 : G₀ ⊆ G) (h1 : G₁ ⊆ G) (hk : G.card ≤ k)
+    (hf : ∀ z ∈ X, (U.res X).Fed G₁ z) (h0 : G₀ ⊆ G) (h1 : G₁ ⊆ G)
     (hx : S.org x ∈ G ∨ S.dst x ∈ G ∨ U.Hit G₁ x)
-    (hy : S.org x ∈ G ∨ S.org y ∈ G ∨ U.Hit G₁ y) : False := by
+    (hy : S.org x ∈ G ∨ S.org y ∈ G ∨ U.Hit G₁ y) : S.Got r d G := by
   obtain ⟨W, hW, hWs, hUW⟩ := Q.join hT hTs hU
   have H := Q.H
   have hts := hU.ts
@@ -208,7 +201,7 @@ theorem CapOf.glue (Q : CapOf r S d k X x y κ c₁ c₂ o α β γ) (hT : Reach
     have h3 : (U.res X).Hit G₁ z := h2
     have h4 : (W.res X).Hit G₁ z := (Twin.of_same hUW hts).hit_imp hz h3
     exact Hit.mono h1 h4
-  refine Q.finish hT hTs hW hWs hUW hts hG hf h0 h1 hk (fun hl => ?_) fun hl => ?_
+  refine Q.finish hT hTs hW hWs hUW hts hG hf h0 h1 (fun hl => ?_) fun hl => ?_
   · rcases hx with hx | hx | hx
     · exact Or.inl (Q.hit_x hT hTs hW hWs (Or.inl hx))
     · exact Or.inl (Q.hit_x hT hTs hW hWs (Or.inr hx))
@@ -217,18 +210,6 @@ theorem CapOf.glue (Q : CapOf r S d k X x y κ c₁ c₂ o α β γ) (hT : Reach
     · exact Or.inl (Q.hit_y hT hTs hW hWs (Or.inl hy))
     · exact Or.inl (Q.hit_y hT hTs hW hWs (Or.inr hy))
     · exact Q.lean_y hT hTs hW hWs hWt hl h0 (over _ H.y_mem.1 hy)
-
-/-- **The end of the proof when at least two of `p`, `x'`, `y'` lie in `G₀`**: each of the two links has an
-end in `G`. So the triangles of the rest behind them are hit, and the flips in `X` may change `E_x` and
-`E_y` -/
-theorem CapOf.glue_two (Q : CapOf r S d k X x y κ c₁ c₂ o α β γ) (hT : Reach r d S T)
-    (hTs : Same X S T) (_hTX : T.TSet X) (hG : (T.capReg X x o y α β γ).Good G₀ d)
-    (hU : S.Inside r d X U) (hf : ∀ z ∈ X, (U.res X).Fed G₁ z)
-    (h0 : G₀ ⊆ G) (h1 : G₁ ⊆ G) (hk : G.card ≤ k)
-    (hx : S.org x ∈ G ∨ S.dst x ∈ G) (hy : S.org x ∈ G ∨ S.org y ∈ G) : False := by
-  obtain ⟨W, hW, hWs, hUW⟩ := Q.join hT hTs hU
-  exact Q.finish hT hTs hW hWs hUW hU.ts hG hf h0 h1 hk
-    (fun _ => Or.inl (Q.hit_x hT hTs hW hWs hx)) fun _ => Or.inl (Q.hit_y hT hTs hW hWs hy)
 
 end Reg
 end Corners

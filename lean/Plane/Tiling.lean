@@ -147,9 +147,10 @@ theorem ind_union {A B : Finset (V × V)} (h : Disjoint A B) (a b : V) :
   · simp [h1, Finset.disjoint_left.1 h h1]
   · simp [h1]
 
-/-- the triangle is put back -/
-theorem Tiling.add (h : Rim p W) {v w z : V} (E : Ear p W v w z) (T : Tiling p (peelW W v w z)) :
-    Nonempty (Tiling p W) := by
+/-- the triangle is put back, and nothing else changes -/
+theorem Tiling.add' (h : Rim p W) {v w z : V} (E : Ear p W v w z) (T : Tiling p (peelW W v w z)) :
+    ∃ T' : Tiling p W, T'.D = T.D ∪ triW v w z ∧ (∀ d ∈ T.D, T'.th d = T.th d) ∧
+      T'.th (v, w) = z ∧ T'.th (w, z) = v ∧ T'.th (z, v) = w ∧ Disjoint T.D (triW v w z) := by
   classical
   obtain ⟨n1, n2, n3⟩ := E.ne
   have D2 : 0 < ccw (p w) (p z) (p v) := by rw [ccw_rot]; exact E.pos
@@ -201,7 +202,7 @@ theorem Tiling.add (h : Rim p W) {v w z : V} (E : Ear p W v w z) (T : Tiling p (
   have m1 : (v, w) ∈ T.D ∪ triW v w z := Finset.mem_union_right _ (by simp [triW])
   have m2 : (w, z) ∈ T.D ∪ triW v w z := Finset.mem_union_right _ (by simp [triW])
   have m3 : (z, v) ∈ T.D ∪ triW v w z := Finset.mem_union_right _ (by simp [triW])
-  refine ⟨⟨T.D ∪ triW v w z, th, ?_, ?_, ?_, ?_⟩⟩
+  refine ⟨⟨T.D ∪ triW v w z, th, ?_, ?_, ?_, ?_⟩, rfl, t4, t1, t2, t3, hdis⟩
   · intro a b hab
     refine cases (P := fun d => (d.2, th d) ∈ T.D ∪ triW v w z ∧ th (d.2, th d) = d.1) ?_ ?_ ?_ ?_
       (a, b) hab
@@ -228,6 +229,12 @@ theorem Tiling.add (h : Rim p W) {v w z : V} (E : Ear p W v w z) (T : Tiling p (
     · rw [t1]; exact E.empty
     · rw [t2]; intro c hc; simp only [cTri_rot] at hc; have := E.empty c hc; tauto
     · rw [t3]; intro c hc; simp only at hc; rw [← cTri_rot] at hc; have := E.empty c hc; tauto
+
+/-- the triangle is put back -/
+theorem Tiling.add (h : Rim p W) {v w z : V} (E : Ear p W v w z) (T : Tiling p (peelW W v w z)) :
+    Nonempty (Tiling p W) :=
+  let ⟨T', _⟩ := T.add' h E
+  ⟨T'⟩
 
 /-- **Every region has a triangulation on its own corners**, as a set of directed sides. -/
 theorem Rim.tiling (h : Rim p W) : Nonempty (Tiling p W) := by

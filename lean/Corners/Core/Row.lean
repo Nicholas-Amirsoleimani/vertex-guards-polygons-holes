@@ -24,7 +24,7 @@ fan, in order. The triangle of `r i` is `z u w` with `r i : z → u`, `nx (r i) 
 *opposite* `z`) and `pv (r i) : w → z`. The next dart is `r (i + 1) = lk (pv (r i)) : z → w`. The
 fan begins with the wall `r 0` and ends with the wall `pv (r (m - 1))`.
 
-`Neat` collects what is used here of a smallest counterexample. -/
+`Neat` collects what is used here of a complex to which no reduction applies. -/
 
 @[expose] public section
 
@@ -538,7 +538,7 @@ theorem Row.marks (h : S.Piece ln o) (R : S.Row z m r) {i j : ℕ} (hij : i < j)
 
 /-! ## No link opposite `z` leads to a triangle of the fan -/
 
-/-- What this file uses of a smallest counterexample: it is a complex, different vertices have
+/-- What this file uses if no reduction applies: it is a complex, different vertices have
 different names, there are no leaves, the two ends of a link lie on different boundary curves
 (Corollary 4.3(a), (b)), and two vertices are joined by at most one link
 (Lemma 4.5(a)). -/

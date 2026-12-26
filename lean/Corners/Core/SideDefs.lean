@@ -5,7 +5,7 @@ public import Corners.Core.Mirror
 
 /-! # Fragments: the definitions
 
-A *side* `X` of a smallest counterexample is a fragment in the sense of Section 6:
+A *side* `X` of a complex is a fragment in the sense of Section 6:
 a set of triangles without the root and with exactly two links to the rest, `x : p → x'` and
 `y : y' → p`. (Both sides belong to triangles of `X`.) Its center is `p = S.org x`. The kind `Gate`
 says what lies behind `y`; the weights are those of Table 2, where `val6` is
@@ -81,13 +81,13 @@ structure Side (S : Reg D V) (d : D) (X : Finset D) (x y : D) (κ : Gate D) : Pr
 
 /-- **The smallest fragment `X`** in the text after Proposition 6.2. It is not
 trivial, that is, not a single triangle (three sides). Every fragment with fewer triangles is
-trivial, in all complexes that are reached from `S` or from its mirror image. -/
-structure MinSide (r : Rule V) (S : Reg D V) (d : D) (X : Finset D) (x y : D) (κ : Gate D) :
+trivial, in all complexes that are reached from `S` or from its mirror image by at most `ν` flips. -/
+structure MinSide (ν : ℕ) (r : Rule V) (S : Reg D V) (d : D) (X : Finset D) (x y : D) (κ : Gate D) :
     Prop where
   side : S.Side d X x y κ
   big : X.card ≠ 3
   least : ∀ (T : Reg D V) (X' : Finset D) (x' y' : D) (κ' : Gate D),
-    Reach r d S T ∨ Reach r.mir d S.mir T → T.Side d X' x' y' κ' → X'.card < X.card → X'.card = 3
+    ReachN r d S ν T ∨ ReachN r.mir d S.mir ν T → T.Side d X' x' y' κ' → X'.card < X.card → X'.card = 3
 
 /-- A regular vertex of `X`: not `p`, and if `X` is a `Z`, not `a` (there `y : a → p`). -/
 def Regular (S : Reg D V) (X : Finset D) (x y : D) (κ : Gate D) (u : V) : Prop :=

@@ -267,6 +267,10 @@ theorem posts_inj {m : ℕ} {I : Finset ℕ} {cl : ℕ → α}
 /-- the place `l` lies between the post `i` and the next post `j`, going round -/
 def InW (i j l : ℕ) : Prop := (i < j ∧ i < l ∧ l < j) ∨ (j ≤ i ∧ (l < j ∨ i < l))
 
+instance {i j l : ℕ} : Decidable (InW i j l) := by
+  unfold InW
+  infer_instance
+
 theorem Nxt.unique {I : Finset ℕ} {i j j' : ℕ} (h : Nxt I i j) (h' : Nxt I i j') : j = j' := by
   obtain ⟨a1, a2, a3⟩ := h
   obtain ⟨_, b2, b3⟩ := h'
@@ -347,32 +351,6 @@ theorem posts_window {m : ℕ} {I : Finset ℕ} {cl : ℕ → α}
   have h6 : i = i' := posts_inj h2 h3 hn.1 h4.1 (e.symm.trans (key i' j' h4 h5))
   subst h6
   rwa [hn.unique h4]
-
-/-- If `F` is constant on the classes, it has at most as many values as there are classes; if it has
-as many, it has different values on different classes. -/
-theorem factor_card {ι β : Type*} [DecidableEq β] {P : Finset ι} {cl : ι → α} {F : ι → β}
-    (h : ∀ i ∈ P, ∀ j ∈ P, cl i = cl j → F i = F j) :
-    (P.image F).card ≤ (P.image cl).card ∧
-      ((P.image cl).card ≤ (P.image F).card → ∀ i ∈ P, ∀ j ∈ P, F i = F j → cl i = cl j) := by
-  classical
-  rcases P.eq_empty_or_nonempty with e | ⟨i0, h0⟩
-  · subst e
-    simp
-  · have h1 : ∀ a, ∃ b, ∀ i ∈ P, cl i = a → F i = b := by
-      intro a
-      by_cases c : ∃ i ∈ P, cl i = a
-      · obtain ⟨i, hi, hia⟩ := c
-        exact ⟨F i, fun j hj e => h j hj i hi (e.trans hia.symm)⟩
-      · exact ⟨F i0, fun j hj e => (c ⟨j, hj, e⟩).elim⟩
-    choose φ hφ using h1
-    have h2 : P.image F = (P.image cl).image φ := by
-      rw [image_image]
-      exact image_congr fun i hi => hφ _ i (mem_coe.1 hi) rfl
-    rw [h2]
-    refine ⟨card_image_le, fun h3 i hi j hj e => ?_⟩
-    have h4 := card_image_iff.1 (le_antisymm card_image_le h3)
-    refine h4 (mem_coe.2 (mem_image_of_mem cl hi)) (mem_coe.2 (mem_image_of_mem cl hj)) ?_
-    rw [← hφ _ i hi rfl, ← hφ _ j hj rfl, e]
 
 /-- a function that has the same value at each post and at the next one to its right is constant on
 the posts -/

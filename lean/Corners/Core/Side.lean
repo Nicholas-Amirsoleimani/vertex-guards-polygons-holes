@@ -10,7 +10,7 @@ Sections 7 to 10 need them.
 
 In `MinSide` the link `x` leads to a plain triangle with apex `p`, so if the triangle behind `y` is
 a junction, the mirror image of a `MinSide` is not of this form. The word `MinS` removes the
-difference: `MinS r S d X p j` says that `X` is a smallest fragment of `S` or of `S.mir`, that `p`
+difference: `MinS ν r S d X p j` says that `X` is a smallest fragment of `S` or of `S.mir`, that `p`
 is its center, and that `j` is 1 for a `Z` and otherwise 0. It holds for `S` exactly if it holds for
 `S.mir` (`mir_minS`). So in the later files a critical pair may be taken as one of `S`, "by
 symmetry". -/
@@ -24,20 +24,20 @@ namespace Reg
 
 open Finset
 
-variable {D V : Type} [DecidableEq D] {r : Rule V} {S : Reg D V} {d c c' s q q' x y : D} {k : ℕ}
+variable {D V : Type} [DecidableEq D] {r : Rule V} {S : Reg D V} {d c c' s q q' x y : D} {k ν : ℕ}
   {ln : V → ℕ} {o : ℕ} {u v z p : V} {X : Finset D} {κ : Gate D} {j : ℕ}
 
 /-! ## The two kinds of flips -/
 
 /-- **Lemma 4.9(b)**: the flip of the link `z a` of a flippable pair. It is allowed by
 `FFlag.reach`. -/
-theorem FFlag.turned (M : Min r S d k) (f : S.FFlag d c) :
+theorem FFlag.turned (M : Min ν r S d k) (f : S.FFlag d c) :
     S.Turned (S.flip r (S.pv c)) c := f.turn M
 
 /-- **Lemma 4.9(a)**: the flip of a link between two junctions that are not the root. -/
-theorem Min.flip_junctions (M : Min r S d k) (hs : S.Flp s) (h1 : S.Jn s) (h2 : S.Jn (S.lk s))
+theorem Min.flip_junctions (M : Min ν r S d k) (hs : S.Flp s) (h1 : S.Jn s) (h2 : S.Jn (S.lk s))
     (d1 : d ∉ S.tri s) (d2 : d ∉ S.tri (S.lk s)) :
-    Reach r d S (S.flip r s) ∧ (∀ v, (S.flip r s).v0 v = S.v0 v) ∧
+    ReachN r d S 1 (S.flip r s) ∧ (∀ v, (S.flip r s).v0 v = S.v0 v) ∧
       (∀ x ∈ S.tri s ∪ S.tri (S.lk s), (S.flip r s).Jn x) ∧
       Same (S.A \ (S.tri s ∪ S.tri (S.lk s))) S (S.flip r s) := M.flip_jns hs h1 h2 d1 d2
 
@@ -48,7 +48,7 @@ triangles, then every loaded wall belongs to one of them, and `v(u)` is at least
 `u`. *Proof:* there are as many vertices as walls, and every plain triangle has one apex. So the sum
 of `v0 u - 1` over the hubs `u` is the number of loaded walls plus the number of vertices `u` with
 `v(u) = 0`, and the trivial fragments at the hubs have different loaded walls. -/
-theorem Min.first_count_all (M : Min r S d k)
+theorem Min.first_count_all (M : Min (ν + 1) r S d k)
     (hc : ∀ (z : V) (m : ℕ) (ρ : ℕ → D) (i j : ℕ), S.Row z m ρ → 2 ≤ S.v0 z →
       Nxt (S.pst m ρ) i j → i < j → (S.lobe ρ (S.pst m ρ) ∅ (ρ (i + 1))).card = 3) :
     (∀ q ∈ S.A, 0 < S.dm q → S.CapWish q) ∧ ∀ x ∈ S.A, ¬ S.Idle (S.org x) := M.count_all hc
@@ -56,11 +56,11 @@ theorem Min.first_count_all (M : Min r S d k)
 /-- **Lemma 6.6.** Let `s` be a flippable link between two junctions of the inner
 fragment `X`, or the link of a flippable pair in `X` whose target is not `p`. The flip is allowed,
 and `X` is again a smallest fragment with the same center, and inner. -/
-theorem MinSide.flip (M : Min r S d k) (h : MinSide r S d X x y κ) (hj : κ.jins = 0)
+theorem MinSide.flip (M : Min (ν + 1) r S d k) (h : MinSide (ν + 1) r S d X x y κ) (hj : κ.jins = 0)
     (hi : S.Inn X (S.org x)) (hs : s ∈ X) (hl : S.lk s ∈ X) (hf : S.Flp s)
     (hk : (S.Jn s ∧ S.Jn (S.lk s)) ∨ (∃ c, s = S.pv c ∧ S.FFlag d c ∧ S.target c ≠ S.org x) ∨
       ∃ c, s = S.nx c ∧ S.mir.FFlag d c ∧ S.mir.target c ≠ S.org x) :
-    Reach r d S (S.flip r s) ∧ MinSide r (S.flip r s) d X x y κ ∧
+    ReachN r d S 1 (S.flip r s) ∧ MinSide ν r (S.flip r s) d X x y κ ∧
       (S.flip r s).org x = S.org x ∧ (S.flip r s).Inn X (S.org x) := by
   obtain ⟨h1, h2⟩ := h.flip_all M hj hs hl hf hk
   obtain ⟨ln, o, hP⟩ := M.ok
@@ -70,14 +70,14 @@ theorem MinSide.flip (M : Min r S d k) (h : MinSide r S d X x y κ) (hj : κ.jin
 
 /-- **Lemma 6.7** for a critical pair of `S` in `X`: `X` is inner and not a `Z`, and
 case (α) or case (β) holds. -/
-theorem MinSide.flag_inside (M : Min r S d k) (h : MinSide r S d X x y κ)
+theorem MinSide.flag_inside (M : Min (ν + 1) r S d k) (h : MinSide (ν + 1) r S d X x y κ)
     (f : S.FFlag d c ∨ S.DFlag d c) (hc : c ∈ X) (hJ : S.nb c ∈ X) :
     S.Inn X (S.org x) ∧ κ.jins = 0 ∧ (S.Idle (S.target c) ∨ S.FrontBeside c) :=
   h.inside M f hc hJ
 
 /-- **Lemma 6.7** for a critical pair of the mirror image; it must not be the pair that
 defines `X` if `X` is a `Z`. -/
-theorem MinSide.flag_inside' (M : Min r S d k) (h : MinSide r S d X x y κ)
+theorem MinSide.flag_inside' (M : Min (ν + 1) r S d k) (h : MinSide (ν + 1) r S d X x y κ)
     (f : S.mir.FFlag d c ∨ S.mir.DFlag d c) (hc : c ∈ X) (hJ : S.ob c ∈ X) (hn : κ ≠ .jin c) :
     S.Inn X (S.org x) ∧ κ.jins = 0 ∧ (S.mir.Idle (S.mir.target c) ∨ S.mir.FrontBeside c) :=
   h.inside' M f hc hJ hn
@@ -86,7 +86,7 @@ theorem MinSide.flag_inside' (M : Min r S d k) (h : MinSide r S d X x y κ)
 
 namespace MinS
 section
-variable (M : Min r S d k) (h : MinS r S d X p j)
+variable (M : Min ν r S d k) (h : MinS ν r S d X p j)
 include M h
 
 theorem ts : S.TSet X := by
@@ -148,11 +148,23 @@ theorem p_mem : ∃ w ∈ X, S.org w = p := by
   · exact ⟨x, h.side.x_mem.1, e⟩
   · exact (mir_name M.glued hX).1 ⟨x, h.side.x_mem.1, e⟩
 
+end
+
+section
+variable (M : Min (ν + 1) r S d k) (h : MinS (ν + 1) r S d X p j)
+include M h
+
 /-- no loaded wall ends at the center -/
 theorem bare : S.Bare p := by
   rcases h with ⟨x, y, κ, h, rfl, -⟩ | ⟨x, y, κ, h, rfl, -⟩
   · exact h.side.bare M
   · exact (mir_bare M.glued _).1 (h.side.bare M.mir)
+
+end
+
+section
+variable (M : Min ν r S d k) (h : MinS ν r S d X p j)
+include M h
 
 /-- the center is the apex of a plain triangle, the one behind `x` -/
 theorem p_v0 : 1 ≤ S.v0 p := by
@@ -234,6 +246,12 @@ theorem capWish_in (hq : q ∈ X) (hw : S.CapWish q) :
     rw [mir_nx hg hqA] at h3
     exact ⟨h1, h3, h2⟩
 
+end
+
+section
+variable (M : Min (ν + 1) r S d k) (h : MinS (ν + 1) r S d X p j)
+include M h
+
 /-- **Lemma 6.5(b)**: an outer fragment and a `Z` have no exceptional wall. -/
 theorem no_free (ho : ¬ S.Inn X p ∨ j = 1) (hq : q ∈ X) : ¬ S.FreeWish q := by
   intro hw
@@ -308,7 +326,7 @@ theorem flag_inside (hj : j = 0) (f : S.FFlag d c ∨ S.DFlag d c) (hc : c ∈ X
 /-- **Lemma 6.6** for a pair of `S` and for two junctions. -/
 theorem flip (hj : j = 0) (hi : S.Inn X p) (hs : s ∈ X) (hl : S.lk s ∈ X) (hf : S.Flp s)
     (hk : (S.Jn s ∧ S.Jn (S.lk s)) ∨ ∃ c, s = S.pv c ∧ S.FFlag d c ∧ S.target c ≠ p) :
-    Reach r d S (S.flip r s) ∧ MinS r (S.flip r s) d X p 0 ∧ (S.flip r s).Inn X p := by
+    ReachN r d S 1 (S.flip r s) ∧ MinS ν r (S.flip r s) d X p 0 ∧ (S.flip r s).Inn X p := by
   have hX := h.ts M
   have hg := M.glued
   have hi' : (S.flip r s).Inn X p := (flip_inn M hf.1).2 hi
@@ -332,7 +350,7 @@ theorem flip (hj : j = 0) (hi : S.Inn X p) (hs : s ∈ X) (hl : S.lk s ∈ X) (h
     obtain ⟨h1, h2, h3, _⟩ := h.flip M.mir hj ((mir_inn hg hX).2 hi) hs hl
       ((mir_flp hg hf.1.1).2 hf) hk'
     rw [← e1] at h1 h2 h3
-    have h4 := (Reach.of_mir hP M.no_am h1).1
+    have h4 := ReachN.of_mir hP M.no_am h1
     rw [mir_mir] at h4
     exact ⟨h4, Or.inr ⟨x, y, κ, h2, h3, hj⟩, hi'⟩
 

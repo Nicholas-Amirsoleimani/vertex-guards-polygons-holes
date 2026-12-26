@@ -5,7 +5,7 @@ public import Corners.Core.Net
 /-! # Rigid fragments: the definitions
 
 Section 9. `X` is the smallest fragment that is not trivial. It is inner and not a Z, so it is
-an M_j or an inner A: `h : MinS r S d X p 0`, `hi : S.Inn X p`. The result is `MinS.rigid`,
+an M_j or an inner A: `h : MinS ν r S d X p 0`, `hi : S.Inn X p`. The result is `MinS.rigid`,
 Proposition 9.2. All definitions are the same for `S` and its mirror image, so we may take a
 critical pair in the orientation in which `J` lies behind the side `pv c` of `t`.
 
@@ -68,7 +68,7 @@ def OnlyFlag (S : Reg D V) (d : D) (X : Finset D) (c : D) : Prop :=
 
 end Words
 
-variable {D V : Type} [DecidableEq D] {r : Rule V} {S : Reg D V} {d c s s' u x y : D} {k : ℕ}
+variable {D V : Type} [DecidableEq D] {r : Rule V} {S : Reg D V} {d c s s' u x y : D} {k ν : ℕ}
   {X : Finset D} {p v c₁ c₂ : V} {A : Finset V}
 
 /-! ## 2. The mirror image -/
@@ -131,7 +131,7 @@ theorem mir_isRigid (h : S.Glued) (hX : S.TSet X) : S.mir.IsRigid X p ↔ S.IsRi
 
 /-- **Lemma 2.3(b) for `X`**: at least three vertices are convex in `X`; if there are only three,
 their angles have a sum of at most 180 degrees -/
-theorem MinS.three (M : Min r S d k) (h : MinS r S d X p 0) (hi : S.Inn X p) :
+theorem MinS.three (M : Min ν r S d k) (h : MinS ν r S d X p 0) (hi : S.Inn X p) :
     ∃ a ∈ S.nms X, ∃ b ∈ S.nms X, ∃ c ∈ S.nms X, a ≠ b ∧ a ≠ c ∧ b ≠ c ∧
       (S.res X).tot a < 1 ∧ (S.res X).tot b < 1 ∧ (S.res X).tot c < 1 ∧
       ((∀ v ∈ S.nms X, (S.res X).tot v < 1 → v = a ∨ v = b ∨ v = c) →
@@ -150,7 +150,7 @@ theorem MinS.three (M : Min r S d k) (h : MinS r S d X p 0) (hi : S.Inn X p) :
 
 /-- **Equation (9.1)**: the sum of the charges of all vertices other than `p` is 2 + φ(X) +
 r(X) -/
-theorem MinS.sum_rest (M : Min r S d k) (h : MinS r S d X p 0) (hi : S.Inn X p) [DecidableEq V] :
+theorem MinS.sum_rest (M : Min (ν + 1) r S d k) (h : MinS (ν + 1) r S d X p 0) (hi : S.Inn X p) [DecidableEq V] :
     ∑ v ∈ (S.nms X).erase p, S.net X v = 2 + S.phi X + S.DD X := by
   have h1 := M.net_sum (h.ts M)
   obtain ⟨h2, h3⟩ := h.inner_net M hi
@@ -163,7 +163,7 @@ theorem MinS.sum_rest (M : Min r S d k) (h : MinS r S d X p 0) (hi : S.Inn X p) 
 /-- **The first of the two lemmas.** If no vertex other than `p`, `c₁`, `c₂` is convex, then these three are,
 and `X` is rigid as soon as the inequality (9.2) holds at `x` and at `y`, if they are neither `c₁`
 nor `c₂` -/
-theorem MinS.rigid_of (M : Min r S d k) (h : MinS r S d X p 0) (hi : S.Inn X p)
+theorem MinS.rigid_of (M : Min ν r S d k) (h : MinS ν r S d X p 0) (hi : S.Inn X p)
     (hc : ∀ v ∈ S.nms X, v ≠ p → (S.res X).tot v < 1 → v = c₁ ∨ v = c₂)
     (hg : ∀ u, S.GateD X p u → S.org u ≠ c₁ → S.org u ≠ c₂ → S.GateOK X u) :
     S.Rigid X p c₁ c₂ := by

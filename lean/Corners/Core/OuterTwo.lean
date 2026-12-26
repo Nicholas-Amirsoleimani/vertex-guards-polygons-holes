@@ -31,7 +31,7 @@ noncomputable section
 namespace Corners
 namespace Reg
 
-variable {D V : Type} [DecidableEq D] {r : Rule V} {S : Reg D V} {d c x y z : D} {k : ℕ}
+variable {D V : Type} [DecidableEq D] {r : Rule V} {S : Reg D V} {d c x y z : D} {k ν : ℕ}
   {X : Finset D} {v : V} {κ : Gate D} {A : Finset V} {ln : V → ℕ} {o m : ℕ}
 
 /-- if numbers `1 - g v`, each less than 1, have a sum of more than 1, at least two of them are positive; if
@@ -82,8 +82,8 @@ theorem two_of_sum {F : Finset V} {g : V → ℝ} (hg : ∀ v ∈ F, 0 < g v)
   have h5 : 0 < g b := hg b (hPF hb)
   linarith
 
-/-- exactly one wall starts at each vertex of a smallest counterexample -/
-theorem Min.cop_all (M : Min r S d k) (hz : z ∈ S.A) : S.cop (S.org z) = 1 := by
+/-- exactly one wall starts at each vertex, if no reduction applies -/
+theorem Min.cop_all (M : Min ν r S d k) (hz : z ∈ S.A) : S.cop (S.org z) = 1 := by
   classical
   obtain ⟨ln, o, hP⟩ := M.ok
   obtain ⟨w, hw, hwz⟩ := hP.name_has_wall hz
@@ -113,7 +113,7 @@ theorem Piece.rest_compl (h : S.Piece ln o) (hX : S.TSet X) (hXc : (S.res X).Con
   exact h1
 
 /-- both walls at the center of an outer fragment lie in the fragment -/
-theorem Side.outer_walls (M : Min r S d k) (H : S.Side d X x y κ) (ho : ¬ S.Inn X (S.org x))
+theorem Side.outer_walls (M : Min ν r S d k) (H : S.Side d X x y κ) (ho : ¬ S.Inn X (S.org x))
     (q : D) (hq : S.Wall q) (he : S.org q = S.org x ∨ S.dst q = S.org x) : q ∈ X := by
   classical
   have hg : S.Glued := M.glued
@@ -162,7 +162,7 @@ theorem Side.outer_walls (M : Min r S d k) (H : S.Side d X x y κ) (ho : ¬ S.In
 
 /-- **The fan of every other vertex on the boundary curve of `p` lies in `X`**: going along this curve from
 `p`, one stays in `X` until one comes back to `p` -/
-theorem Side.line_rest (M : Min r S d k) (H : S.Side d X x y κ) (ho : ¬ S.Inn X (S.org x))
+theorem Side.line_rest (M : Min ν r S d k) (H : S.Side d X x y κ) (ho : ¬ S.Inn X (S.org x))
     (hP : S.Piece ln o) (hz : z ∈ S.A) (hl : ln (S.org z) = ln (S.org x))
     (hp : S.org z ≠ S.org x) : z ∈ X := by
   have hg : S.Glued := M.glued
@@ -235,7 +235,7 @@ theorem Side.line_rest (M : Min r S d k) (H : S.Side d X x y κ) (ho : ¬ S.Inn 
   exact (h1.mp ⟨hzX, hl, hp⟩).1 hxX
 
 /-- so the other vertices on the boundary curve of `p` have the same angle in `X` as in `S` -/
-theorem Side.tot_line (M : Min r S d k) (H : S.Side d X x y κ) (ho : ¬ S.Inn X (S.org x))
+theorem Side.tot_line (M : Min ν r S d k) (H : S.Side d X x y κ) (ho : ¬ S.Inn X (S.org x))
     (hP : S.Piece ln o) (hv : ln v = ln (S.org x)) (hp : v ≠ S.org x) :
     (S.res X).tot v = S.tot v := by
   classical
@@ -258,7 +258,7 @@ theorem Side.tot_line (M : Min r S d k) (H : S.Side d X x y κ) (ho : ¬ S.Inn X
 /-- **Lemma 8.2 as a statement about a sum.** There are vertices of `X` other than `p` whose
 numbers `1 - angle` have a sum of more than 1; if this sum is less than 2, the angles of `X` at the two copies
 of `p` have a sum of less than 180 degrees -/
-theorem Side.two_sum (M : Min r S d k) (H : S.Side d X x y κ) (ho : ¬ S.Inn X (S.org x)) :
+theorem Side.two_sum (M : Min ν r S d k) (H : S.Side d X x y κ) (ho : ¬ S.Inn X (S.org x)) :
     ∃ F : Finset V, (∀ v ∈ F, v ∈ S.nms X ∧ v ≠ S.org x) ∧
       1 < ∑ v ∈ F, (1 - (S.res X).tot v) ∧
       (∑ v ∈ F, (1 - (S.res X).tot v) < 2 → (S.res X).tot (S.org x) < 1) := by
@@ -396,7 +396,7 @@ theorem Side.two_sum (M : Min r S d k) (H : S.Side d X x y κ) (ho : ¬ S.Inn X 
 
 /-- **Lemma 8.2.** An outer fragment has two convex vertices other than `p`; if it has only
 two, the angles at the two copies of `p` have a sum of less than 180 degrees -/
-theorem MinSide.two_convex (M : Min r S d k) (h : MinSide r S d X x y κ)
+theorem MinSide.two_convex (M : Min ν r S d k) (h : MinSide ν r S d X x y κ)
     (ho : ¬ S.Inn X (S.org x)) :
     ∃ a ∈ S.nms X, ∃ b ∈ S.nms X, a ≠ b ∧ a ≠ S.org x ∧ b ≠ S.org x ∧ (S.res X).tot a < 1 ∧
       (S.res X).tot b < 1 ∧

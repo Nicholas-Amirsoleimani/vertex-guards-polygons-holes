@@ -62,20 +62,20 @@ structure Turned (S T : Reg D V) (c : D) : Prop where
 
 /-- **A smallest fragment of `S` or of its mirror image**, with center `p`; `j` is 1 for a `Z`,
 otherwise 0. -/
-def MinS (r : Rule V) (S : Reg D V) (d : D) (X : Finset D) (p : V) (j : ℕ) : Prop :=
-  (∃ x y κ, MinSide r S d X x y κ ∧ S.org x = p ∧ κ.jins = j) ∨
-    ∃ x y κ, MinSide r.mir S.mir d X x y κ ∧ S.mir.org x = p ∧ κ.jins = j
+def MinS (ν : ℕ) (r : Rule V) (S : Reg D V) (d : D) (X : Finset D) (p : V) (j : ℕ) : Prop :=
+  (∃ x y κ, MinSide ν r S d X x y κ ∧ S.org x = p ∧ κ.jins = j) ∨
+    ∃ x y κ, MinSide ν r.mir S.mir d X x y κ ∧ S.mir.org x = p ∧ κ.jins = j
 
 end Words
 
-variable {D V : Type} [DecidableEq D] {r : Rule V} {S : Reg D V} {d c c' s q q' x y : D} {k : ℕ}
+variable {D V : Type} [DecidableEq D] {r : Rule V} {S : Reg D V} {d c c' s q q' x y : D} {k ν : ℕ}
   {ln : V → ℕ} {o : ℕ} {u v z p : V} {X : Finset D} {κ : Gate D} {j : ℕ}
 
 /-! ## Small facts about reflex links, demands, and critical pairs -/
 
 /-- Lemma 5.5 for two plain triangles with the same apex: their walls lie on one
 boundary curve, and the apex lies on another one. -/
-theorem Min.one_line' (M : Min r S d k) (hP : S.Piece ln o) (hc : S.Post c) (hc' : S.Post c')
+theorem Min.one_line' (M : Min ν r S d k) (hP : S.Piece ln o) (hc : S.Post c) (hc' : S.Post c')
     (e : S.apex c' = S.apex c) :
     ln (S.org c) = ln (S.org c') ∧ ln (S.org c) ≠ ln (S.apex c) := by
   have h := M.glued
@@ -91,7 +91,7 @@ theorem Min.one_line' (M : Min r S d k) (hP : S.Piece ln o) (hc : S.Post c) (hc'
   exact ⟨h3, h1⟩
 
 /-- no loaded wall starts where a loaded wall ends -/
-theorem Min.wish_apart (M : Min r S d k) (hq : q ∈ S.A) (h1 : 0 < S.dm q) (hq' : q' ∈ S.A)
+theorem Min.wish_apart (M : Min ν r S d k) (hq : q ∈ S.A) (h1 : 0 < S.dm q) (hq' : q' ∈ S.A)
     (h2 : 0 < S.dm q') : S.dst q ≠ S.org q' := by
   intro e
   have h := M.glued
@@ -130,20 +130,20 @@ theorem mk_cases (hP : S.Piece ln o) (hl : S.Link x) :
     · exact Or.inl ⟨⟨hl, h1, h2⟩, h1, h2⟩
 
 /-- `t` is plain, `J` is a junction, and neither of them is the root -/
-theorem Min.flag_jn (M : Min r S d k) (f : S.FFlag d c ∨ S.DFlag d c) :
+theorem Min.flag_jn (M : Min ν r S d k) (f : S.FFlag d c ∨ S.DFlag d c) :
     S.WT c ∧ S.Jn (S.nb c) ∧ d ∉ S.tri c ∧ d ∉ S.tri (S.nb c) :=
   f.elim (fun f => ⟨f.wt, (f.jn M).1, f.nd, (f.jn M).2⟩) fun f => ⟨f.wt, f.jn, f.nd, f.nj⟩
 
 /-- **Proposition 5.6(a).** No loaded wall ends at the target of a critical pair. -/
-theorem Min.target_bare (M : Min r S d k) (f : S.FFlag d c ∨ S.DFlag d c) :
+theorem Min.target_bare (M : Min (ν + 1) r S d k) (f : S.FFlag d c ∨ S.DFlag d c) :
     S.Bare (S.target c) := f.elim (fun f => f.bare M) fun f => f.bare M
 
 /-- so if the target `p` is the apex of no plain triangle, then `v(p) = 0` -/
-theorem Min.target_idle (M : Min r S d k) (f : S.FFlag d c ∨ S.DFlag d c)
+theorem Min.target_idle (M : Min (ν + 1) r S d k) (f : S.FFlag d c ∨ S.DFlag d c)
     (h : S.v0 (S.target c) = 0) : S.Idle (S.target c) := ⟨h, M.target_bare f⟩
 
 /-- the vertices `z`, `a`, `b`, `p` of a critical pair are pairwise different -/
-theorem Min.flag_names (M : Min r S d k) (f : S.FFlag d c ∨ S.DFlag d c) :
+theorem Min.flag_names (M : Min ν r S d k) (f : S.FFlag d c ∨ S.DFlag d c) :
     S.target c ≠ S.apex c ∧ S.target c ≠ S.org c ∧ S.target c ≠ S.dst c ∧ S.apex c ≠ S.org c ∧
       S.apex c ≠ S.dst c ∧ S.org c ≠ S.dst c := by
   obtain ⟨hc, hj, _, _⟩ := M.flag_jn f
@@ -173,7 +173,7 @@ theorem mir_hasWT (h : S.Glued) (hx : x ∈ S.A) : S.mir.HasWT x ↔ S.HasWT x :
   rw [mir_tri h hx]
   exact exists_congr fun c => and_congr_right fun hc => mir_wt h (h.tri_sub hx hc)
 
-theorem mir_v0 (M : Min r S d k) (v : V) : S.mir.v0 v = S.v0 v := by
+theorem mir_v0 (M : Min ν r S d k) (v : V) : S.mir.v0 v = S.v0 v := by
   classical
   have h := M.glued
   rw [v0_posts M.mir.glued, v0_posts h]
@@ -199,11 +199,11 @@ theorem mir_bare (h : S.Glued) (v : V) : S.mir.Bare v ↔ S.Bare v := by
     rw [mir_org h hx', mir_dst h hx'] at hv
     exact k x hx' hv.symm
 
-theorem mir_idle (M : Min r S d k) (v : V) : S.mir.Idle v ↔ S.Idle v := by
+theorem mir_idle (M : Min ν r S d k) (v : V) : S.mir.Idle v ↔ S.Idle v := by
   unfold Idle
   rw [mir_v0 M, mir_bare M.glued]
 
-theorem mir_capWish (M : Min r S d k) (hx : x ∈ S.A) : S.mir.CapWish x ↔ S.CapWish x := by
+theorem mir_capWish (M : Min ν r S d k) (hx : x ∈ S.A) : S.mir.CapWish x ↔ S.CapWish x := by
   have h := M.glued
   unfold CapWish
   refine and_congr_right fun hw => ?_
@@ -216,7 +216,7 @@ theorem mir_capWish (M : Min r S d k) (hx : x ∈ S.A) : S.mir.CapWish x ↔ S.C
   rw [e1, e2, mir_wt h (h.nxA _ l1.2.1), mir_wt h (h.pvA l2.2.1)]
   exact And.comm
 
-theorem mir_freeWish (M : Min r S d k) (hx : x ∈ S.A) : S.mir.FreeWish x ↔ S.FreeWish x := by
+theorem mir_freeWish (M : Min ν r S d k) (hx : x ∈ S.A) : S.mir.FreeWish x ↔ S.FreeWish x := by
   unfold FreeWish
   rw [mir_capWish M hx]
   exact Iff.rfl
@@ -233,20 +233,20 @@ theorem mir_name (h : S.Glued) (hX : S.TSet X) :
     exact e
 
 /-- `MinS` says the same for `S` and for its mirror image -/
-theorem mir_minS : MinS r.mir S.mir d X p j ↔ MinS r S d X p j := by
+theorem mir_minS : MinS ν r.mir S.mir d X p j ↔ MinS ν r S d X p j := by
   unfold MinS
   rw [mir_mir, Rule.mir_mir]
   exact Or.comm
 
 /-- a smallest fragment of `S` in the sense of `MinS` -/
-theorem MinSide.minS (h : MinSide r S d X x y κ) : MinS r S d X (S.org x) κ.jins :=
+theorem MinSide.minS (h : MinSide ν r S d X x y κ) : MinS ν r S d X (S.org x) κ.jins :=
   Or.inl ⟨x, y, κ, h, rfl, rfl⟩
 
 /-! ## Where critical pairs come from -/
 
 /-- **Lemma 4.7(a)**: a flippable link of a plain triangle that is not the root gives a
 flippable pair, of `S` for the link `pv c` or of the mirror image for the link `nx c`. -/
-theorem Min.turn_flag (M : Min r S d k) (hc : S.WT c) (hd : d ∉ S.tri c) :
+theorem Min.turn_flag (M : Min ν r S d k) (hc : S.WT c) (hd : d ∉ S.tri c) :
     (S.Flp (S.pv c) → S.FFlag d c) ∧ (S.Flp (S.nx c) → S.mir.FFlag d c) := by
   have h := M.glued
   have hcA := hc.1.1.1
@@ -258,7 +258,7 @@ theorem Min.turn_flag (M : Min r S d k) (hc : S.WT c) (hd : d ∉ S.tri c) :
 
 /-- **Lemma 4.7(b)**: if `t` is reflex and not the root, it belongs to a reflex pair, of
 `S` or of the mirror image, or both its neighbors are junctions and not the root. -/
-theorem Min.two_marks (M : Min r S d k) (hc : S.WT c) (hd : d ∉ S.tri c) (h1 : S.Mk (S.pv c))
+theorem Min.two_marks (M : Min ν r S d k) (hc : S.WT c) (hd : d ∉ S.tri c) (h1 : S.Mk (S.pv c))
     (h2 : S.Mk (S.ob c)) :
     S.DFlag d c ∨ S.mir.DFlag d c ∨
       (S.Jn (S.nb c) ∧ d ∉ S.tri (S.nb c)) ∧ S.Jn (S.ob c) ∧ d ∉ S.tri (S.ob c) := by

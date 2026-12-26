@@ -19,13 +19,13 @@ namespace Reg
 
 open Finset
 
-variable {D V : Type} [DecidableEq D] {S T : Reg D V} {r : Rule V} {d c s : D} {k : ℕ} {x y q e : D}
+variable {D V : Type} [DecidableEq D] {S T : Reg D V} {r : Rule V} {d c s : D} {k ν : ℕ} {x y q e : D}
   {z u v : V} {X : Finset D} {κ : Gate D}
 
 /-- **Lemma 6.7 for a flippable pair in `X`** whose target is the apex of a plain
 triangle: case (β) holds, and the triangle behind `p a` lies in `X`. -/
-theorem FFlag.inside (M : Min r S d k) (f : S.FFlag d c) (hX : S.TSet X) (nd : d ∉ X)
-    (ex : S.exits X = {x, y}) (hl : Least r S d X) (hc : c ∈ X) (hJ : S.nb c ∈ X)
+theorem FFlag.inside (M : Min (ν + 1) r S d k) (f : S.FFlag d c) (hX : S.TSet X) (nd : d ∉ X)
+    (ex : S.exits X = {x, y}) (hl : Least (ν + 1) r S d X) (hc : c ∈ X) (hJ : S.nb c ∈ X)
     (hv : 1 ≤ S.v0 (S.target c)) (hs : S.Seen X x (S.target c)) :
     S.FrontBeside c ∧ S.lk (S.pv (S.nb c)) ∈ X := by
   have h := M.glued
@@ -36,7 +36,7 @@ theorem FFlag.inside (M : Min r S d k) (f : S.FFlag d c) (hX : S.TSet X) (nd : d
   have h' := M'.glued
   have U := f.turn M
   have ap := fun q hq => f.apexes M (q := q) hq
-  have hr := f.reach M
+  have hr : ReachN r d S (ν + 1) (S.flip r (S.pv c)) := (f.reachN M).mono (Nat.le_add_left 1 ν)
   have hpX : S.pv c ∈ X := hX.pv_mem hc
   have t1 : S.tri (S.pv c) ⊆ X := hX.tri_sub hpX
   have t2 : S.tri (S.lk (S.pv c)) ⊆ X := hX.tri_sub hJ
@@ -177,7 +177,7 @@ theorem FFlag.inside (M : Min r S d k) (f : S.FFlag d c) (hX : S.TSet X) (nd : d
     exact M.wt g6
 
 /-- the triangle behind the side `p a` of `J` is not plain with apex `p` -/
-theorem DFlag.over (M : Min r S d k) (f : S.DFlag d c) :
+theorem DFlag.over (M : Min ν r S d k) (f : S.DFlag d c) :
     ¬ S.Post (S.pv (S.lk (S.pv (S.nb c)))) := by
   intro hp
   have h := M.glued
@@ -198,8 +198,8 @@ theorem DFlag.over (M : Min r S d k) (f : S.DFlag d c) :
 
 /-- **Lemma 6.7 for both kinds of pairs**, for a set `X` with two links to the rest:
 `v(p) = 0` for the target `p`, or case (β) holds and `X` contains an exceptional wall. -/
-theorem Min.inside (M : Min r S d k) (f : S.FFlag d c ∨ S.DFlag d c) (hX : S.TSet X) (nd : d ∉ X)
-    (ex : S.exits X = {x, y}) (hl : Least r S d X) (hc : c ∈ X) (hJ : S.nb c ∈ X)
+theorem Min.inside (M : Min (ν + 1) r S d k) (f : S.FFlag d c ∨ S.DFlag d c) (hX : S.TSet X) (nd : d ∉ X)
+    (ex : S.exits X = {x, y}) (hl : Least (ν + 1) r S d X) (hc : c ∈ X) (hJ : S.nb c ∈ X)
     (hs : S.Seen X x (S.target c)) (hne : ∀ x' y', ¬ S.mir.Side d X x' y' (.jin c)) :
     S.Idle (S.target c) ∨ (S.FrontBeside c ∧ ∃ q ∈ X, S.FreeWish q) := by
   have h := M.glued
@@ -218,7 +218,7 @@ theorem Min.inside (M : Min r S d k) (f : S.FFlag d c ∨ S.DFlag d c) (hX : S.T
     exact h3.1.1.2 (hj _ Reg.mem_tri_self)
 
 section
-variable (M : Min r S d k) (H : MinSide r S d X x y κ)
+variable (M : Min (ν + 1) r S d k) (H : MinSide (ν + 1) r S d X x y κ)
 include M H
 
 /-- if `X` has an exceptional wall, it is inner and not a `Z`: Lemma 6.5(b) -/
@@ -402,7 +402,7 @@ theorem MinSide.inside' (f : S.mir.FFlag d c ∨ S.mir.DFlag d c) (hc : c ∈ X)
           rw [← h.lk2 _ f1.2.1.1, e3]
           exact h.lk2 _ hw.2.1.1
         exact hn (by rw [h.nx_inj f1.1.1.1 hcA e4])
-  have hl : Least r.mir S.mir d X := by
+  have hl : Least (ν + 1) r.mir S.mir d X := by
     intro T X' x' y' κ' hT
     refine H.least T X' x' y' κ' ?_
     rw [mir_mir, Rule.mir_mir] at hT

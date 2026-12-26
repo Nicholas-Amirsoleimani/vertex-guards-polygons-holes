@@ -2,15 +2,11 @@ module
 
 public import Corners.Core.Reg
 
-/-! # A stretch of triangles around a vertex, and its weight
+/-! # A stretch of triangles around a vertex
 
 A *strip* consists of triangles `ρ 0, .., ρ (m-1)`, each glued to the next one along a side that
 ends at the vertex where all the sides `ρ i` start, with a wall at each end. The fan of a vertex of
-`S` is a strip, and so is an interval of a fan inside the component to which it belongs.
-
-`Strip.value` says how much weight goes with a strip that is taken out; this is the computation of
-the weights in Lemma 5.1 and equation (5.2). Recall that `val6` is
-`6 (w - 1)`, where `w` is the weight of equation (2.3). -/
+`S` is a strip, and so is an interval of a fan inside the component to which it belongs. -/
 
 @[expose] public section
 
@@ -96,73 +92,6 @@ theorem link_iff (h : S.Glued) (R : S.Strip m ρ) {i : ℕ} (hi : i < m) : S.Lin
   · intro h1
     obtain ⟨j, rfl⟩ : ∃ j, i = j + 1 := ⟨i - 1, by omega⟩
     exact R.link_succ h hi
-
-theorem band_card (h : S.Glued) (R : S.Strip m ρ) : (S.band m ρ).card = 3 * m := by
-  rw [card_eq_sum_ones, R.sum h, sum_const_nat fun _ _ => rfl, card_range, mul_comm]
-
-theorem wall_card (h : S.Glued) (R : S.Strip m ρ) :
-    (S.W ∩ S.band m ρ).card = 2 + ((range m).filter fun i => ¬ S.Link (S.nx (ρ i))).card := by
-  have e1 : S.W ∩ S.band m ρ = (S.band m ρ).filter fun x => ¬ S.Link x := by
-    ext x
-    rw [mem_inter, mem_filter, mem_W]
-    exact ⟨fun h1 => ⟨h1.2, h1.1.2⟩, fun h1 => ⟨⟨(R.tset h).1 h1.1, h1.2⟩, h1.1⟩⟩
-  have e2 : ∑ i ∈ range m, (if ¬ S.Link (ρ i) then 1 else 0) = 1 := by
-    rw [sum_eq_single_of_mem 0 (mem_range.2 R.pos), ite_eq_left R.first.2]
-    intro i hi hne
-    rw [ite_eq_right]
-    exact fun hc => hc ((R.link_iff h (mem_range.1 hi)).2 (by omega))
-  have e3 : ∑ i ∈ range m, (if ¬ S.Link (S.pv (ρ i)) then 1 else 0) = 1 := by
-    have := R.pos
-    rw [sum_eq_single_of_mem (m - 1) (mem_range.2 (by omega)), ite_eq_left R.last.2]
-    intro i hi hne
-    rw [mem_range] at hi
-    rw [ite_eq_right]
-    exact fun hc => hc ((R.link_pv hi).2 (by omega))
-  rw [e1, card_filter, R.sum h, sum_add_distrib, sum_add_distrib, e2, e3, ← card_filter]
-  omega
-
-theorem exits_card (h : S.Glued) (R : S.Strip m ρ)
-    (hopp : ∀ i < m, S.Link (S.nx (ρ i)) → S.lk (S.nx (ρ i)) ∉ S.band m ρ) :
-    (S.exits (S.band m ρ)).card + ((range m).filter fun i => ¬ S.Link (S.nx (ρ i))).card = m := by
-  have e2 : ∑ i ∈ range m, (if S.Link (ρ i) ∧ S.lk (ρ i) ∉ S.band m ρ then 1 else 0) = 0 := by
-    refine sum_eq_zero fun i hi => ite_eq_right ?_
-    rw [mem_range] at hi
-    rintro ⟨h1, h2⟩
-    have h3 := (R.link_iff h hi).1 h1
-    obtain ⟨j, rfl⟩ : ∃ j, i = j + 1 := ⟨i - 1, by omega⟩
-    exact h2 (R.lk_succ h hi ▸ mem_band.2 ⟨j, by omega, pv_mem_tri⟩)
-  have e3 : ∑ i ∈ range m,
-      (if S.Link (S.pv (ρ i)) ∧ S.lk (S.pv (ρ i)) ∉ S.band m ρ then 1 else 0) = 0 := by
-    refine sum_eq_zero fun i hi => ite_eq_right ?_
-    rw [mem_range] at hi
-    rintro ⟨h1, h2⟩
-    have h3 := (R.link_pv hi).1 h1
-    exact h2 (R.lk_pv h3 ▸ mem_band.2 ⟨i + 1, h3, mem_tri_self⟩)
-  have e4 : ∑ i ∈ range m,
-      (if S.Link (S.nx (ρ i)) ∧ S.lk (S.nx (ρ i)) ∉ S.band m ρ then 1 else 0) =
-      ((range m).filter fun i => S.Link (S.nx (ρ i))).card := by
-    rw [card_filter]
-    refine sum_congr rfl fun i hi => ?_
-    refine if_congr ⟨fun h1 => h1.1, fun h1 => ⟨h1, hopp i (mem_range.1 hi) h1⟩⟩ rfl rfl
-  rw [exits, card_filter, R.sum h, sum_add_distrib, sum_add_distrib, e2, e3, e4]
-  have e5 := card_filter_add_card_filter_not (s := range m) fun i => S.Link (S.nx (ρ i))
-  rw [card_range] at e5
-  omega
-
-/-- **The weight of what is left when a strip is taken out**, if no side opposite the common vertex
-is glued to a triangle of the strip. The weight goes down by 1, by 1 for every wall opposite the
-vertex, and by the demands in the strip. -/
-theorem value (h : S.Glued) (R : S.Strip m ρ)
-    (hopp : ∀ i < m, S.Link (S.nx (ρ i)) → S.lk (S.nx (ρ i)) ∉ S.band m ρ) :
-    (S.res (S.A \ S.band m ρ)).val6 +
-      6 * (((range m).filter fun i => ¬ S.Link (S.nx (ρ i))).card + 1) +
-      6 * (∑ x ∈ S.band m ρ, S.dm x) + 12 * (∑ x ∈ S.band m ρ, S.am x) = S.val6 := by
-  have h1 := h.val6_split (R.tset h)
-  have h2 := val6_res (R.tset h).1
-  have h3 := R.band_card h
-  have h4 := R.wall_card h
-  have h5 := R.exits_card h hopp
-  omega
 
 end Strip
 

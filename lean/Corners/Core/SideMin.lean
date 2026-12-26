@@ -3,10 +3,9 @@ module
 public import Corners.Core.SideFlag
 public import Corners.Core.SideAll
 
-/-! # The smallest fragment: flips, exceptions, and its choice
+/-! # The smallest fragment: flips and exceptions
 
-Lemma 6.6 for all kinds of flips, Lemma 6.5(b), and the choice of `X` in the
-text after Proposition 6.2. -/
+Lemma 6.6 for all kinds of flips, and Lemma 6.5(b). -/
 
 @[expose] public section
 
@@ -17,7 +16,7 @@ namespace Reg
 
 open Finset
 
-variable {D V : Type} [DecidableEq D] {S : Reg D V} {r : Rule V} {d c s : D} {k : ℕ} {x y q : D}
+variable {D V : Type} [DecidableEq D] {S : Reg D V} {r : Rule V} {d c s : D} {k ν : ℕ} {x y q : D}
   {u : V} {X : Finset D} {κ : Gate D}
 
 /-- as many walls start at a vertex as end there, so `cop` is the same in the mirror image -/
@@ -37,7 +36,7 @@ theorem mir_cop (h : S.Glued) (u : V) : S.mir.cop u = S.cop u := by
     rw [mem_filter]
 
 /-- flips do not change whether `X` is inner -/
-theorem flip_inn (M : Min r S d k) (hl : S.Link s) :
+theorem flip_inn (M : Min ν r S d k) (hl : S.Link s) :
     (S.flip r s).Inn X u ↔ S.Inn X u := by
   have h := M.glued
   obtain ⟨ln, o, hP⟩ := M.ok
@@ -49,7 +48,7 @@ theorem flip_inn (M : Min r S d k) (hl : S.Link s) :
   rw [(flip_wall (r := r) h hl hne hw).1, (flip_wall (r := r) h hl hne hw).2]
 
 section
-variable (M : Min r S d k) (H : MinSide r S d X x y κ)
+variable (M : Min (ν + 1) r S d k) (H : MinSide (ν + 1) r S d X x y κ)
 include M H
 
 /-- **Lemma 6.6**, for a link between two junctions of `X`, and for a flippable pair of
@@ -57,7 +56,7 @@ include M H
 theorem MinSide.flip_all (hj : κ.jins = 0) (hs : s ∈ X) (hl : S.lk s ∈ X) (hf : S.Flp s)
     (hk : (S.Jn s ∧ S.Jn (S.lk s)) ∨ (∃ c, s = S.pv c ∧ S.FFlag d c ∧ S.target c ≠ S.org x) ∨
       ∃ c, s = S.nx c ∧ S.mir.FFlag d c ∧ S.mir.target c ≠ S.org x) :
-    Reach r d S (S.flip r s) ∧ MinSide r (S.flip r s) d X x y κ := by
+    ReachN r d S 1 (S.flip r s) ∧ MinSide ν r (S.flip r s) d X x y κ := by
   have h := M.glued
   obtain ⟨ln, o, hP⟩ := M.ok
   rcases hk with ⟨h1, h2⟩ | ⟨c, rfl, f, ht⟩ | ⟨c, rfl, f, ht⟩
@@ -70,10 +69,10 @@ theorem MinSide.flip_all (hj : κ.jins = 0) (hs : s ∈ X) (hl : S.lk s ∈ X) (
     have e1 : S.mir.pv c = S.nx c := mir_pv h hcA
     have e2 : (S.flip r (S.nx c)).mir = S.mir.flip r.mir (S.nx c) := mir_flip hP hf M.no_am
     have hT : (S.flip r (S.nx c)).Glued := (hP.flip (r := r) hf).toGlued
-    have hr : Reach r d S (S.flip r (S.nx c)) := by
-      have h1 := f.reach M.mir
+    have hr : ReachN r d S 1 (S.flip r (S.nx c)) := by
+      have h1 := f.reachN M.mir
       rw [e1, ← e2] at h1
-      have h2 := (Reach.of_mir hP M.no_am h1).1
+      have h2 := ReachN.of_mir hP M.no_am h1
       rwa [mir_mir] at h2
     refine ⟨hr, H.flip_side M hj hs hl hr hf.1 fun q hq hp => ?_⟩
     have hqA := H.side.ts.1 hq
@@ -84,6 +83,12 @@ theorem MinSide.flip_all (hj : κ.jins = 0) (hs : s ∈ X) (hl : S.lk s ∈ X) (
     · exact ht
     · rw [mir_org_pv h hqA]
       exact H.side.quiet q hq hp
+
+end
+
+section
+variable (M : Min ν r S d k) (H : MinSide ν r S d X x y κ)
+include M H
 
 /-- a trivial fragment `M_j` with a wall in `X`: its center is not `p`, and the two plain triangles
 beside it lie in `X` -/
@@ -104,6 +109,12 @@ theorem MinSide.caps_in (hq : q ∈ X) (hw : S.CapWish q) :
       rfl)
     have h2 := H.side.ts.pv_mem h1
     rwa [h.pv_nx l1.2.1] at h2
+
+end
+
+section
+variable (M : Min (ν + 1) r S d k) (H : MinSide (ν + 1) r S d X x y κ)
+include M H
 
 /-- a `Z` is inner -/
 theorem MinSide.jin_in (hj : κ.jins = 1) : S.Inn X (S.org x) := by
@@ -141,56 +152,6 @@ theorem MinSide.one_item (hj : κ.jins = 0) (hi : S.Inn X (S.org x)) :
   · exact card_le_one.1 (by omega) _ (mc u hu h3 h5) _ (mc v hv h4 h6)
 
 end
-
-/-! ## The choice of a smallest fragment -/
-
-/-- `T` with the rule `r'` is reached from `S`, or from the mirror image of `S` by the mirrored rule
--/
-def Near (r : Rule V) (S : Reg D V) (d : D) (r' : Rule V) (T : Reg D V) : Prop :=
-  (r' = r ∧ Reach r d S T) ∨ (r' = r.mir ∧ Reach r.mir d S.mir T)
-
-/-- **The choice of `X`.** If some fragment is not trivial, in some complex that is reached from `S`
-or from its mirror image, there is a smallest one, and the complex that contains it is a smallest
-counterexample, too. -/
-theorem Min.exists_minSide (M : Min r S d k)
-    (hx : ∃ T X x y κ, (Reach r d S T ∨ Reach r.mir d S.mir T) ∧ T.Side d X x y κ ∧ X.card ≠ 3) :
-    ∃ r' T X x y κ, Near r S d r' T ∧ Min r' T d k ∧ MinSide r' T d X x y κ := by
-  classical
-  obtain ⟨ln, o, hP⟩ := M.ok
-  have hex : ∃ n, ∃ r' T X x y κ, Near r S d r' T ∧ T.Side d X x y κ ∧ X.card ≠ 3 ∧ X.card = n := by
-    obtain ⟨T, X, x, y, κ, h1, h2, h3⟩ := hx
-    rcases h1 with h1 | h1
-    · exact ⟨_, r, T, X, x, y, κ, Or.inl ⟨rfl, h1⟩, h2, h3, rfl⟩
-    · exact ⟨_, r.mir, T, X, x, y, κ, Or.inr ⟨rfl, h1⟩, h2, h3, rfl⟩
-  obtain ⟨r', T, X, x, y, κ, h1, h2, h3, h4⟩ := Nat.find_spec hex
-  have hM : Min r' T d k := by
-    rcases h1 with ⟨rfl, h1⟩ | ⟨rfl, h1⟩
-    · exact M.reach h1
-    · exact M.mir.reach h1
-  refine ⟨r', T, X, x, y, κ, h1, hM, h2, h3, fun U X' x' y' κ' hU hs hc => ?_⟩
-  by_contra hne
-  have hU' : ∃ r'', Near r S d r'' U := by
-    rcases h1 with ⟨rfl, h1⟩ | ⟨rfl, h1⟩
-    · rcases hU with hU | hU
-      · exact ⟨_, Or.inl ⟨rfl, h1.trans hU⟩⟩
-      · exact ⟨_, Or.inr ⟨rfl, (h1.mir hP M.no_am).trans hU⟩⟩
-    · rcases hU with hU | hU
-      · exact ⟨_, Or.inr ⟨rfl, h1.trans hU⟩⟩
-      · have h5 := (Reach.of_mir hP M.no_am h1).1
-        rw [Rule.mir_mir] at hU
-        exact ⟨_, Or.inl ⟨rfl, h5.trans hU⟩⟩
-  obtain ⟨r'', h5⟩ := hU'
-  exact Nat.find_min hex (h4 ▸ hc) ⟨r'', U, X', x', y', κ', h5, hs, hne, rfl⟩
-
-/-- **If there is no smallest fragment that is not trivial, all fragments are trivial**, in all
-complexes that are reached from `S` or from its mirror image. -/
-theorem Min.all_caps (M : Min r S d k)
-    (hF : ∀ (r' : Rule V) (T : Reg D V) (X : Finset D) (x y : D) (κ : Gate D), Min r' T d k →
-      MinSide r' T d X x y κ → False) {T : Reg D V}
-    (hT : Reach r d S T ∨ Reach r.mir d S.mir T) (H : T.Side d X x y κ) : X.card = 3 := by
-  by_contra hne
-  obtain ⟨r', T, X, x, y, κ, _, h1, h2⟩ := M.exists_minSide ⟨T, X, x, y, κ, hT, H, hne⟩
-  exact hF r' T X x y κ h1 h2
 
 end Reg
 end Corners

@@ -17,7 +17,7 @@ namespace Reg
 
 open Finset
 
-variable {D V : Type} [DecidableEq D] {S T : Reg D V} {r : Rule V} {d c : D} {k : ℕ} {x y q : D}
+variable {D V : Type} [DecidableEq D] {S T : Reg D V} {r : Rule V} {d c : D} {k ν : ℕ} {x y q : D}
   {z u : V} {m : ℕ} {ρ : ℕ → D} {I : Finset ℕ} {t K X : Finset D} {i j l : ℕ} {G : Finset V}
 
 /-! ## The mirror image of some words -/
@@ -41,7 +41,7 @@ theorem val6_mir_res (h : S.Glued) (hX : S.TSet X) : (S.mir.res X).val6 = (S.res
 /-! ## `J` and `t` -/
 
 /-- a junction alone has weight 3, and it has three links to the rest -/
-theorem Min.jn_val (M : Min r S d k) (hx : x ∈ S.A) (hj : S.Jn x) :
+theorem Min.jn_val (M : Min ν r S d k) (hx : x ∈ S.A) (hj : S.Jn x) :
     (S.res (S.tri x)).val6 = 12 ∧ S.exits (S.tri x) = S.tri x := by
   have h := M.glued
   obtain ⟨ln, o, hP⟩ := M.ok
@@ -62,7 +62,7 @@ theorem Min.jn_val (M : Min r S d k) (hx : x ∈ S.A) (hj : S.Jn x) :
   refine ⟨?_, c3⟩
   rw [c1, c2, c3, c4, c5, h.tri_card hx, card_empty]
 
-theorem DFlag.t_not_J (M : Min r S d k) (f : S.DFlag d c) (hx : x ∈ S.tri c) :
+theorem DFlag.t_not_J (M : Min ν r S d k) (f : S.DFlag d c) (hx : x ∈ S.tri c) :
     x ∉ S.tri (S.nb c) := fun h1 => by
   have h := M.glued
   have e : S.tri c = S.tri (S.nb c) :=
@@ -70,7 +70,7 @@ theorem DFlag.t_not_J (M : Min r S d k) (f : S.DFlag d c) (hx : x ∈ S.tri c) :
   exact f.wt.1.1.2 (f.jn c (e ▸ Reg.mem_tri_self))
 
 /-- `t'` is neither `J` nor `t` -/
-theorem DFlag.far_not (M : Min r S d k) (f : S.DFlag d c) :
+theorem DFlag.far_not (M : Min ν r S d k) (f : S.DFlag d c) :
     S.lk (S.nx c) ∉ S.tri (S.nb c) ∪ S.tri c := by
   have h := M.glued
   obtain ⟨ln, o, hP⟩ := M.ok
@@ -81,7 +81,7 @@ theorem DFlag.far_not (M : Min r S d k) (f : S.DFlag d c) :
   rw [e]
   exact ⟨f.jn, f.nj⟩
 
-theorem DFlag.val_two (M : Min r S d k) (f : S.DFlag d c) :
+theorem DFlag.val_two (M : Min ν r S d k) (f : S.DFlag d c) :
     (S.res (S.tri (S.nb c) ∪ S.tri c)).val6 = 18 := by
   have h := M.glued
   have hbA := f.wt.nbA M
@@ -111,7 +111,7 @@ theorem DFlag.val_two (M : Min r S d k) (f : S.DFlag d c) :
 /-! ## The set `Z` -/
 
 section flag
-variable (M : Min r S d k) (f : S.DFlag d c) (R : S.Row (S.target c) m ρ) (hj : j < m)
+variable (M : Min ν r S d k) (f : S.DFlag d c) (R : S.Row (S.target c) m ρ) (hj : j < m)
   (hjJ : ρ j = S.pv (S.nb c))
 include M f R hj hjJ
 
@@ -357,13 +357,13 @@ theorem Side.of_flag_in (hn : Nxt (insert j (S.pst m ρ)) j l) (hl : l ≠ j)
   · intro h1
     rw [x2, mir_inn h hK, inn] at h1
     rw [val6_mir_res h hK, f.zplus_val M R hj hjJ hn hl]
-    have := W.inner M C M.no_am hn h1
+    have := W.inner M C hn h1
     simp only [Gate.jins_jin]
     omega
   · intro h1
     rw [x2, mir_inn h hK, inn] at h1
     rw [val6_mir_res h hK, f.zplus_val M R hj hjJ hn hl]
-    have := W.outer M C M.no_am hn (by omega)
+    have := W.outer M C hn (by omega)
     simp only [Gate.jins_jin]
     omega
 

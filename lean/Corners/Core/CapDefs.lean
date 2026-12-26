@@ -4,7 +4,7 @@ public import Corners.Core.RigidDefs
 
 /-! # One triangle in place of `X`: the definitions
 
-Section 10. `X` is the smallest fragment that is not trivial. It is an M_j or an inner A
+Section 10. `X` is a fragment that is not trivial. It is an M_j or an inner A
 (`κ.jins = 0`), and it is rigid; `R` is the rest of `S`. The darts `x : p → x'` and `y : y' → p` are the two
 sides of `X` at the links to `R`. So `x' = S.dst x` and `y' = S.org y` are the vertices `x` and `y` of the
 paper.
@@ -14,7 +14,7 @@ triangle `E = (x, o, y)` with the loaded wall `o : x' → y'` and the angles `α
 No new darts are needed: `E` uses three darts of `X`, and `o` is any third one.
 
 **Two kinds of flips.** Flips of the new complex take place in `R`, and they are flips of `S` (`CapOf.lift`);
-they lead from `S` to a complex `T`. Flips inside `X` come from the induction for the part `X` (`Inside`);
+they lead from `S` to a complex `T`. Flips inside `X` come with an answer for the part `X` (`Inside`);
 they lead from `S` to a complex `U`. The field `Inside.part` keeps them as flips of the part, because
 `Reach.join` makes the same flips again in `T`. -/
 
@@ -50,12 +50,12 @@ structure CapAng (S : Reg D V) (X : Finset D) (x y : D) (c₁ c₂ : V) (α β �
   bx : S.dst x = c₁ ∨ S.dst x = c₂ → (S.res X).tot (S.dst x) ≤ β
   gy : S.org y = c₁ ∨ S.org y = c₂ → (S.res X).tot (S.org y) ≤ γ
 
-/-- everything that is given in Section 10: the smallest counterexample `S`, the rigid fragment
+/-- everything that is given in Section 10: the complex `S`, to which no reduction applies, the rigid fragment
 `X`, which is an M_j or an inner A and not a single triangle, a third dart `o` of `X`, and the angles of
 `E` -/
 structure CapOf (r : Rule V) (S : Reg D V) (d : D) (k : ℕ) (X : Finset D) (x y : D) (κ : Gate D)
     (c₁ c₂ : V) (o : D) (α β γ : ℝ) : Prop where
-  M : Min r S d k
+  M : Min 0 r S d k
   H : S.Side d X x y κ
   hj : κ.jins = 0
   hi : S.Inn X (S.org x)
@@ -66,7 +66,7 @@ structure CapOf (r : Rule V) (S : Reg D V) (d : D) (k : ℕ) (X : Finset D) (x y
   oy : o ≠ y
   ang : S.CapAng X x y c₁ c₂ α β γ
 
-/-- `U` is reached from `S` by flips inside `X`, and these flips were found by the induction for the part `X`
+/-- `U` is reached from `S` by flips inside `X`, and these flips come with an answer for the part `X`
 with some additional demands -/
 structure Inside (r : Rule V) (S : Reg D V) (d : D) (X : Finset D) (U : Reg D V) : Prop where
   part : ∃ (e : D) (u v : D → ℕ), Reach r e ((S.res X).more u v) ((U.res X).more u v)
@@ -82,7 +82,7 @@ variable {D V : Type} [DecidableEq D] {r : Rule V} {S T U W T₀ : Reg D V} {d x
 /-! ## 2. The three vertices and the third dart -/
 
 /-- a fragment has a dart other than `x` and `y` -/
-theorem Side.third (H : S.Side d X x y κ) (M : Min r S d k) : ∃ o ∈ X, o ≠ x ∧ o ≠ y := by
+theorem Side.third (H : S.Side d X x y κ) (M : Min 0 r S d k) : ∃ o ∈ X, o ≠ x ∧ o ≠ y := by
   have hg := M.glued
   have hx := H.x_mem.1
   have hxA := H.ts.1 hx
@@ -91,18 +91,16 @@ theorem Side.third (H : S.Side d X x y κ) (M : Min r S d k) : ∃ o ∈ X, o �
   · exact ⟨S.nx x, H.ts.2 x hx, hg.nx1 x hxA, e⟩
 
 /-- the vertices `p`, `x'`, `y'` are different -/
-theorem Side.three_names (H : S.Side d X x y κ) (M : Min r S d k) :
+theorem Side.three_names (H : S.Side d X x y κ) (M : Min 0 r S d k) :
     S.org x ≠ S.dst x ∧ S.org x ≠ S.org y ∧ S.dst x ≠ S.org y := by
   refine ⟨M.ends_ne (H.ts.1 H.x_mem.1), fun e => ?_, H.ends M⟩
   exact M.ends_ne (H.ts.1 H.y_mem.1) (e.symm.trans H.at_p.symm)
 
 /-- **There are angles as in equation (10.1)**: since `X` is rigid, only `p`, `c₁`, `c₂` are convex in
 `X`, and by Lemma 2.3(b) their angles have a sum of at most 180 degrees -/
-theorem MinSide.cap_angles (h : MinSide r S d X x y κ) (M : Min r S d k) (hj : κ.jins = 0)
+theorem Side.cap_angles (H : S.Side d X x y κ) (M : Min 0 r S d k)
     (hi : S.Inn X (S.org x)) (hr : S.Rigid X (S.org x) c₁ c₂) :
     ∃ α β γ, S.CapAng X x y c₁ c₂ α β γ := by
-  have H := h.side
-  have h0 : MinS r S d X (S.org x) 0 := hj ▸ h.minS
   obtain ⟨-, -, n3⟩ := H.three_names M
   obtain ⟨ln, o, hP⟩ := M.ok.part H.ts (H.connX M)
   have pos : ∀ v ∈ S.nms X, 0 < (S.res X).tot v := by
@@ -113,8 +111,19 @@ theorem MinSide.cap_angles (h : MinSide r S d X x y κ) (M : Min r S d k) (hj : 
   have p1 := pos _ hr.m1
   have p2 := pos _ hr.m2
   have hsum : (S.res X).tot (S.org x) + (S.res X).tot c₁ + (S.res X).tot c₂ ≤ 1 := by
-    obtain ⟨a, ha, b, hb, c, hc, m1, m2, m3, ta, tb, tc, hs⟩ := h0.three M hi
-    have h1 := hs fun v hv tv => by
+    have hE := H.exact M hi
+    have h1 : ∀ x y, (S.res X).Wall x → (S.res X).Wall y → (S.res X).org x = (S.res X).org y →
+        ln ((S.res X).org x) = o → x = y := fun x y hx hy e _ => hE x y hx hy e
+    have hn : ∀ v, v ∈ (S.res X).names ln o → v ∈ S.nms X := by
+      intro v hv
+      obtain ⟨z, hz, -, e⟩ := mem_names.1 hv
+      exact mem_nms.2 ⟨z, hz, e⟩
+    obtain ⟨a, ha', b, hb', c, hc', m1, m2, m3, ta, tb, tc⟩ := hP.convex3 h1
+    have ha := hn a ha'
+    have hb := hn b hb'
+    have hc := hn c hc'
+    have h1 := hP.convex3_sum h1 m1 m2 m3 ha' hb' hc' fun v hv' tv => by
+      have hv := hn v hv'
       have k1 := (hr.conv a ha).1 ta
       have k2 := (hr.conv b hb).1 tb
       have k3 := (hr.conv c hc).1 tc

@@ -1,7 +1,7 @@
 {
   "challenge_module": "Challenge",
   "solution_module": "Solution",
-  "theorem_names": ["vertex_guards_polygon_with_holes"],
+  "theorem_names": ["vertex_guards_polygon_with_holes", "vertex_guards_in_polynomial_time"],
   "definition_names": [],
   "permitted_axioms": ["propext", "Quot.sound", "Classical.choice"]
 }

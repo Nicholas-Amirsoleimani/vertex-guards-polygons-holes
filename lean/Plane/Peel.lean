@@ -100,7 +100,23 @@ structure Ear (p : V → Pt) (W : Finset (V × V)) (v w z : V) : Prop where
   free : ∀ a b, (a, b) ∈ W → ∀ x ∈ segment ℝ (p a) (p b), ¬ InTri (p v) (p w) (p z) x
   one : ∀ᶠ y in Al, InTri (p v) (p w) (p z) y → wind p (ind W) y = 1
 
-theorem Rim.exists_ear (h : Rim p W) (hW : W.Nonempty) : ∃ v w z, Ear p W v w z := by
+/-- the choice of an ear: `v` is the first corner, `v → w` an edge, `u → v` the next edge at `v`
+counterclockwise, and `z` is the corner in the triangle `v w u` that is seen from `w` at the smallest
+angle from the side `w v`, and of several the one nearest to `w` -/
+structure Pick (p : V → Pt) (W : Finset (V × V)) (v w u z : V) : Prop where
+  first : First p W v
+  vw : (v, w) ∈ W
+  uv : (u, v) ∈ W
+  pos : 0 < ccw (p v) (p w) (p u)
+  next : ∀ y, ((v, y) ∈ W ∨ (y, v) ∈ W) → 0 < ccw (p v) (p w) (p y) → 0 ≤ ccw (p v) (p u) (p y)
+  on : On W z
+  zv : z ≠ v
+  zw : z ≠ w
+  inside : p z ∈ CTri (p v) (p w) (p u)
+  near : ∀ y, On W y → y ≠ v → y ≠ w → p y ∈ CTri (p v) (p w) (p u) →
+    ccw (p w) (p z) (p y) ≤ 0 ∧ (p y ∈ CTri (p v) (p w) (p z) → p y = p z)
+
+theorem Rim.exists_pick (h : Rim p W) (hW : W.Nonempty) : ∃ v w u z, Pick p W v w u z := by
   classical
   obtain ⟨v, hv⟩ := exists_first p hW
   obtain ⟨w, hw⟩ := hv.on
@@ -120,6 +136,36 @@ theorem Rim.exists_ear (h : Rim p W) (hW : W.Nonempty) : ∃ v w z, Ear p W v w 
     exact h.thin v w y hw (mem_openSegment_of_ne_left_right (fun e => hy.2.1 (h.inj e.symm))
       (fun e => hy.2.2.1 (h.inj e.symm)) (mem_side hD hy.2.2.2 e.symm))
   obtain ⟨z, hz, hnear⟩ := exists_near p hD Y ⟨u, hYu⟩ hYpos
+  simp only [Y, Finset.mem_filter, Finset.mem_univ, true_and] at hz
+  refine ⟨v, w, u, z, hv, hw, hu, hD, hnext, hz.1, hz.2.1, hz.2.2.1, hz.2.2.2, fun y h1 h2 h3 h4 => ?_⟩
+  refine hnear y ?_
+  simp only [Y, Finset.mem_filter, Finset.mem_univ, true_and]
+  exact ⟨h1, h2, h3, h4⟩
+
+/-- **Every such choice is an ear.** -/
+theorem Pick.ear (h : Rim p W) {v w u z : V} (P : Pick p W v w u z) : Ear p W v w z := by
+  classical
+  obtain ⟨hv, hw, hu, hD, hnext, zOn, zv, zw, zIn, near⟩ := P
+  have hvw : v ≠ w := h.ne hw
+  have hwu : w ≠ u := fun e => (ne_of_ccw hD.ne').2.1 (by rw [e])
+  have huv : u ≠ v := h.ne hu
+  -- the corners in the triangle `v w u`
+  let Y : Finset V := Finset.univ.filter fun y => On W y ∧ y ≠ v ∧ y ≠ w ∧ p y ∈ CTri (p v) (p w) (p u)
+  have hYu : u ∈ Y := by
+    simp only [Y, Finset.mem_filter, Finset.mem_univ, true_and]
+    exact ⟨⟨_, hu⟩, huv, hwu.symm, right_mem_cTri hD⟩
+  have hYpos : ∀ y ∈ Y, p y ∈ CTri (p v) (p w) (p u) ∧ 0 < ccw (p v) (p w) (p y) := by
+    intro y hy
+    simp only [Y, Finset.mem_filter, Finset.mem_univ, true_and] at hy
+    refine ⟨hy.2.2.2, lt_of_le_of_ne hy.2.2.2.1 fun e => ?_⟩
+    exact h.thin v w y hw (mem_openSegment_of_ne_left_right (fun e => hy.2.1 (h.inj e.symm))
+      (fun e => hy.2.2.1 (h.inj e.symm)) (mem_side hD hy.2.2.2 e.symm))
+  have hz : z ∈ Y := by
+    simp only [Y, Finset.mem_filter, Finset.mem_univ, true_and]; exact ⟨zOn, zv, zw, zIn⟩
+  have hnear : ∀ y ∈ Y, ccw (p w) (p z) (p y) ≤ 0 ∧ (p y ∈ CTri (p v) (p w) (p z) → p y = p z) := by
+    intro y hy
+    simp only [Y, Finset.mem_filter, Finset.mem_univ, true_and] at hy
+    exact near y hy.1 hy.2.1 hy.2.2.1 hy.2.2.2
   have hzT := (hYpos z hz).1
   have hpos := (hYpos z hz).2
   have hsub : CTri (p v) (p w) (p z) ⊆ CTri (p v) (p w) (p u) :=
@@ -155,11 +201,11 @@ theorem Rim.exists_ear (h : Rim p W) (hW : W.Nonempty) : ∃ v w z, Ear p W v w 
       · subst hav
         obtain ⟨s, t, hs, ht, hst, e⟩ := hx
         have h1 := hxT.1
-        rw [ccw_line hst e] at h1
+        rw [Rim.ccw_line hst e] at h1
         have h2 : 0 < ccw (p a) (p w) (p b) := by
           by_contra h4; nlinarith [mul_nonneg ht.le (neg_nonneg.2 (not_lt.1 h4))]
         have h3 := (hsubO x hxT).2.2
-        rw [ccw_swap, ccw_line hst e] at h3
+        rw [ccw_swap, Rim.ccw_line hst e] at h3
         nlinarith [mul_nonneg ht.le (hnext b hab h2)]
       by_cases haw : a = w
       · subst haw; simp at ha
@@ -225,7 +271,7 @@ theorem Rim.exists_ear (h : Rim p W) (hW : W.Nonempty) : ∃ v w z, Ear p W v w 
       ⟨1 / 2, 1 / 2, by norm_num, by norm_num, by norm_num, rfl⟩
     exact h.region_one (convex_inTri _ _ _).isPreconnected (fun a b hab x hx hs => free a b hab x hs hx)
       hw hm (inTri_side hpos hm)
-  refine ⟨v, w, z, hw, hpos, fun c hc => ?_, free, one⟩
+  refine ⟨hw, hpos, fun c hc => ?_, free, one⟩
   by_cases hOn : On W c
   · exact emptyOn c hOn hc
   · exfalso
@@ -239,5 +285,9 @@ theorem Rim.exists_ear (h : Rim p W) (hW : W.Nonempty) : ∃ v w z, Ear p W v w 
     have h8 : wind p (ind W) y = 0 := h7
     rw [h6 h4] at h8
     exact one_ne_zero h8
+
+theorem Rim.exists_ear (h : Rim p W) (hW : W.Nonempty) : ∃ v w z, Ear p W v w z :=
+  let ⟨v, w, _, z, P⟩ := h.exists_pick hW
+  ⟨v, w, z, P.ear h⟩
 
 end Corners

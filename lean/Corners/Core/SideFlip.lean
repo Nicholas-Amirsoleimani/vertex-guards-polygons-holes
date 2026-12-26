@@ -18,7 +18,7 @@ namespace Reg
 
 open Finset
 
-variable {D V : Type} [DecidableEq D] {S T : Reg D V} {r : Rule V} {d c s : D} {k : ℕ} {x y q w : D}
+variable {D V : Type} [DecidableEq D] {S T : Reg D V} {r : Rule V} {d c s : D} {k ν : ℕ} {x y q w : D}
   {z u : V} {m : ℕ} {ρ : ℕ → D} {I : Finset ℕ} {t K X : Finset D} {i j l : ℕ} {G : Finset V}
   {κ : Gate D}
 
@@ -92,7 +92,7 @@ end out
 
 /-! ## If `X` is an `A`, the triangles `J`, `t`, and `t'` of its pair lie outside -/
 
-theorem Side.jout_far (M : Min r S d k) (H : S.Side d X x y (.jout c)) :
+theorem Side.jout_far (M : Min ν r S d k) (H : S.Side d X x y (.jout c)) :
     S.nb c ∉ X ∧ S.pv c ∉ X ∧ S.nx c ∉ X ∧ S.lk (S.nx c) ∉ X := by
   have h := M.glued
   obtain ⟨f, hc, hy⟩ : S.DFlag d c ∧ c ∉ X ∧ y = S.lk (S.pv (S.nb c)) := H.gy
@@ -125,7 +125,7 @@ theorem Side.jout_far (M : Min r S d k) (H : S.Side d X x y (.jout c)) :
 /-! ## The fragment after the flip -/
 
 /-- **A fragment stays a fragment** when a link between two of its triangles is flipped. -/
-theorem Side.flip (M : Min r S d k) (H : S.Side d X x y κ) (hj : κ.jins = 0) (hs : s ∈ X)
+theorem Side.flip (M : Min ν r S d k) (H : S.Side d X x y κ) (hj : κ.jins = 0) (hs : s ∈ X)
     (hs' : S.lk s ∈ X) (hl : S.Link s)
     (hq : ∀ q ∈ X, S.Post q → (S.flip r s).org ((S.flip r s).pv q) ≠ S.org x) :
     (S.flip r s).Side d X x y κ := by
@@ -197,21 +197,21 @@ theorem Side.flip (M : Min r S d k) (H : S.Side d X x y κ) (hj : κ.jins = 0) (
     exact H.vo
 
 /-- **Lemma 6.6**: after the flip, `X` is again a smallest fragment. -/
-theorem MinSide.flip_side (M : Min r S d k) (H : MinSide r S d X x y κ) (hj : κ.jins = 0) (hs : s ∈ X)
-    (hs' : S.lk s ∈ X) (hr : Reach r d S (S.flip r s)) (hl : S.Link s)
+theorem MinSide.flip_side (M : Min (ν + 1) r S d k) (H : MinSide (ν + 1) r S d X x y κ) (hj : κ.jins = 0) (hs : s ∈ X)
+    (hs' : S.lk s ∈ X) (hr : ReachN r d S 1 (S.flip r s)) (hl : S.Link s)
     (hq : ∀ q ∈ X, S.Post q → (S.flip r s).org ((S.flip r s).pv q) ≠ S.org x) :
-    MinSide r (S.flip r s) d X x y κ := by
+    MinSide ν r (S.flip r s) d X x y κ := by
   obtain ⟨ln, o, hP⟩ := M.ok
   refine ⟨H.side.flip M hj hs hs' hl hq, H.big, fun T X' x' y' κ' hT => H.least T X' x' y' κ' ?_⟩
   rcases hT with hT | hT
-  · exact Or.inl (hr.trans hT)
-  · exact Or.inr ((hr.mir hP M.no_am).trans hT)
+  · exact Or.inl (hr.cons hT)
+  · exact Or.inr ((hr.mir hP M.no_am).cons hT)
 
 /-- a flippable link between two junctions that are not the root: the flip is allowed -/
-theorem Min.reach_jn (M : Min r S d k) (hf : S.Flp s) (h1 : S.Jn s) (h2 : S.Jn (S.lk s))
-    (d1 : d ∉ S.tri s) (d2 : d ∉ S.tri (S.lk s)) : Reach r d S (S.flip r s) := by
+theorem Min.reach_jn (M : Min ν r S d k) (hf : S.Flp s) (h1 : S.Jn s) (h2 : S.Jn (S.lk s))
+    (d1 : d ∉ S.tri s) (d2 : d ∉ S.tri (S.lk s)) : ReachN r d S 1 (S.flip r s) := by
   have h := M.glued
-  refine .step .refl hf ?_
+  refine .step (.refl 0) hf ?_
   have key : ∀ w ∈ S.A, S.Jn w → ¬ S.Front w := by
     rintro w hw hj ⟨q, hq, hq0⟩
     exact h.dmW q (h.tri_sub hw hq) hq0 (hj q hq)
@@ -220,7 +220,7 @@ theorem Min.reach_jn (M : Min r S d k) (hf : S.Flp s) (h1 : S.Jn s) (h2 : S.Jn (
   · exact ⟨d2, key _ hf.1.2.1 h2, M.no_leaf _⟩
 
 /-- a plain triangle that is not one of the two flipped triangles keeps its apex -/
-theorem flip_apex (M : Min r S d k) (hl : S.Link s) (hq : q ∈ S.A) (h1 : q ∉ S.tri s)
+theorem flip_apex (M : Min ν r S d k) (hl : S.Link s) (hq : q ∈ S.A) (h1 : q ∉ S.tri s)
     (h2 : q ∉ S.tri (S.lk s)) : (S.flip r s).org ((S.flip r s).pv q) = S.org (S.pv q) := by
   have h := M.glued
   obtain ⟨ln, o, hP⟩ := M.ok
@@ -235,9 +235,9 @@ theorem flip_apex (M : Min r S d k) (hl : S.Link s) (hq : q ∈ S.A) (h1 : q ∉
     exact Reg.nx_mem_tri
 
 /-- Lemma 6.6 for a link between two junctions of `X` -/
-theorem MinSide.flip_jn (M : Min r S d k) (H : MinSide r S d X x y κ) (hj : κ.jins = 0)
+theorem MinSide.flip_jn (M : Min (ν + 1) r S d k) (H : MinSide (ν + 1) r S d X x y κ) (hj : κ.jins = 0)
     (hs : s ∈ X) (hs' : S.lk s ∈ X) (hf : S.Flp s) (h1 : S.Jn s) (h2 : S.Jn (S.lk s)) :
-    Reach r d S (S.flip r s) ∧ MinSide r (S.flip r s) d X x y κ := by
+    ReachN r d S 1 (S.flip r s) ∧ MinSide ν r (S.flip r s) d X x y κ := by
   have hr := M.reach_jn hf h1 h2 (fun h => H.side.nd (H.side.ts.tri_sub hs h))
     fun h => H.side.nd (H.side.ts.tri_sub hs' h)
   refine ⟨hr, H.flip_side M hj hs hs' hr hf.1 fun q hq hp => ?_⟩
@@ -245,11 +245,11 @@ theorem MinSide.flip_jn (M : Min r S d k) (H : MinSide r S d X x y κ) (hj : κ.
   exact H.side.quiet q hq hp
 
 /-- Lemma 6.6 for a flippable pair in `X` whose target is not `p` -/
-theorem MinSide.flip_flag (M : Min r S d k) (H : MinSide r S d X x y κ) (hj : κ.jins = 0)
+theorem MinSide.flip_flag (M : Min (ν + 1) r S d k) (H : MinSide (ν + 1) r S d X x y κ) (hj : κ.jins = 0)
     (f : S.FFlag d c) (hc : c ∈ X) (hc' : S.nb c ∈ X) (ht : S.target c ≠ S.org x) :
-    Reach r d S (S.flip r (S.pv c)) ∧ MinSide r (S.flip r (S.pv c)) d X x y κ := by
+    ReachN r d S 1 (S.flip r (S.pv c)) ∧ MinSide ν r (S.flip r (S.pv c)) d X x y κ := by
   have h := M.glued
-  have hr := f.reach M
+  have hr := f.reachN M
   refine ⟨hr, H.flip_side M hj (H.side.ts.pv_mem hc) hc' hr f.wt.2.2 fun q hq hp => ?_⟩
   by_cases e : q = c
   · rw [e, (f.wt' M).2.2.2]

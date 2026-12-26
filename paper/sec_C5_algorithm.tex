@@ -1,0 +1,219 @@
+%=====================================================================
+\section{The proof as an algorithm}\label{sec:algorithm}
+
+The proof of Theorem~\ref{thm:main} constructs the guards. In this section we show that this takes only $O(n^2)$ steps.
+
+\begin{theorem}\label{thm:algorithm}
+Let each boundary polygon of $P$ be given as the sequence of its vertices, in the order in which $P$ lies on the left. Then a set of at most $\floor{(n+h)/3}$ vertices that guards $P$ can be found in $O(n^2)$ steps. Here a step is an elementary operation of a random access machine on integers with $O(\log n)$ digits, or the evaluation of the sign of a determinant $\det(v-u,v'-u')$, where $u,v,u',v'$ are vertices of $P$. The coordinates may be any real numbers. If they are integers with at most $\beta$ digits, all numbers that occur have $O(\beta)$ digits.
+\end{theorem}
+
+If guards may stand anywhere, the algorithm of Bjorling-Sachs and Souvaine \cite{BSS95} places $\floor{(n+h)/3}$ guards in time $O(n^2)$; for the proof in \cite{HKK91}, they report $O(n^3\log n)$ \cite[p.~78]{BSS95}. For vertex guards, a triangulation, $h$ cuts, and a coloring with three colors give $\floor{(n+2h)/3}$ guards \cite[Theorem~5.1]{ORourke87}. We are not aware of a published algorithm for vertex guards with a better bound in $n$ and $h$ for all polygons with holes. To find the smallest number of vertex guards is NP-hard, even without holes \cite{LeeLin86}.
+
+The algorithm is a recursion for Theorem~\ref{thm:complex}. We test whether a complex $S$ has the properties that Sections~\ref{sec:smallest} and~\ref{sec:fans} prove for a smallest counterexample. If not, the proofs there divide $S$ into smaller complexes. If so, we look at a smallest fragment. If it is rigid, the replacement of Section~\ref{sec:replace} leads to smaller complexes. If not, the other sections show us links to flip, and we test the new complex. A number that never grows bounds how often this happens.
+
+\subsection{Directions in place of angles}\label{subsec:directions}
+All complexes of the recursion arise from a triangulation of $P$ in four ways: by allowed flips, by passing to a connected set of triangles with the demands on its walls, by adding demands, and by replacing a rigid $X$ by a triangle $E$ as in Section~\ref{subsec:newcomplex}. So every vertex $x$ comes from a vertex of $P$, which we also call $x$. The triangles are oriented as in the plane, and $E$ is oriented as $X$.
+
+We compute no angles. Instead, every side $xy$ of a triangle has a \emph{direction} from $x$ to $y$. It is a vector $v-u$, stored as a pair of vertices $u\ne v$ of $P$. The direction from $y$ to $x$ is $u-v$, and positive factors do not matter. We want the following.
+\begin{enumerate}
+\item[(D1)] In both triangles at a link $xy$, the direction from $x$ to $y$ is $y-x$.
+\item[(D2)] If $x,y,z$ are the vertices of a triangle $t$ in counterclockwise order, then the direction from $x$ to $y$, turned counterclockwise by $t(x)$, is the direction from $x$ to $z$.
+\end{enumerate}
+
+\begin{lemma}\label{lem:directions}
+\begin{enumerate}
+\item[(a)] Let \textup{(D1)} and \textup{(D2)} hold. Let $t_i=(x,w_{i-1},w_i)$, $1\le i\le m$, be consecutive triangles in the fan of $x$, in counterclockwise order, and let $e$ and $e'$ be the directions from $x$ to $w_0$ and to $w_m$. Then $t_1(x)+\dots+t_m(x)<180\dg$ exactly if $\det(e,e')>0$.
+\item[(b)] The angles and directions of the triangles $E$ can be chosen such that \textup{(D1)} and \textup{(D2)} hold in all complexes of the recursion.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+(a) By (D1), $t_i$ and $t_{i+1}$ have the same direction from $x$ to $w_i$. So by (D2), a counterclockwise turn by the sum of the angles leads from $e$ to $e'$. By (C3) this sum lies between $0\dg$ and $360\dg$. So it is less than $180\dg$ exactly if $\det(e,e')>0$.
+
+(b) In the triangulation of $P$, every side $xy$ has the direction $y-x$. A triangle $E$ is loaded as long as it is there, so it is never flipped. Its wall stays a wall, because sides are newly glued only in a replacement, along $px$ and $py$. All other triangles are triangles in the plane with the directions $y-x$: a flip replaces two of them by the other two triangles in the same quadrilateral. So flips preserve (D1) and (D2).
+
+Now replace a rigid $X$ by $E=(p,x,y)$. The sides $px$ and $py$ are links of $S$ and keep their directions, so (D1) holds. As in (a), the turn between them at $p$ is $\alpha_X(p)$. So (D2) holds at $p$ with $E(p)=\alpha_X(p)$. For the wall $xy$ there are two cases.
+
+\step{$x$ is $c_1$ or $c_2$.} By Lemma~\ref{lem:regular}(b), exactly one wall of $S$ in $X$ ends at $x$, and the triangles of $X$ at $x$ lie between it and $px$. We give $xy$ the direction that this wall has from $x$. So (D2) holds at $x$ with $E(x)=\alpha_X(x)$. The three turns of $E$ have the sum $180\dg$, up to a multiple of $360\dg$, because each side occurs in two of them, with opposite directions. So the turn at $y$ is $180\dg-\alpha_X(p)-\alpha_X(x)$. By (R1) and Lemma~\ref{lem:convex}(b), this is at least the angle at the other one of $c_1$ and $c_2$. So we can take it for $E(y)$, and \eqref{eq:E} holds. If only $y$ is $c_1$ or $c_2$, we exchange $x$ and $y$.
+
+\step{Neither $x$ nor $y$ is $c_1$ or $c_2$.} By (D1) the directions from $p$ are $x-p$ and $y-p$, and the turn between them is $\alpha_X(p)$, which lies between $0\dg$ and $180\dg$ by (R1). So the points $p$, $x$, $y$ do not lie on a line. We give $xy$ the direction $y-x$. Then $E$ is the triangle $pxy$ in the plane, and \eqref{eq:E} asks only for $E(p)=\alpha_X(p)$.
+\end{proof}
+
+So every test on angles is the sign of one determinant. For ``$xy$ is reflex at $x$'' we take the two triangles at $xy$ in (a), for ``$u$ is convex in $X$'' the triangles of $X$ at $u$, and for \eqref{eq:gate} the triangle $E_c$ and those of $R$ at $c$, which are consecutive by Lemma~\ref{lem:regular}(b). ``Flippable'' and ``rigid'' need no other tests on angles. We find $e$ and $e'$ for all vertices of $X$ if we go through all fans once.
+
+\subsection{Reductions}\label{subsec:reductions}
+To \emph{solve} a complex means to find allowed flips and a good set as in Theorem~\ref{thm:complex}. Let $S$ be a complex with demands, a root $d$, and $N$ triangles. As for \eqref{eq:k}, we add at most two demands on a wall, so that $w(S)=3k+2$. For $N=1$ we use the proof of Lemma~\ref{lem:twolinks}. For $N\ge2$ we test the following, in this order.
+\begin{enumerate}
+\item[(T1)] No single link \emph{disconnects} $S$ if we undo the gluing at it.
+\item[(T2)] The demands are as in Lemma~\ref{lem:demands}.
+\item[(T3)] Lemma~\ref{lem:plain} holds for every plain triangle $t\ne d$.
+\item[(T4)] Proposition~\ref{prop:apex} and Corollary~\ref{cor:hub} hold for every vertex.
+\item[(T5)] Proposition~\ref{prop:target} and Corollary~\ref{cor:AZ} hold for every reflex pair.
+\end{enumerate}
+We call $S$ \emph{clean} if all this is true. Then the other statements of Sections~\ref{sec:smallest} and~\ref{sec:fans} follow for $S$ itself as before, except Lemma~\ref{lem:count}, which we do not need any more. But a complex reached from $S$ need not be clean. So Proposition~\ref{prop:target}(a) for a flippable pair also needs that the complex after the flip of $za$ is clean. (Lemma~\ref{lem:behind} does not: if $v(p)=0$, no loaded wall ends at $p$.)
+
+\begin{lemma}\label{lem:reductions}
+If $S$ is not clean, we can solve it by solving some smaller complexes, each of them once. They are disjoint sets of triangles of $S$, with demands.
+\end{lemma}
+\begin{proof}
+Take the earliest test that fails. For (T1) to (T3), the proofs of Lemmas~\ref{lem:twolinks}, \ref{lem:demands}, and~\ref{lem:plain} construct a good set of at most $k$ vertices. For (T4) and (T5), the proof of Lemma~\ref{lem:count} or Proposition~\ref{prop:target} does so, because $\sum_i\floor{w_i/3}<k$ for the groups that are counted there; otherwise the statement would follow. We solve the sets to which Lemma~\ref{lem:part} is applied. Their demands depend only on weights and, in the second case of Lemma~\ref{lem:twolinks}, on the solution of the other part, which we find before.
+
+These proofs use that the complex that we reach has no leaves. This may be false here, but a leaf in one of the parts is also a leaf of this part, so it is hit by (G1). A triangle outside the parts is hit, too, or it is the plain triangle $t$ of Lemma~\ref{lem:plain} or of a reflex pair, which is not changed and has two links.
+\end{proof}
+
+\subsection{The tests}\label{subsec:tests}
+
+\begin{lemma}\label{lem:samecurves}
+\begin{enumerate}
+\item[(a)] A link disconnects a complex $S$ exactly if both its ends lie on the same boundary curve.
+\item[(b)] Suppose that no single link disconnects $S$. If we undo the gluing at $m\ge2$ links that join the same two curves, we get exactly $m$ components, each with exactly two of these links.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+(a) If both ends lie on the same curve, see the proof of Corollary~\ref{cor:links}(b). The converse is Lemma~\ref{lem:parity} for one of the two components; its proof uses only (C2).
+
+(b) Let $c$ be the number of components. If $c\ge2$, each of them has at least two links to others, so $c\le m$. By Lemma~\ref{lem:parts}, a component is a complex in which perhaps some of the $m$ links are cut open. So by \eqref{eq:cut} and the proof of Lemma~\ref{lem:euler}, a component with $F'$ triangles and $L'$ links has $L'-F'+2$ curves. There were $L(S)-F(S)+2$ curves, and now there are $L(S)-m-F(S)+2c$. All but two of the old ones are still there, so $2c-m$ curves are new. Each component has a side of one of the $m$ links, and so a new curve. Hence $c\le2c-m$. So $c=m$, and each component has exactly two of the links.
+\end{proof}
+
+\begin{lemma}\label{lem:tests}
+Let $N\ge2$. In $O(N)$ steps we can carry out all tests and, if $S$ is not clean, find the smaller complexes of Lemma~\ref{lem:reductions}. If $S$ is clean, we find in $O(N)$ steps the number of triangles of every set $M_j$, $Q$, $A$, and $Z$, and whether it contains $d$.
+\end{lemma}
+\begin{proof}
+We label the boundary curves. By Lemma~\ref{lem:samecurves}(a), (T1) takes $O(N)$ steps, and so do (T2) and (T3).
+
+\step{\textup{(T4)}.} Let $s_1,\dots,s_v$ be the plain triangles with apex $z$. If $v\le1$, we test only the loaded walls at $z$; the rest follows from (T1). If $v\ge2$, we test that no loaded wall ends at $z$, that no two of the $s_i$ are neighbors, that their walls lie on one curve, and that the weights are right. This is necessary by Proposition~\ref{prop:apex}, Lemma~\ref{lem:onecurve}, and Corollary~\ref{cor:hub}. It is sufficient: the $2v$ links of the $s_i$ all join the curve of $z$ and the curve of these walls, so by Lemma~\ref{lem:samecurves}(b) they leave $2v$ components, the $s_i$ and $v$ others, each with two of these links.
+
+\step{\textup{(T5)}.} Let $(t,J)$ be a reflex pair with target $p$, and let $s_1,\dots,s_v$ be the plain triangles with apex $p$. We test that no loaded wall ends at $p$ and, if $v\ge1$, that $a$ lies on the curve of the walls of the $s_i$, that none of the $s_i$ lies behind $pa$, and that $w(A)$ is right. This is necessary by Proposition~\ref{prop:target} and Corollary~\ref{cor:AZ}: only $pa$ and a link of one of the $s_i$ lead out of $A$, so $a$ lies on this curve by Lemma~\ref{lem:parity}.
+
+It is sufficient, too. By Lemma~\ref{lem:samecurves}(b), $pa$ and the links of the $s_i$ leave $v+1$ components besides the $s_i$, each with two of these links, and $pa$ joins $A$ to the component $Z$ of $J$. As $z$ and $a$ lie on different curves, $pz$ is none of these links. So $Z$ also contains $t$, $t'$, and the triangle behind $pz$. Only $pz$, $zb$, and one more link lead out of $\Zo=Z-\{J,t\}$, so $\Zo$ is connected by (T1). Finally, $w(A)+w(Z)=w(A\cup Z)+2$, and $A\cup Z$ is a component of $S-\{s_1,\dots,s_v\}$. Its weight is right by (T4) if $v\ge2$, and it is $w(S)$ if $v=1$. So $w(Z)$ is right.
+
+If we go through every fan once, all this takes $O(N)$ steps, apart from the weights. If a test fails, we need the groups for only one vertex or pair, which also takes $O(N)$ steps.
+
+\step{Weights.} Take a spanning tree of $S$ with the root $d$. For a link $e$ of the tree let $S_e$ be the set of the triangles that $e$ separates from $d$ in the tree; for all other links let $S_e$ be empty. If $e$ and $f$ together disconnect $S$, both lead from one component to the other, by (T1). Let $Y$ be the component without $d$. A path from $d$ in the tree changes the component exactly when it uses $e$ or $f$. So $Y$ consists of the triangles in exactly one of $S_e$ and $S_f$, and these two sets are disjoint, or one contains the other. If we add the numbers of links of the triangles in $Y$, we count the links inside $Y$ twice, and $e$ and $f$ once. So $F(Y)$ and $w(Y)$ follow from sums over $S_e$ and $S_f$. For the other component we subtract from the sums over $S$. All these sums take $O(N)$ steps. In the order of a depth-first search, each $S_e$ is an interval. So one step tells us whether a given triangle lies in $Y$, and we ask this for one triangle of $M_j$, $Q$, $A$, or $Z$.
+\end{proof}
+
+\subsection{Rounds}\label{subsec:rounds}
+Now let $S$ be clean. From here on, its \emph{fragments} are only the sets $M_j$, $Q$, $A$, and $Z$ of $S$ itself. We choose a fragment $X$ with the following property, for example a smallest one of those without $d$ that are not trivial.
+\begin{equation}\label{eq:minimal}
+\parbox{0.85\textwidth}{$X$ does not contain $d$ and is not trivial, and every other fragment of $S$ that lies in $X$ is trivial.}
+\end{equation}
+We call $X$ \emph{ready} if it is a rigid $M_j$ or a rigid inner $A$. Then the rounds end with the replacement. If $X$ is not ready or does not exist, we flip links as in Lemma~\ref{lem:rounds} and test the new complex $S'$; this is one \emph{round}. If $S'$ is clean, we go on with $S'$ in place of $S$. If not, the rounds end with a reduction.
+
+Except where they flip links, Sections~\ref{sec:fragments} to~\ref{sec:rigid} and~\ref{sec:end} use only that $S$ is clean and that \eqref{eq:minimal} holds or, in Section~\ref{sec:end}, that every fragment without $d$ is trivial. We use the notation of Section~\ref{subsec:pairs}. If $X=Z$, we do not count the pair $(t,J)$ that defines $X$ as a pair in $X$. A critical pair $(t_1,J_1)$ \emph{has type} \al{} if $v(q)=0$, and type \be{} if the triangle $E_1=(q,a_1,u_1)$ behind $qa_1$ has the loaded wall $a_1u_1$ and the triangle $g_1$ behind $qu_1$ is plain with apex $q$. A flippable pair of neither type is \emph{free}.
+
+\begin{lemma}\label{lem:types}
+Let $S$ be clean, let $X$ satisfy \eqref{eq:minimal}, and suppose that there are critical pairs in $X$ that are not free. Then $X$ is $M_j$ or an inner $A$. Either all these pairs have type \al{} and the target $y_0$, or there is only one, it has type \be, and $E_1$ lies in $X$.
+\end{lemma}
+\begin{proof}
+For a reflex pair, the proof of Lemma~\ref{lem:pairs} needs no flip. So all these pairs have type \al{} or \be. For type \al, the target is an exceptional vertex: it is not $p$, because $v(p)\ge1$, and it is not $a$ if $X=Z$, by the beginning of that proof. For type \be, suppose that $E_1$ is not in $X$. Then it is $R_x$ or $R_y$. These are plain triangles or junctions, unless $X=Z$ and $qa_1=pa$. But then $J_1=J$ and, by Lemma~\ref{lem:behind}, $t_1=t$, which we have excluded. So $E_1$ is in $X$, and its wall is exceptional by Lemma~\ref{lem:first}(c). By Lemma~\ref{lem:first}(b), $X$ is $M_j$ or an inner $A$ and has only one exception. If this is a wall, there is only one pair, by the beginning of the proof of Lemma~\ref{lem:wallcase}.
+\end{proof}
+
+Flips between triangles of $X$ do not change $R=S-X$. After such flips, $X'=S'-R$ is the set of the triangles in the place of $X$.
+
+\begin{lemma}\label{lem:rounds}
+Let $S$ be clean, and suppose that $X$ is not ready or does not exist. Then we can carry out one of the following rounds, where in \textup{(b)} to \textup{(d)} there is no free pair in $X$. All flips are allowed.
+\begin{enumerate}
+\item[(a)] There is a free pair $(t_1,J_1)$ in $X$, or in $S$ if there is no $X$. We flip $z_1a_1$.
+\item[(b)] $X$ is an outer $A$. We flip $pa$, and $S'$ is not clean.
+\item[(c)] $X$ is $M_j$ or an inner $A$, and there is a flippable pair $(t_1,J_1)$ in $X$. We flip $z_1a_1$. If the pair has type \be, then $S'$ is not clean. If it has type \al, then there is another critical pair in $X$.
+\item[(d)] $X$ is $M_j$ or an inner $A$. There are critical pairs in $X$, and all of them are reflex pairs with the same target $q$. As long as $X'$ contains a reflex pair $(t_1,J_1)$ with the target $q$ such that $qz_1$ is flippable and both its triangles lie in $X'$, we flip $qz_1$. The complexes in between need not be clean. There is at least one flip, and each one replaces two junctions by two junctions.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+\step{There is no $X$.} Then every fragment without $d$ is trivial. So Lemma~\ref{lem:endcount} holds, and by the second half of the proof of Lemma~\ref{lem:endpairs} there is no reflex pair. By the end of Section~\ref{sec:end} there is a flippable pair, and it is free by Lemma~\ref{lem:endcount}. From now on, let there be an $X$, but no free pair in $X$.
+
+\step{$X$ is neither $M_j$ nor an inner $A$.} By Lemma~\ref{lem:first}(b), $X$ is not an outer $Z$. By Lemma~\ref{lem:types}, there is no critical pair in $X$. So the proofs of Lemmas~\ref{lem:notZ} and~\ref{lem:notQ} show that $X$ is an outer $A$, that $pa$ is flippable, and that the complex after this flip contradicts Lemma~\ref{lem:onecurve}.
+
+From now on, let $X$ be $M_j$ or an inner $A$. By Lemma~\ref{lem:nopair}, there is a critical pair in $X$.
+
+\step{There is a flippable pair.} If it has type \al, it is not the only critical pair in $X$, since otherwise $X$ is rigid by the proof of Lemma~\ref{lem:vertexcase}. Let it have type \be, and suppose that $S'$ is clean. By Lemma~\ref{lem:types} it is the only critical pair in $X$, so we can use the parts (B) to (E) of the proof of Lemma~\ref{lem:wallcase}. As $X$ is not rigid, $a_1$ is convex in $X$ by~(B), $qa_1$ is reflex at $q$ by~(C), and $q=p$ by~(D). So $g_1$ lies in $R$, and $pu_1$ is $px$ or $py$. As in~(E), only $p$, $a_1$, and $u_1$ can be convex in $X$. But $p$ is not, because $pa_1$ is reflex at $p$, and $X$ has at least three convex vertices, a contradiction.
+
+\step{There are only reflex pairs.} By Lemma~\ref{lem:types} they have the same target $q$. A link $qz_1$ is not reflex at $z_1$, because $z_1a_1$ and $z_1b_1$ are; see \eqref{eq:reflex}. One of these links $qz_1$ lies inside $X$ and is flippable, since otherwise $X$ is rigid by the proof of Lemma~\ref{lem:vertexcase} or, for type \be, by (A), (B), (D), and~(E). By Lemma~\ref{lem:targetlink}(a), there is a junction behind it in $S$, and other flips replace junctions by junctions. A flip gives two junctions, and only one of them has the vertex $q$. Behind its side opposite $q$ lies the other one, now and later, because all these flips change only triangles with the vertex $q$. So a new junction is never the triangle $J_1$ of such a pair. If $J_1$ is old, then so are $t_1$, because plain triangles do not change, and $t_1'$, because it is $d$ or not a junction; so $(t_1,J_1)$ is a reflex pair of $S$. Hence no new pair with the target $q$ arises, and all flips are allowed. Each flip takes at least one such pair away, so the flips end.
+\end{proof}
+
+\subsection{The number of rounds}\label{subsec:potential}
+We call a loaded triangle \emph{covered} if its two neighbors are plain and have the same apex. Let $\Psi(S)$ be the number of vertices that are apexes of plain triangles, plus the number of covered triangles. If $S$ has leaves, only triangles with exactly two links are called plain or loaded here. So $0\le\Psi(S)\le N$.
+
+\begin{lemma}\label{lem:potential}
+Let $S$ be clean, and let $S'$ be the complex after a round. Then $\Psi(S')\le\Psi(S)$. In case \textup{(a)}, if $S'$ is clean, then $\Psi(S')\le\Psi(S)-1$.
+\end{lemma}
+\begin{proof}
+In (d), $\Psi$ does not change, because only junctions are replaced by junctions. In the other cases we flip the link of a flippable pair $(t_1,J_1)$, and $t_1$ lies in $X$ if there is an $X$; in (b), $J_1=J$. We get a plain triangle $V=(q,a_1,b_1)$ with apex $q$ and a junction, which we now call $J'=(q,b_1,z_1)$.
+
+\step{We lose at least $1$.} If $t_1$ was the only plain triangle with apex $z_1$, we lose this apex. Otherwise $z_1$ is a hub, and all its fragments $M_j$ are trivial: if there is an $X$, then $z_1$ is regular by Lemma~\ref{lem:regular}(a), and we use Lemma~\ref{lem:reghubs}; if not, see the proof of Lemma~\ref{lem:endcount}. So the junction $J_1$ lies in $Q$. The two intervals beside $t_1$ do not both lie in $Q$, so $t_1'$ is one of the $M_j$. It was covered, and now it is a neighbor of the junction $J'$.
+
+\step{We gain at most $1$.} The only possible new apex is $q$. A triangle that is newly covered lies behind the link $qa_1$ of $V$, and its other neighbor is also plain with apex $q$. So both its links end at $q$, its loaded wall is opposite $q$, and the pair has type \be. Then $q$ was an apex before, so we do not gain both. Now let $S'$ be clean in case (a). The pair does not have type \be. No loaded wall ends at the apex $q$ of $V$, and $v(q)\ge1$, so $q$ was an apex before. So we gain nothing.
+\end{proof}
+
+\begin{lemma}\label{lem:next}
+Let $S$ be clean, and let $S'$ be clean after a round \textup{(c)} or \textup{(d)}. Then $X'$ is a fragment of $S'$. Let the next $X$ be a smallest one of the fragments of $S'$ that lie in $X'$ and are not trivial. It satisfies \eqref{eq:minimal} for $S'$. If it is not ready, the next round is of type \textup{(a)} or \textup{(b)}.
+\end{lemma}
+\begin{proof}
+In case (c) the pair $(t_1,J_1)$ has type \al, because $S'$ is clean. So its target is $y_0\ne p$, and $X'$ is a fragment by the proof of Lemma~\ref{lem:stay}. In case (d) that proof applies to all flips together, because it uses nothing about the complexes in between. As $X'$ has as many triangles as $X$ and does not contain $d$, it is not trivial, and the next $X$ satisfies \eqref{eq:minimal}.
+
+Let the next $X$ be $M_j$ or an inner $A$ without a free pair; otherwise we have (a) or (b). We show that it is rigid. By Lemma~\ref{lem:nopair}, we may assume that there is a critical pair $(t_3,J_3)$ in it, with $t_3=(z_3,a_3,b_3)$ and $J_3=(z_3,a_3,q_3)$. For type \al, $v(q_3)=0$ and $q_3\ne p$. For type \be, the loaded triangle $E_3$ behind $q_3a_3$ lies in $X'$ by Lemma~\ref{lem:types}, and also in the old $X$, because loaded triangles are never flipped.
+
+\step{After a round \textup{(d)}.} Only junctions have changed, and they were replaced by junctions. So also before the round, $v(q_3)=0$ or $E_3$ was a neighbor of a junction. Hence $q_3$ or the wall of $E_3$ was the only exception of the old $X$, and by Lemma~\ref{lem:types}, $q_3=y_0=q$ or $E_3=E_1$. In both cases $q_3=q$. Behind the side opposite $q$ of a new triangle with the vertex $q$ there is a junction and not $t_3$, so $J_3$ is not new. Neither are $t_3$ and, for a reflex pair, $t_3'$, because all new triangles are junctions other than $d$. Hence $(t_3,J_3)$ was a critical pair in the old $X$, so it is a reflex pair. As the flips have ended, $qz_3$ is not flippable, or it does not lie inside $X'$. So neither (c) nor (d) is possible for the next $X$, and it is rigid by Lemma~\ref{lem:rounds}.
+
+\step{After a round \textup{(c)}.} We claim that $(t_3,J_3)=(V,J')$. Then this is the only critical pair in the next $X$. It is flippable, and its flip gives $S$, which is clean. So the next $X$ is rigid, since otherwise (c) would be false for it.
+
+The exception of the old $X$ was $y_0$, which is now the apex of $V$. For type \be, $E_3$ was not a neighbor of a junction before, by Lemma~\ref{lem:first}(c). So $E_3=t_1'$, $J_3=J'$, and $q_3a_3$ is the link $z_1b_1$. No loaded wall ends at the apex $z_1$ of $t_1$, so $q_3=z_1$ and $t_3=V$.
+
+For type \al, $q_3\ne y_0$, so $v(q_3)\ge1$ before the round, and hence $q_3=z_1$. If $J_3=J'$, then $t_3=V$. Suppose that $J_3$ is not new. In $S'$ no side joins $z_1$ and $a_1$, by Lemma~\ref{lem:sides}(a) for $S$. So $a_1$ is not in $J_3$, and $J_3$ does not lie behind the link $y_0a_1$ of $V$. Hence $t_3\ne V$ is not new, either. In $S$, $(t_3,J_3)$ was no critical pair, because there was no free pair in the old $X$ and the target is not $y_0$. So it is a reflex pair now, and the triangle behind $z_3b_3$ is new and not a junction. So this is $V$, and $z_3b_3$ is $y_0a_1$. As $a_1$ is not in $J_3$, $z_3=y_0$. But then two plain triangles with apex $y_0$ are neighbors in $S'$, against Proposition~\ref{prop:apex}(b).
+\end{proof}
+
+\begin{lemma}\label{lem:numberofrounds}
+Let the rounds begin with a clean complex $S$ and end with $S^*$, where after a round \textup{(c)} or \textup{(d)} the next $X$ is chosen as in Lemma~\ref{lem:next}. There are at most $2\bigl(\Psi(S)-\Psi(S^*)\bigr)+2$ rounds, and each of them takes $O(N)$ steps.
+\end{lemma}
+\begin{proof}
+Let there be $m$ rounds. After each of them except the last one, the complex is clean. So none of these $m-1$ rounds is of type (b), and by Lemma~\ref{lem:next} no two consecutive ones are of type (c) or (d). So at least $(m-2)/2$ of them are of type (a), and the bound follows from Lemma~\ref{lem:potential}.
+
+The tests take $O(N)$ steps by Lemma~\ref{lem:tests}, and so does the question whether $X$ is rigid, by Section~\ref{subsec:directions}. A fragment without $d$ lies in $X'$ exactly if its two triangles at the links that lead out of it lie in $X'$, because the triangles outside $X'$ form the connected set $R$, which contains $d$. So we find the next $X$ in $O(N)$ steps. In (d) it is enough to go through the pairs once, because a link that is reflex at $q$ stays so: the angles at $q$ beside it do not become smaller.
+\end{proof}
+
+\subsection{The replacement}\label{subsec:calls}
+
+\begin{lemma}\label{lem:calls}
+Let $S$ be clean, and let $X$ satisfy \eqref{eq:minimal} and be ready. Let $S_0$ be as in Section~\ref{subsec:newcomplex} and $Y$ as in the proof of Lemma~\ref{lem:solutions}\textup{(a)}; so $F(Y)<F(S_0)$. We can solve $S$ in two ways:
+\begin{enumerate}
+\item[(i)] we solve $X$ twice, with one further demand each time, and then $S_0$ or $Y$;
+\item[(ii)] we solve $S_0$, then $X$ with one further demand, and then perhaps $Y$.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+Section~\ref{sec:replace} uses only these hypotheses. In the proof of Lemma~\ref{lem:solutions}(a), statements of Sections~\ref{sec:smallest} and~\ref{sec:fans} are applied to the complex after the flips in $X$, which need not be clean. But they concern only $R$ and the links $px$ and $py$, which have not changed. Leaves do no harm, as in the proof of Lemma~\ref{lem:reductions}; a triangle that is flipped in $S_0$ has two links there and in $S$.
+
+As $G_0$ satisfies the demand on $xy$, it contains $x$ or $y$. If it contains $x$, case~(2) of Section~\ref{subsec:back} applies, whether $p$ or $y$ lies in $G_0$ or not, and otherwise case~(3). For the two solutions of Lemma~\ref{lem:solutions}(b) we solve $X$ with one further demand on $px$ or on $py$. If the set that we get contains $p$, the proof of Lemma~\ref{lem:solutions}(a) gives a good set of $S$ if we solve $Y$. So in (i) we solve $Y$ if one of the two sets contains $p$, and otherwise $S_0$. In (ii) $G_0$ tells us which one of the two solutions we need, and we solve $Y$ if this one contains $p$; then the flips for $S_0$ are not carried out, because $Y$ is a part of $S$.
+\end{proof}
+
+\subsection{The number of steps}\label{subsec:steps}
+
+\begin{lemma}\label{lem:fasttriangulation}
+A triangulation of $P$ can be found in $O(n^2)$ steps.
+\end{lemma}
+\begin{proof}
+We follow the proof of Lemma~\ref{lem:triangulation} and choose one diagonal after the other. There are always $O(n)$ segments, and we keep those at each vertex in their order. Let $xa$ and $xb$ bound a sector of $P$ at $x$ with an angle of less than $180\dg$. The proof uses nothing else about $x$. So it gives in $O(n)$ steps a new diagonal $xc$ or $ab$, or it shows that $xab$ is one of the triangles, and then we mark its three sectors. All comparisons are signs of determinants as in the theorem; for example, $\det(b-a,c'-c)$ tells us which one of $c$ and $c'$ is farther from the line $ab$. For the order at a vertex, we first compare with an edge of $P$ there. Two segments at a vertex never have the same direction, so a determinant $0$ means opposite directions. Every component has such a sector, so when all of them are marked, all components are triangles. Each time we get a new diagonal or a finished triangle, so this happens $O(n)$ times.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:algorithm}]
+We solve the complex of the triangulation of Lemma~\ref{lem:fasttriangulation}, without demands and with any root. As in the proof of Theorem~\ref{thm:main}, the good set guards $P$. A call returns the complex after its flips and the good set. Flips keep the walls and the vertices, so the results of the calls for smaller complexes are put together in $O(N)$ steps.
+
+Let $\Theta(N,\psi)$ be the largest number of steps for a complex $S$ of the recursion with at most $N$ triangles, $w(S)=3k+2$, and $\Psi(S)\le\psi$, and let $\psi^*=\Psi(S^*)$ for the complex $S^*$ at which the rounds end. By Lemmas~\ref{lem:tests} and~\ref{lem:numberofrounds}, we need at most $c(\psi-\psi^*+1)N$ steps with a constant $c$, apart from the calls for smaller complexes. Let these have $N_i$ triangles and the values $\psi_i$ of $\Psi$. We show by induction that $\Theta(N,\psi)\le CN^2+cN\psi$ with a larger constant $C$; here we may assume that $S$ has exactly $N$ triangles. For $N<6$ this holds if $C$ is large enough, because every call is for a smaller complex. We use that $\Psi$ changes by at most a constant if we undo the gluing at a link, glue two sides together, take away or add a triangle, or add a demand; and we choose $c$ large enough.
+
+\step{Reductions.} Let $r=N-\sum_iN_i$ be the number of triangles that are taken out. Then $\sum_i\psi_i\le\psi^*+c(1+r)$, and by induction
+\[
+\Theta(N,\psi)\le c(\psi-\psi^*+1)N+C\sum_iN_i^2+cN\bigl(\psi^*+c(1+r)\bigr)\le cN\psi+C\sum_iN_i^2+c^2(2+r)N .
+\]
+If $r=0$, a single link disconnects $S^*$, so there are two parts, and $N^2-N_1^2-N_2^2=2N_1N_2\ge N$. If $r\ge1$, then $N^2-\sum_iN_i^2\ge N^2-(N-r)^2\ge rN$. So the claim follows if $C\ge3c^2$.
+
+\step{The replacement.} Let $g$ be the larger and $s$ the smaller one of $F(X)$ and $F(S_0)$. We choose (i) of Lemma~\ref{lem:calls} if $F(X)=s$, and (ii) otherwise. So for $X$ there is one call with $g$ triangles, or there are two with $s$, and for $S_0$ and $Y$ together there is one with at most $g$, or there are two with at most $s$. At most one of all these calls has more than $s$ triangles. We have $g+s=F(X)+F(S_0)=N+1$, so $g\le N+1$ and $2s\le N+1$, and $\Psi(X)+\Psi(S_0)$ and $\Psi(X)+\Psi(Y)$ are at most $\psi^*+c$. So the sum of all $N_i\psi_i$ is at most $(N+1)(\psi^*+c)$. Since $\psi^*\le N$, we get
+\[
+\Theta(N,\psi)\le cN\psi+C(g^2+2s^2)+c'N
+\]
+with a constant $c'$. Here $s\ge2$. By convexity, $g^2+2s^2$ is largest if $s=2$ or if $s$ is as large as possible, and for $N\ge6$ it is at most $N^2-N/7$ in both cases. So the claim follows if $C\ge7c'$.
+
+As $\psi\le N$, we get $\Theta(N,\psi)=O(N^2)$, and the triangulation of $P$ has $n+2h-2<2n$ triangles. For integer coordinates with at most $\beta$ digits, $\log n=O(\beta)$, because the vertices are $n$ different points.
+\end{proof}
+
+We do not know whether fewer than $n^2$ steps are enough.
+
+The repository named in Section~\ref{sec:lean} contains a program, in the folder \texttt{algorithm}, that carries out the proof of Theorem~\ref{thm:main} and is written to be read next to it. It computes with exact angles instead of the directions of Section~\ref{subsec:directions}, it chooses the flips in a simpler way than Section~\ref{subsec:rounds}, and it copies and tests more than it has to. So its running time is not the one of Theorem~\ref{thm:algorithm}. It was run on $318{,}649$ random polygons with up to $55$ vertices and up to $8$ holes, and an exact test showed each time that the guards see the whole polygon; for $258{,}195$ of these polygons it placed exactly $\floor{(n+h)/3}$ guards. No flip was needed for them. It was also run $6{,}848{,}744$ times on complexes without coordinates, many of them made so that the later steps occur, and every good set was tested. No failure was found. But two flips in a row were never needed, and it never happened that a flip only led to a smaller fragment. So these two parts of the proof were not tested in this way.

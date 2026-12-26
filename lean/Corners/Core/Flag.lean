@@ -20,7 +20,7 @@ namespace Reg
 
 open Finset
 
-variable {D V : Type} [DecidableEq D] {S T : Reg D V} {r : Rule V} {d c : D} {k : ℕ} {x y : D}
+variable {D V : Type} [DecidableEq D] {S T : Reg D V} {r : Rule V} {d c : D} {k ν : ℕ} {x y : D}
   {z : V} {m : ℕ} {ρ : ℕ → D} {I : Finset ℕ} {t K : Finset D} {i j l : ℕ} {G : Finset V}
 
 /-- the side `a → z` of the triangle `J` behind the link `z → a` of a plain triangle with the wall
@@ -50,7 +50,7 @@ structure DFlag (S : Reg D V) (d c : D) : Prop where
 /-! ## The vertices of a critical pair -/
 
 section corners
-variable (M : Min r S d k) (hc : S.WT c)
+variable (M : Min ν r S d k) (hc : S.WT c)
 include M hc
 
 theorem WT.nbA : S.nb c ∈ S.A := hc.2.2.2.1
@@ -154,12 +154,12 @@ end corners
 /-! ## What is taken out for a reflex pair -/
 
 /-- the place of `J` in the fan of the target -/
-theorem WT.place (M : Min r S d k) (hc : S.WT c) (R : S.Row (S.target c) m ρ) :
+theorem WT.place (M : Min ν r S d k) (hc : S.WT c) (R : S.Row (S.target c) m ρ) :
     ∃ j < m, ρ j = S.pv (S.nb c) :=
   (R.mem _).1 ⟨M.glued.pvA (hc.nbA M), rfl⟩
 
 section cut
-variable (M : Min r S d k) (f : S.DFlag d c) (R : S.Row (S.target c) m ρ) (hj : j < m)
+variable (M : Min ν r S d k) (f : S.DFlag d c) (R : S.Row (S.target c) m ρ) (hj : j < m)
   (hjJ : ρ j = S.pv (S.nb c))
 include M f R hj hjJ
 
@@ -232,73 +232,8 @@ theorem DFlag.out_rest : S.lk (S.nx c) ∈ S.rest m ρ (S.tri c) := by
   rw [h.lk2 _ f.wt.2.1.1]
   exact C.dis _ nx_mem_tri
 
-/-- The assumption `close` of `Min.step`: a set that contains `p` and is good on the rest is good,
-because `p` hits `J`, and `t` is supported by `J` and its other neighbor. -/
-theorem DFlag.close (T : Reg D V) (G : Finset V)
-    (h1 : Reach r d S T) (h2 : Same (S.band m ρ ∪ S.tri c) S T)
-    (h3 : ∀ x ∈ S.rest m ρ (S.tri c), (S.res (S.rest m ρ (S.tri c))).Leaf x → Same (S.tri x) S T)
-    (h4 : S.target c ∈ G) (h6 : ∀ q ∈ S.wsh m ρ, S.org q ∈ G ∨ S.dst q ∈ G)
-    (h7 : ∀ x ∈ S.rest m ρ (S.tri c), (T.res (S.rest m ρ (S.tri c))).Fed G x)
-    (h8 : d ∈ S.rest m ρ (S.tri c) → T.Hit G d) : T.Good G d := by
-  have h := M.glued
-  have C := f.cut M R hj hjJ
-  have hK := C.tsetK M
-  have h9 : ∀ y ∈ S.band m ρ, T.Hit G y ∧ T.Fed G y := fun y hy =>
-    R.fed M h1 hK h2 subset_union_left h4 h6 hy
-  have hJ : S.tri (S.nb c) ⊆ S.band m ρ := fun x hx =>
-    Reg.mem_band.2 ⟨j, hj, (f.tri_place M R hj hjJ).symm ▸ hx⟩
-  have ho := Reg.mem_rest.1 (f.out_rest M R hj hjJ)
-  obtain ⟨a1, a2⟩ := M.hit_out hK h1 h3 h7 h8 f.wt.2.1
-    (mem_union_right _ Reg.nx_mem_tri) (by rw [mem_union, not_or]; exact ho.2) f.free
-  have hL : T.Leans G c := M.wt_leans f.wt h1 (h2.mono subset_union_right) a1
-    (h2.mono (hJ.trans subset_union_left)) f.m1 f.m2 a2 (h9 _ (hJ Reg.mem_tri_self)).1
-  refine M.good_lift hK h1 h2 (fun y hy => ?_) h7 ?_
-  · rcases mem_union.1 hy with hy | hy
-    · exact (h9 y hy).2
-    · exact M.wt_fed f.wt hK h1 h2 subset_union_right hL hy
-  · by_cases hd : d ∈ S.band m ρ ∪ S.tri c
-    · rcases mem_union.1 hd with hd | hd
-      · exact (h9 d hd).1
-      · exact (f.nd hd).elim
-    · exact h8 (mem_sdiff.2 ⟨M.hd, hd⟩)
-
 theorem DFlag.pv_out : S.lk (S.pv c) ∈ S.band m ρ :=
   Reg.mem_band.2 ⟨j, hj, (f.tri_place M R hj hjJ).symm ▸ Reg.mem_tri_self⟩
-
-/-- the weight of the rest when the fan of `p` and `t` are taken out -/
-theorem DFlag.value : (S.res (S.rest m ρ (S.tri c))).val6 +
-    6 * ((insert j (S.pst m ρ)).card + (S.wsh m ρ).card + 1) +
-      6 * (∑ x ∈ S.band m ρ, S.dm x) = 18 * k + 6 := by
-  classical
-  have h := M.glued
-  have C := f.cut M R hj hjJ
-  have C0 := R.cut M
-  have a1 := R.value_pst M
-  rw [R.am_zero M] at a1
-  have hY : S.TSet (S.rest m ρ ∅) := TSet.compl h (C0.tsetK M)
-  have ht : S.tri c ⊆ S.rest m ρ ∅ := fun x hx =>
-    Reg.mem_rest.2 ⟨C.ts.1 hx, C.dis x hx, notMem_empty x⟩
-  have a2 := (h.res hY).val6_split (C.ts.res ht)
-  obtain ⟨a3, a4⟩ := M.wt_val f.wt
-  have a5 : (S.res (S.rest m ρ ∅)).exits (S.tri c) = {S.nx c} := by
-    rw [exits_res hY.1 ht, a4]
-    ext x
-    simp only [mem_filter, mem_insert, mem_singleton]
-    constructor
-    · rintro ⟨e | e, h2⟩
-      · exact e
-      · exact ((Reg.mem_rest.1 h2).2.1 (e ▸ f.pv_out M R hj hjJ)).elim
-    · rintro rfl
-      have h3 := Reg.mem_rest.1 (f.out_rest M R hj hjJ)
-      exact ⟨Or.inl rfl, Reg.mem_rest.2 ⟨h3.1, h3.2.1, notMem_empty _⟩⟩
-  have a6 : S.rest m ρ ∅ \ S.tri c = S.rest m ρ (S.tri c) := by
-    ext x
-    simp only [Reg.mem_rest, mem_sdiff, notMem_empty, not_false_eq_true, and_true, and_assoc]
-  rw [a5, card_singleton] at a2
-  change (S.res (S.tri c)).val6 + (S.res (S.rest m ρ ∅ \ S.tri c)).val6 = _ at a2
-  rw [a6, a3] at a2
-  rw [card_insert_of_notMem (f.not_pst M R hj hjJ)]
-  omega
 
 /-- Every component has at least two links at `p` to the triangles taken out: by
 Lemma 5.2, their number is even. -/
@@ -378,12 +313,207 @@ theorem DFlag.two (hx : x ∈ S.wind ρ (insert j (S.pst m ρ)) (S.tri c)) :
     (card_le_card fun y hy => (mem_filter.1 hy).2).trans card_image_le
   omega
 
+/-- the triangle `J` does not count for its vertex `p`, since it has no wall -/
+theorem DFlag.not_heavy : j ∉ S.heavy m ρ := fun h1 => by
+  have key : ∀ x ∈ S.tri (ρ j), S.Link x := fun x hx => f.jn x (f.tri_place M R hj hjJ ▸ hx)
+  rcases R.heavy_cases M h1 with ⟨a1, -⟩ | ⟨a1, -⟩ | ⟨a1, -⟩
+  · exact a1.1.2 (key _ nx_mem_tri)
+  · exact a1.2 (key _ mem_tri_self)
+  · exact a1.2 (key _ pv_mem_tri)
+
+theorem DFlag.fan : S.FanCut (S.target c) m ρ (insert j (S.heavy m ρ)) (S.tri c) := by
+  have C := f.cut M R hj hjJ
+  refine ⟨R, fun i hi => ?_, C.ts, C.dis⟩
+  rcases mem_insert.1 hi with rfl | hi
+  · exact hj
+  · exact (mem_heavy.1 hi).1
+
+/-- a triangle that counts for `p` is not a neighbor of `t` behind the side opposite `p` -/
+theorem DFlag.heavy_opp (hl : l ∈ S.heavy m ρ) (h1 : S.Link (S.nx (ρ l))) : S.lk (S.nx (ρ l)) ∉ S.tri c := by
+  have h := M.glued
+  have hlm := (mem_heavy.1 hl).1
+  intro h2
+  have hb := h.lk2 _ h1.1
+  rcases mem_tri.1 h2 with e | e | e
+  · exact f.wt.1.1.2 (e ▸ h1.symm h)
+  · exact f.wt.apart M f.jn R hlm (by rw [← e, hb])
+  · refine f.not_heavy M R hj hjJ ?_
+    rwa [← R.index_inj hlm hj (h.nx_inj (R.memA hlm) (R.memA hj) (by
+      rw [f.nx_place M R hj hjJ, ← hb, e]
+      rfl))]
+
+/-- **`t`, `J` and all triangles that count for `p` are taken out**, and `p` becomes a guard. The triangle `t` is
+supported by `J` and by its other neighbor -/
+theorem DFlag.count : S.Count d k (S.taken ρ (insert j (S.heavy m ρ)) (S.tri c)) (S.target c)
+    (insert j (S.heavy m ρ)).card {S.nb c, S.pv c} := by
+  classical
+  have h := M.glued
+  have F := f.fan M R hj hjJ
+  have hcA := f.wt.1.1.1
+  have hnj := f.not_heavy M R hj hjJ
+  have hjA := R.memA hj
+  set J := insert j (S.heavy m ρ) with hJ
+  set Q := S.taken ρ J (S.tri c) with hQd
+  have hjJ' : j ∈ J := mem_insert_self _ _
+  have hQ : ∀ {x}, x ∈ Q → (∃ l ∈ S.heavy m ρ, x ∈ S.tri (ρ l)) ∨ x ∈ S.tri (ρ j) ∨ x ∈ S.tri c := by
+    intro x hx
+    rcases mem_taken.1 hx with ⟨l, hl, h1⟩ | h1
+    · rcases mem_insert.1 hl with rfl | hl
+      · exact Or.inr (Or.inl h1)
+      · exact Or.inl ⟨l, hl, h1⟩
+    · exact Or.inr (Or.inr h1)
+  have hcQ : ∀ {x}, x ∈ S.tri c → x ∈ Q := fun hx => mem_taken.2 (Or.inr hx)
+  have hnb : S.nb c ∈ S.tri (ρ j) := f.nx_place M R hj hjJ ▸ nx_mem_tri
+  have hnbQ : S.nb c ∈ Q := mem_taken.2 (Or.inl ⟨j, hjJ', hnb⟩)
+  have hlj : ∀ x ∈ S.tri (ρ j), S.Link x := fun x hx => f.jn x (f.tri_place M R hj hjJ ▸ hx)
+  -- the other neighbor of `t` is not taken out
+  have hout : S.lk (S.nx c) ∉ Q := by
+    have h1 := mem_rest.1 (f.out_rest M R hj hjJ)
+    intro h2
+    rcases mem_taken.1 h2 with ⟨l, hl, h3⟩ | h3
+    · exact h1.2.1 (Reg.mem_band.2 ⟨l, F.sub l hl, h3⟩)
+    · exact h1.2.2 h3
+  have hpvl : S.lk (S.pv c) = S.nb c := rfl
+  have hnbl : S.lk (S.nb c) = S.pv c := f.wt.lk_nb h
+  have ne1 : S.pv c ∉ S.tri (ρ j) := fun h1 => F.dis _ pv_mem_tri (Reg.mem_band.2 ⟨j, hj, h1⟩)
+  refine ⟨⟨⟨c, hcQ mem_tri_self⟩, S.pv c, h.pvA hcA, Or.inr (Or.inr ⟨f.wt.2.2, ?_⟩)⟩,
+    ⟨F.tset M, fun x hx => ?_, fun x hx h0 => ?_, fun x hx h0 => ?_⟩, ⟨ρ 0, R.memA R.pos, R.org_eq R.pos⟩,
+    F.val M ?_, ?_, fun x hx => ?_⟩
+  · -- the set is the third one in `Tries`
+    show Q = S.tri (S.pv c) ∪ S.tri (S.nb c) ∪ S.full (S.target c)
+    rw [h.tri_pv hcA, ← R.heavy_full M, ← f.tri_place M R hj hjJ, hQd, taken, hJ, biUnion_insert]
+    ext x
+    simp only [mem_union]
+    tauto
+  · -- `p` hits everything but `t`
+    rcases hQ hx with ⟨l, hl, h1⟩ | h1 | h1
+    · exact Or.inl (R.hit_z M (mem_heavy.1 hl).1 h1)
+    · exact Or.inl (R.hit_z M hj h1)
+    · have e := h.tri_eq hcA h1
+      refine Or.inr ⟨fun h2 => f.nd (e ▸ h2), M.no_leaf x, Or.inr ⟨S.pv c, ?_, f.m1, ?_, ?_, ?_⟩⟩
+      · rw [e]
+        exact pv_mem_tri
+      · show S.Mk (S.lk (S.pv (S.pv c)))
+        rw [h.pv_pv hcA]
+        exact f.m2
+      · exact Or.inl ⟨hnbQ, R.hit_z M hj hnb⟩
+      · show S.Sure d Q _ (S.lk (S.pv (S.pv c)))
+        rw [h.pv_pv hcA]
+        refine Or.inr ⟨mem_sdiff.2 ⟨f.wt.2.1.2.1, hout⟩, ?_⟩
+        by_cases h2 : d ∈ S.tri (S.lk (S.nx c))
+        · exact Or.inl h2
+        · exact Or.inr (TSet.leaf_out h (F.tset M) (hcQ nx_mem_tri) f.wt.2.1 hout fun h3 => f.free ⟨h3, h2⟩)
+  · -- the demands
+    rcases hQ hx with ⟨l, hl, h1⟩ | h1 | h1
+    · exact R.heavy_ok M hl h1 h0
+    · exact absurd (M.dm_link (hlj x h1)) (by omega)
+    · exact absurd (f.wt.dm h h1) (by omega)
+  · exact absurd h0 (by rw [M.no_am x ((F.tset M).1 hx)]; omega)
+  · -- the weight
+    have e1 : S.gain Q (S.nx (ρ j)) = 1 := by
+      unfold gain
+      rw [f.nx_place M R hj hjJ, M.dm_link (f.wt.nb_link M), ite_eq_left (f.wt.nb_link M), hnbl,
+        ite_eq_right fun h1 => h1.2 (hcQ pv_mem_tri)]
+      norm_num
+    have e2 : S.gain Q c = 4 := by
+      unfold gain
+      rw [f.wt.1.2, ite_eq_right f.wt.1.1.2, ite_eq_right fun h1 => f.wt.1.1.2 h1.1]
+      norm_num
+    have e3 : S.gain Q (S.nx c) = -2 := by
+      unfold gain
+      rw [M.dm_link f.wt.2.1, ite_eq_left f.wt.2.1, ite_eq_left ⟨f.wt.2.1, hout⟩]
+      norm_num
+    have e4 : S.gain Q (S.pv c) = 1 := by
+      unfold gain
+      rw [M.dm_link f.wt.2.2, ite_eq_left f.wt.2.2, ite_eq_right fun h1 => h1.2 hnbQ]
+      norm_num
+    rw [Eul.sum_tri h hcA, e2, e3, e4, hJ, sum_insert hnj, ← hJ, ← hQd, e1, M.dm_link (hlj _ mem_tri_self),
+      M.dm_link (hlj _ pv_mem_tri), sum_congr rfl fun l hl => R.heavy_six M F hl (f.heavy_opp M R hj hjJ hl),
+      sum_const, nsmul_eq_mul, card_insert_of_notMem hnj]
+    push_cast
+    ring
+  · -- the links
+    have h1 : (Q.filter fun x => S.Link x) \ {S.nb c, S.pv c} ⊆
+        ((S.heavy m ρ).biUnion fun l => (S.tri (ρ l)).filter fun x => S.Link x) ∪
+          {ρ j, S.pv (ρ j), S.nx c} := by
+      intro x hx
+      obtain ⟨h2, h3⟩ := mem_sdiff.1 hx
+      obtain ⟨h2, h4⟩ := mem_filter.1 h2
+      rw [mem_insert, mem_singleton, not_or] at h3
+      rw [mem_union, mem_insert, mem_insert, mem_singleton]
+      rcases hQ h2 with ⟨l, hl, h5⟩ | h5 | h5
+      · exact Or.inl (mem_biUnion.2 ⟨l, hl, mem_filter.2 ⟨h5, h4⟩⟩)
+      · rcases mem_tri.1 h5 with e | e | e
+        · exact Or.inr (Or.inl e)
+        · exact absurd (e.trans (f.nx_place M R hj hjJ)) h3.1
+        · exact Or.inr (Or.inr (Or.inl e))
+      · rcases mem_tri.1 h5 with e | e | e
+        · exact absurd (e ▸ h4) f.wt.1.1.2
+        · exact Or.inr (Or.inr (Or.inr e))
+        · exact absurd e h3.2
+    have h2 := card_biUnion_le_card_mul (S.heavy m ρ) (fun l => (S.tri (ρ l)).filter fun x => S.Link x) 2
+      fun l hl => R.heavy_links M hl
+    have h3 := (card_le_card h1).trans (card_union_le _ _)
+    have h4 : ({ρ j, S.pv (ρ j), S.nx c} : Finset D).card ≤ 3 := card_le_three
+    rw [card_insert_of_notMem hnj]
+    omega
+  · rw [mem_insert, mem_singleton] at hx
+    rcases hx with rfl | rfl
+    · rw [hnbl]
+      exact hcQ pv_mem_tri
+    · exact hnbQ
+
+/-- **No loaded wall ends at the target `p`** -/
+theorem DFlag.quiet : S.dm (ρ 0) = 0 ∧ S.dm (S.pv (ρ (m - 1))) = 0 := by
+  have h := M.glued
+  have F := f.fan M R hj hjJ
+  have B := f.count M R hj hjJ
+  have hnj := f.not_heavy M R hj hjJ
+  have hjA := R.memA hj
+  have hl : m - 1 < m := by have := R.pos; omega
+  have key : ∀ i ∈ S.heavy m ρ, ¬ (0 ∈ insert j (S.heavy m ρ) ∨ m - 1 ∈ insert j (S.heavy m ρ)) := by
+    intro i hi h1
+    have h2 : (insert j (S.heavy m ρ)).card = 1 := by
+      refine F.ends M B (fun l hl => ?_) (fun l hl he => ?_) h1
+      · have hnb : S.nb c ∈ S.tri (ρ j) := f.nx_place M R hj hjJ ▸ nx_mem_tri
+        have e : ∀ x ∈ S.tri (ρ l), x ≠ S.nx (ρ l) → x ∉ ({S.nb c, S.pv c} : Finset D) := by
+          intro x hx hne hc
+          rw [mem_insert, mem_singleton] at hc
+          rcases hc with rfl | rfl
+          · have := (R.run M).uniq h hl hj hx hnb
+            subst this
+            exact hne (f.nx_place M R hj hjJ).symm
+          · exact F.dis _ pv_mem_tri (Reg.mem_band.2 ⟨l, hl, hx⟩)
+        exact ⟨e _ mem_tri_self (h.nx1 _ (R.memA hl)).symm, e _ pv_mem_tri (h.nx_ne_pv (R.memA hl)).symm⟩
+      · rcases mem_insert.1 hl with rfl | hl
+        · exfalso
+          have hw : ∀ x ∈ S.tri (ρ l), ¬ S.Wall x := fun x hx h1 =>
+            h1.2 (f.jn x (f.tri_place M R hj hjJ ▸ hx))
+          rcases he with rfl | rfl
+          · exact hw _ mem_tri_self R.first
+          · exact hw _ pv_mem_tri R.last
+        · exact f.heavy_opp M R hj hjJ hl
+    rw [card_insert_of_notMem hnj] at h2
+    have := card_pos.2 ⟨i, hi⟩
+    omega
+  constructor
+  · by_contra h0
+    have h1 : 0 ∈ S.heavy m ρ := mem_heavy.2 ⟨R.pos, Or.inr (Or.inl (Nat.pos_of_ne_zero h0))⟩
+    exact key _ h1 (Or.inl (mem_insert_of_mem h1))
+  · by_contra h0
+    have h1 : m - 1 ∈ S.heavy m ρ := mem_heavy.2 ⟨hl, Or.inr (Or.inr (Nat.pos_of_ne_zero h0))⟩
+    exact key _ h1 (Or.inr (mem_insert_of_mem h1))
+
+theorem DFlag.heavy_pst : S.heavy m ρ = S.pst m ρ :=
+  R.heavy_pst M (f.quiet M R hj hjJ).1 (f.quiet M R hj hjJ).2
+
 /-- **Proposition 5.6(b).** Take out the plain triangles whose apex is the target `p`,
 and `J` and `t`. The components of the rest are as described in `Windows`. The place of `J` is `j`.
 -/
-theorem DFlag.windows : S.Windows m ρ (insert j (S.pst m ρ)) (S.tri c) :=
-  M.windows (f.cut M R hj hjJ) (fun T G h1 h2 h3 h4 h6 h7 h8 =>
-    f.close M R hj hjJ T G h1 h2 h3 h4 h6 h7 h8) (f.value M R hj hjJ)
+theorem DFlag.windows : S.Windows m ρ (insert j (S.pst m ρ)) (S.tri c) := by
+  have B := f.count M R hj hjJ
+  rw [f.heavy_pst M R hj hjJ] at B
+  exact M.windows (f.cut M R hj hjJ) B (f.quiet M R hj hjJ).1 (f.quiet M R hj hjJ).2
     fun _ hx => f.two M R hj hjJ hx
 
 end cut

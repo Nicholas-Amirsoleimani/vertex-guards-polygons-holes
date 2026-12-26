@@ -17,7 +17,7 @@ noncomputable section
 namespace Corners
 namespace Reg
 
-variable {D V : Type} [DecidableEq D] {r : Rule V} {S : Reg D V} {d c s s' u x y : D} {k : ℕ}
+variable {D V : Type} [DecidableEq D] {r : Rule V} {S : Reg D V} {d c s s' u x y : D} {k ν : ℕ}
   {X : Finset D} {p v c₁ c₂ : V} {A : Finset V}
 
 /-! ## 1. Tools: short fans, the charge at the end of a loaded wall, the triangles behind the links to the
@@ -36,7 +36,7 @@ theorem Row.beta_next {z : V} {m : ℕ} {ρ : ℕ → D} (R : S.Row z m ρ) {i :
   rw [R.succ h5, e]
 
 /-- the two darts that start at a vertex whose fan has two triangles; the first one is the wall `a` -/
-theorem Min.beta_fan2 (M : Min r S d k) {a : D} (w0 : S.Wall a)
+theorem Min.beta_fan2 (M : Min ν r S d k) {a : D} (w0 : S.Wall a)
     (w1 : S.Wall (S.pv (S.lk (S.pv a)))) (hx : x ∈ S.A) (e : S.org x = S.org a) :
     x = a ∨ x = S.lk (S.pv a) := by
   have h := M.glued
@@ -61,7 +61,7 @@ theorem Min.beta_fan2 (M : Min r S d k) {a : D} (w0 : S.Wall a)
     rw [← ej, e1, r1]
 
 /-- the three darts that start at a vertex whose fan has three triangles -/
-theorem Min.beta_fan3 (M : Min r S d k) {a : D} (w0 : S.Wall a)
+theorem Min.beta_fan3 (M : Min ν r S d k) {a : D} (w0 : S.Wall a)
     (l1 : S.Link (S.pv (S.lk (S.pv a)))) (w2 : S.Wall (S.pv (S.lk (S.pv (S.lk (S.pv a))))))
     (hx : x ∈ S.A) (e : S.org x = S.org a) :
     x = a ∨ x = S.lk (S.pv a) ∨ x = S.lk (S.pv (S.lk (S.pv a))) := by
@@ -110,7 +110,7 @@ theorem Glued.beta_jn_wt (h : S.Glued) (hx : x ∈ S.A) (hj : S.Jn x) (hy : y �
 
 /-- **The charge at the end of a loaded wall** of `X` is 1, if no link inside `X` that is a side of a plain
 triangle is reflex there -/
-theorem MinS.beta_net {j : ℕ} (M : Min r S d k) (h : MinS r S d X p j) {q : D} (hq : q ∈ X)
+theorem MinS.beta_net {j : ℕ} (M : Min (ν + 1) r S d k) (h : MinS (ν + 1) r S d X p j) {q : D} (hq : q ∈ X)
     (hw : 0 < S.dm q) (hv : S.org q = v ∨ S.dst q = v)
     (hU : ∀ s ∈ X, S.lk s ∈ X → S.Mk s → S.org s = v → ¬ S.HasWT s ∧ ¬ S.HasWT (S.lk s)) :
     S.net X v = 1 := by
@@ -165,7 +165,7 @@ theorem MinS.beta_net {j : ℕ} (M : Min r S d k) (h : MinS r S d X p j) {q : D}
   norm_num
 
 /-- the triangle behind a link that leads out of a fragment is not loaded, if the fragment is not a Z -/
-theorem Side.beta_behind {κ : Gate D} {e q : D} (M : Min r S d k) (H : S.Side d X x y κ)
+theorem Side.beta_behind {κ : Gate D} {e q : D} (M : Min ν r S d k) (H : S.Side d X x y κ)
     (hj : κ.jins = 0) (he : e ∈ S.exits X) (hq : q ∈ S.tri (S.lk e)) : S.dm q = 0 := by
   have h := M.glued
   rw [H.ex, Finset.mem_insert, Finset.mem_singleton] at he
@@ -194,7 +194,7 @@ theorem Side.beta_behind {κ : Gate D} {e q : D} (M : Min r S d k) (H : S.Side d
       omega
 
 /-- the same for a smallest fragment in either orientation -/
-theorem MinS.beta_behind {e q : D} (M : Min r S d k) (h : MinS r S d X p 0)
+theorem MinS.beta_behind {e q : D} (M : Min ν r S d k) (h : MinS ν r S d X p 0)
     (he : e ∈ S.exits X) (hq : q ∈ S.tri (S.lk e)) : S.dm q = 0 := by
   rcases h with ⟨x, y, κ, h, -, hj⟩ | ⟨x, y, κ, h, -, hj⟩
   · exact h.side.beta_behind M hj he hq
@@ -208,7 +208,7 @@ theorem MinS.beta_behind {e q : D} (M : Min r S d k) (h : MinS r S d X p 0)
 /-! ## 2. The loaded triangle beside `J` determines the critical pair -/
 
 /-- the wall of the loaded triangle `E₁` ends at `a₁` -/
-theorem WT.beta_dst_frt (M : Min r S d k) (hw : S.WT c) (hj : S.Jn (S.nb c)) :
+theorem WT.beta_dst_frt (M : Min ν r S d k) (hw : S.WT c) (hj : S.Jn (S.nb c)) :
     S.dst (S.frt c) = S.org c := by
   have hg := M.glued
   have l1 : S.Link (S.pv (S.nb c)) := hj _ pv_mem_tri
@@ -217,7 +217,7 @@ theorem WT.beta_dst_frt (M : Min r S d k) (hw : S.WT c) (hj : S.Jn (S.nb c)) :
   exact hw.dst_pv_nb M
 
 /-- two critical pairs with the same triangle `E₁` are equal -/
-theorem Min.beta_same {c' : D} (M : Min r S d k) (hc : S.WT c) (hj : S.Jn (S.nb c))
+theorem Min.beta_same {c' : D} (M : Min ν r S d k) (hc : S.WT c) (hj : S.Jn (S.nb c))
     (hc' : S.WT c') (hj' : S.Jn (S.nb c')) (e : S.frt c' = S.frt c) : c' = c := by
   have h := M.glued
   have b1 : S.nb c ∈ S.A := hc.nbA M
@@ -236,7 +236,7 @@ theorem Min.beta_same {c' : D} (M : Min r S d k) (hc : S.WT c) (hj : S.Jn (S.nb 
 
 /-- the triangle `E₁` cannot belong to two pairs of different orientations: the neighbor of `E₁` over `q u₁`
 is plain for the first one and a junction for the second one -/
-theorem Min.beta_mirror {c' : D} (M : Min r S d k) (hj : S.Jn (S.nb c)) (hb : S.FrontBeside c)
+theorem Min.beta_mirror {c' : D} (M : Min ν r S d k) (hj : S.Jn (S.nb c)) (hb : S.FrontBeside c)
     (hc' : S.mir.WT c') (hj' : S.mir.Jn (S.mir.nb c')) (e : S.mir.frt c' = S.frt c) : False := by
   have h := M.glued
   have hcA : c' ∈ S.A := hc'.1.1.1
@@ -260,7 +260,7 @@ theorem Min.beta_mirror {c' : D} (M : Min r S d k) (hj : S.Jn (S.nb c)) (hb : S.
 /-- if `X` has an exceptional wall, then for every critical pair in `X` the triangle `E₁` beside `J` is
 loaded, and the next one is plain with the target as its apex; this is the second case of
 Lemma 6.7 -/
-theorem MinS.beta_beside {c' q : D} (M : Min r S d k) (h : MinS r S d X p 0) (hi : S.Inn X p)
+theorem MinS.beta_beside {c' q : D} (M : Min (ν + 1) r S d k) (h : MinS (ν + 1) r S d X p 0) (hi : S.Inn X p)
     (hq : q ∈ X) (hw : S.FreeWish q) (hc' : c' ∈ X) (f : S.FFlag d c' ∨ S.DFlag d c') :
     S.FrontBeside c' := by
   have hJ : S.nb c' ∈ X := (h.inner_nb M hi hc' (M.flag_jn f).1).1
@@ -293,7 +293,7 @@ The hypothesis is `hb : S.FrontBeside c`. In the letters of Lemma 9.6, `z₁ = a
 `a₁ = org c`, `b₁ = dst c`, `q = target c`, `u₁ = org (frt c)`, and `frt c` is the loaded wall of `E₁`. -/
 
 section Beta
-variable (M : Min r S d k) (h : MinS r S d X p 0) (hi : S.Inn X p) (hc : c ∈ X)
+variable (M : Min ν r S d k) (h : MinS ν r S d X p 0) (hi : S.Inn X p) (hc : c ∈ X)
   (hb : S.FrontBeside c)
 include M h hi hc hb
 
@@ -317,13 +317,20 @@ theorem MinS.beta_front (f : S.FFlag d c ∨ S.DFlag d c) : S.frt c ∈ X ∧ S.
   rw [e1, hg.lk2 _ (hg.pvA hbA), hg.nx_pv hbA] at h4
   exact h4.1.1.2 (hj _ mem_tri_self)
 
+end Beta
+
+section Beta
+variable (M : Min (ν + 1) r S d k) (h : MinS (ν + 1) r S d X p 0) (hi : S.Inn X p) (hc : c ∈ X)
+  (hb : S.FrontBeside c)
+include M h hi hc hb
+
 /-- **There is only one critical pair in `X`**: the exceptional wall determines `E₁`, `q`, `J₁`, and `t₁` -/
 theorem MinS.beta_only (f : S.FFlag d c ∨ S.DFlag d c) : S.OnlyFlag d X c := by
   have hg := M.glued
   have hX := h.ts M
   obtain ⟨hw, hj, _, _⟩ := M.flag_jn f
   obtain ⟨q1, q2⟩ := h.beta_front M hi hc hb f
-  have h' : MinS r.mir S.mir d X p 0 := mir_minS.2 h
+  have h' : MinS (ν + 1) r.mir S.mir d X p 0 := mir_minS.2 h
   have hi' : S.mir.Inn X p := (mir_inn hg hX).2 hi
   refine ⟨fun c' hc' f' => ?_, fun c' hc' => ?_⟩
   · have k1 : S.FrontBeside c' := h.beta_beside M hi q1 q2 hc' f'
@@ -342,6 +349,13 @@ theorem MinS.beta_only (f : S.FFlag d c ∨ S.DFlag d c) : S.OnlyFlag d X c := b
       exact M.beta_mirror hj hb hw' hj' e
     exact ⟨fun k1 => key (Or.inl k1), fun k1 => key (Or.inr k1)⟩
 
+end Beta
+
+section Beta
+variable (M : Min ν r S d k) (h : MinS ν r S d X p 0) (hi : S.Inn X p) (hc : c ∈ X)
+  (hb : S.FrontBeside c)
+include M h hi hc hb
+
 /-- the three darts that start at `a₁`: they belong to `t₁`, `J₁`, and `E₁` -/
 theorem MinS.beta_fan (f : S.FFlag d c ∨ S.DFlag d c) :
     S.lk (S.pv (S.nb c)) ∈ X ∧ ∀ x ∈ S.A, S.org x = S.org c →
@@ -356,6 +370,13 @@ theorem MinS.beta_fan (f : S.FFlag d c ∨ S.DFlag d c) :
   refine ⟨?_, fun x hx e => M.beta_fan3 hw.1.1 l1 wf hx e⟩
   rw [← e1]
   exact hX.2 _ q1
+
+end Beta
+
+section Beta
+variable (M : Min (ν + 1) r S d k) (h : MinS (ν + 1) r S d X p 0) (hi : S.Inn X p) (hc : c ∈ X)
+  (hb : S.FrontBeside c)
+include M h hi hc hb
 
 /-- **The vertex `a₁`** has charge 1; it is not `p`, and it is neither `x` nor `y` -/
 theorem MinS.beta_a (f : S.FFlag d c ∨ S.DFlag d c) :

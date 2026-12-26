@@ -119,7 +119,7 @@ structure Glued : Prop where
   amW : ∀ x ∈ S.A, 0 < S.am x → ¬ S.Link x
 
 /-- At most one wall starts at each vertex, so different vertices have different names. This is
-asked only of the smallest counterexample -/
+asked only of the complexes to which the structure theorem is applied -/
 def Exact : Prop := ∀ x y, S.Wall x → S.Wall y → S.org x = S.org y → x = y
 
 /-- the numbers of the boundary curves; `ln v` is the curve that contains the vertex `v` -/

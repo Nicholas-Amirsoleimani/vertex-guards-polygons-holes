@@ -21,13 +21,13 @@ namespace Reg
 
 open Finset
 
-variable {D V : Type} [DecidableEq D] {r : Rule V} {S : Reg D V} {d c s x y e q : D} {k : ℕ}
+variable {D V : Type} [DecidableEq D] {r : Rule V} {S : Reg D V} {d c s x y e q : D} {k ν : ℕ}
   {X K : Finset D} {p v : V} {κ : Gate D} {j : ℕ}
 
 /-! ## 1. The loaded wall beside the junction -/
 
 /-- the triangle behind a link that leads out of a fragment is plain or a junction, so it is not loaded -/
-theorem Side.exit_dm (M : Min r S d k) (H : S.Side d X x y κ) (hj : κ.jins = 0)
+theorem Side.exit_dm (M : Min ν r S d k) (H : S.Side d X x y κ) (hj : κ.jins = 0)
     (he : e ∈ S.exits X) (hq : q ∈ S.tri (S.lk e)) : S.dm q = 0 := by
   have h := M.glued
   rcases H.exit_cases (mem_exits.1 he).1 (mem_exits.1 he).2.1 (mem_exits.1 he).2.2 with e1 | e1
@@ -53,7 +53,7 @@ theorem Side.exit_dm (M : Min r S d k) (H : S.Side d X x y κ) (hj : κ.jins = 0
       exact h.dmW q (h.tri_sub hbA hq) (Nat.pos_of_ne_zero h0) (f.jn q hq)
     | jin c => simp at hj
 
-theorem MinS.exit_dm (M : Min r S d k) (h : MinS r S d X p 0) (he : e ∈ S.exits X)
+theorem MinS.exit_dm (M : Min ν r S d k) (h : MinS ν r S d X p 0) (he : e ∈ S.exits X)
     (hq : q ∈ S.tri (S.lk e)) : S.dm q = 0 := by
   rcases h with ⟨x, y, κ, h, -, hj⟩ | ⟨x, y, κ, h, -, hj⟩
   · exact h.side.exit_dm M hj he hq
@@ -69,7 +69,7 @@ theorem MinS.exit_dm (M : Min r S d k) (h : MinS r S d X p 0) (he : e ∈ S.exit
 
 /-- a loaded wall beside a junction of `X`, as in the second case of Lemma 6.7: it lies in `X`,
 and it is exceptional -/
-theorem MinS.front_free (M : Min r S d k) (h : MinS r S d X p 0) (hj : S.Jn (S.nb c))
+theorem MinS.front_free (M : Min ν r S d k) (h : MinS ν r S d X p 0) (hj : S.Jn (S.nb c))
     (hJ : S.nb c ∈ X) (hw : 0 < S.dm (S.frt c)) : S.frt c ∈ X ∧ S.FreeWish (S.frt c) := by
   have hg := M.glued
   have hX := h.ts M
@@ -87,7 +87,7 @@ theorem MinS.front_free (M : Min r S d k) (h : MinS r S d X p 0) (hj : S.Jn (S.n
   exact h3.1.1.2 (hj _ mem_tri_self)
 
 /-- an exceptional vertex is not `p`, because `p` is the apex of a plain triangle -/
-theorem MinS.idle_ne (M : Min r S d k) (h : MinS r S d X p j) (ht : S.Idle v) : v ≠ p := by
+theorem MinS.idle_ne (M : Min ν r S d k) (h : MinS ν r S d X p j) (ht : S.Idle v) : v ≠ p := by
   intro e
   have h1 := h.p_v0 M
   rw [← e, ht.1] at h1
@@ -95,7 +95,7 @@ theorem MinS.idle_ne (M : Min r S d k) (h : MinS r S d X p j) (ht : S.Idle v) : 
 
 /-- **Lemma 6.7** for a critical pair in `X`: its target is an exceptional vertex, or the loaded
 wall beside its junction lies in `X` and is exceptional -/
-theorem MinS.flag_item (M : Min r S d k) (h : MinS r S d X p 0) (hi : S.Inn X p)
+theorem MinS.flag_item (M : Min (ν + 1) r S d k) (h : MinS (ν + 1) r S d X p 0) (hi : S.Inn X p)
     (f : S.FFlag d c ∨ S.DFlag d c) (hc : c ∈ X) :
     S.Idle (S.target c) ∨ S.FrontBeside c ∧ S.frt c ∈ X ∧ S.FreeWish (S.frt c) := by
   have hJ := (h.inner_nb M hi hc (M.flag_jn f).1).1
@@ -104,7 +104,7 @@ theorem MinS.flag_item (M : Min r S d k) (h : MinS r S d X p 0) (hi : S.Inn X p)
   · exact Or.inr ⟨h1, h.front_free M (M.flag_jn f).2.1 hJ h1.1⟩
 
 /-- the same for a critical pair of the mirror image -/
-theorem MinS.flag_item' (M : Min r S d k) (h : MinS r S d X p 0) (hi : S.Inn X p)
+theorem MinS.flag_item' (M : Min (ν + 1) r S d k) (h : MinS (ν + 1) r S d X p 0) (hi : S.Inn X p)
     (f : S.mir.FFlag d c ∨ S.mir.DFlag d c) (hc : c ∈ X) :
     S.Idle (S.mir.target c) ∨ ∃ q ∈ X, S.FreeWish q := by
   have hX := h.ts M
@@ -117,7 +117,7 @@ theorem MinS.flag_item' (M : Min r S d k) (h : MinS r S d X p 0) (hi : S.Inn X p
 
 /-- **A critical pair whose triangles are not touched by a flip is still a critical pair.** The set `K`
 contains the two triangles of the flip -/
-theorem flag_keep (M : Min r S d k) (E : S.Six s) (hK : S.TSet K) (h1 : s ∈ K) (h2 : S.lk s ∈ K)
+theorem flag_keep (M : Min (ν + 1) r S d k) (E : S.Six s) (hK : S.TSet K) (h1 : s ∈ K) (h2 : S.lk s ∈ K)
     (f : S.FFlag d c ∨ S.DFlag d c) (n1 : c ∉ K) (n2 : S.nb c ∉ K)
     (n3 : S.DFlag d c → S.ob c ∉ K) :
     ((S.flip r s).FFlag d c ∨ (S.flip r s).DFlag d c) ∧ (S.flip r s).nb c = S.nb c := by
@@ -167,8 +167,8 @@ theorem flag_keep (M : Min r S d k) (E : S.Six s) (hK : S.TSet K) (h1 : s ∈ K)
 /-- **A flip that keeps a critical pair of `X`, and after which its target is the apex of a plain triangle,
 shows that there is an exceptional wall in `X`**: the loaded wall beside `J`. It was loaded before the flip,
 too, because by `hw` there is no loaded wall in the triangles of the flip -/
-theorem MinS.keep_wish (M : Min r S d k) (h : MinS r S d X p 0) (hi : S.Inn X p) (hl : S.Link s)
-    (M' : Min r (S.flip r s) d k) (h' : MinS r (S.flip r s) d X p 0)
+theorem MinS.keep_wish (M : Min (ν + 2) r S d k) (h : MinS (ν + 2) r S d X p 0) (hi : S.Inn X p) (hl : S.Link s)
+    (M' : Min (ν + 1) r (S.flip r s) d k) (h' : MinS (ν + 1) r (S.flip r s) d X p 0)
     (hv : 1 ≤ (S.flip r s).v0 (S.target c)) (hK : S.TSet K) (h1 : s ∈ K) (h2 : S.lk s ∈ K)
     (hw : ∀ q ∈ K, S.dm q = 0) (f : S.FFlag d c ∨ S.DFlag d c) (hc : c ∈ X) (n1 : c ∉ K)
     (n2 : S.nb c ∉ K) (n3 : S.DFlag d c → S.ob c ∉ K) : ∃ q ∈ X, S.FreeWish q := by
@@ -208,7 +208,7 @@ theorem MinS.keep_wish (M : Min r S d k) (h : MinS r S d X p 0) (hi : S.Inn X p)
 /-! ## 3. The link between the target and the apex of a reflex pair -/
 
 section link
-variable (M : Min r S d k) (h : MinS r S d X p 0) (hi : S.Inn X p) (hc : c ∈ X)
+variable (M : Min ν r S d k) (h : MinS ν r S d X p 0) (hi : S.Inn X p) (hc : c ∈ X)
   (f : S.DFlag d c)
 include M h hi hc f
 
@@ -225,6 +225,13 @@ theorem MinS.behind_mem (ht : S.target c ≠ p) :
   · rw [f.wt.org_nx_nb M] at e1
     exact h.quiet M hc f.wt.1 e1
   · exact ht e1
+
+end link
+
+section link
+variable (M : Min (ν + 2) r S d k) (h : MinS (ν + 2) r S d X p 0) (hi : S.Inn X p) (hc : c ∈ X)
+  (f : S.DFlag d c)
+include M h hi hc f
 
 /-- the link `z q` is not flippable: after the flip `c` would be the wall of a reflex pair whose target is the
 third vertex `w` of the triangle behind the link. But `w` is not exceptional, and beside the new junction
@@ -257,7 +264,7 @@ theorem MinS.link_not_flp (hs : S.nx (S.nb c) = s) (h2 : S.lk s ∈ X) (hf : S.F
   have d2 : d ∉ S.tri (S.lk s) := fun h3 => h.nd (hX.tri_sub h2 h3)
   obtain ⟨_, h', _⟩ := h.flip M rfl hi hsX h2 hf (Or.inl ⟨j1, j2⟩)
   obtain ⟨hr, v0, jn, _⟩ := M.flip_junctions (r := r) hf j1 j2 d1 d2
-  have M' := M.reach hr
+  have M' := M.reach1 hr
   -- the triangles of the flip; those of the critical pair are not among them
   have hK : S.TSet (S.tri s ∪ S.tri (S.lk s)) :=
     (hg.tset_tri hf.1.1).union (hg.tset_tri hf.1.2.1)

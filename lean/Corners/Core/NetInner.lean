@@ -16,11 +16,11 @@ noncomputable section
 namespace Corners
 namespace Reg
 
-variable {D V : Type} [DecidableEq D] {r : Rule V} {S : Reg D V} {d c s s' x y : D} {k : ℕ}
+variable {D V : Type} [DecidableEq D] {r : Rule V} {S : Reg D V} {d c s s' x y : D} {k ν : ℕ}
   {X : Finset D} {p v w : V} {j : ℕ}
 
 /-- no plain triangle of an inner fragment has the center as a vertex -/
-theorem MinS.wt_apart (M : Min r S d k) (h : MinS r S d X p j) (hi : S.Inn X p) (hy : y ∈ X)
+theorem MinS.wt_apart (M : Min ν r S d k) (h : MinS ν r S d X p j) (hi : S.Inn X p) (hy : y ∈ X)
     (hw : S.HasWT y) : S.org y ≠ p ∧ S.dst y ≠ p := by
   have hg := M.glued
   have hX : S.TSet X := h.ts M
@@ -52,7 +52,7 @@ theorem MinS.wt_apart (M : Min r S d k) (h : MinS r S d X p j) (hi : S.Inn X p) 
     exact ⟨n4, n3⟩
 
 /-- so a link of a plain triangle of an inner fragment does not lead out of the fragment -/
-theorem MinS.lk_mem (M : Min r S d k) (h : MinS r S d X p j) (hi : S.Inn X p) (hy : y ∈ X)
+theorem MinS.lk_mem (M : Min ν r S d k) (h : MinS ν r S d X p j) (hi : S.Inn X p) (hy : y ∈ X)
     (hw : S.HasWT y) (hl : S.Link y) : S.lk y ∈ X := by
   by_contra hn
   obtain ⟨n1, n2⟩ := h.wt_apart M hi hy hw
@@ -62,7 +62,7 @@ theorem MinS.lk_mem (M : Min r S d k) (h : MinS r S d X p j) (hi : S.Inn X p) (h
   · exact n2 e
 
 /-- **Lemma 7.6**: if `X` is inner, then λ(X) = 0; and the center has charge 2 -/
-theorem MinS.inner_net (M : Min r S d k) (h : MinS r S d X p j) (hi : S.Inn X p) :
+theorem MinS.inner_net (M : Min (ν + 1) r S d k) (h : MinS (ν + 1) r S d X p j) (hi : S.Inn X p) :
     S.lam X = 0 ∧ S.net X p = 2 := by
   classical
   have hX : S.TSet X := h.ts M
@@ -105,7 +105,7 @@ theorem MinS.inner_net (M : Min r S d k) (h : MinS r S d X p j) (hi : S.Inn X p)
   omega
 
 /-- so both neighbors of a plain triangle of an inner fragment lie in the fragment -/
-theorem MinS.inner_nb (M : Min r S d k) (h : MinS r S d X p j) (hi : S.Inn X p) (hc : c ∈ X)
+theorem MinS.inner_nb (M : Min ν r S d k) (h : MinS ν r S d X p j) (hi : S.Inn X p) (hc : c ∈ X)
     (hw : S.WT c) : S.nb c ∈ X ∧ S.ob c ∈ X := by
   have hg := M.glued
   have hX : S.TSet X := h.ts M

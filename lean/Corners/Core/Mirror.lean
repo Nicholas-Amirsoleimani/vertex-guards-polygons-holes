@@ -23,7 +23,7 @@ the following are equations between regions, not only on the darts in use: `S.mi
 
 **Demands at vertices.** Such a demand is written on a wall that starts at the vertex. In the mirror
 it can come to stand on a link, so the lemmas about complexes and flips have the hypothesis
-`ha : ∀ x ∈ S.A, S.am x = 0`: no vertex carries a demand. The smallest counterexample satisfies it,
+`ha : ∀ x ∈ S.A, S.am x = 0`: no vertex carries a demand. A complex to which no reduction applies satisfies it,
 by Lemma 4.4. -/
 
 @[expose] public section

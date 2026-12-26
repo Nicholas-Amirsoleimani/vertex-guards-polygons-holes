@@ -19,12 +19,12 @@ namespace Reg
 
 open Finset
 
-variable {D V : Type} [DecidableEq D] {S T : Reg D V} {r : Rule V} {d c : D} {k : ℕ} {x y q e : D}
+variable {D V : Type} [DecidableEq D] {S T : Reg D V} {r : Rule V} {d c : D} {k ν : ℕ} {x y q e : D}
   {z u : V} {m : ℕ} {ρ : ℕ → D} {I : Finset ℕ} {t K L X : Finset D} {i j l : ℕ} {G : Finset V}
   {κ : Gate D}
 
 /-- a component is connected -/
-theorem Cut.conn_lobe (M : Min r S d k) (C : S.Cut z m ρ I t) (hx : x ∈ S.wind ρ I t) :
+theorem Cut.conn_lobe (M : Min ν r S d k) (C : S.Cut z m ρ I t) (hx : x ∈ S.wind ρ I t) :
     (S.res (S.lobe ρ I t x)).Conn :=
   (M.glued.res (C.tset_wind M)).cmp_conn (S := S.res (S.wind ρ I t)) hx
 
@@ -44,7 +44,7 @@ theorem Conn.over (hL : S.TSet L) (hX : S.TSet X) (hc : (S.res L).Conn) (he : e 
   exact hn (inter_eq_left.1 h2)
 
 /-- **Of two components with links to `X`, one lies in `X`.** -/
-theorem Windows.two (M : Min r S d k) (C : S.Cut z m ρ I t) (W : S.Windows m ρ I t)
+theorem Windows.two (M : Min ν r S d k) (C : S.Cut z m ρ I t) (W : S.Windows m ρ I t)
     (hX : S.TSet X) (nd : d ∉ X) (ex : S.exits X = {x, y}) (hi : i ∈ I) (hj : j ∈ I) (hij : i ≠ j)
     (ei : ∃ e ∈ X, S.Link e ∧ S.lk e ∈ S.lobe ρ I t (ρ (i + 1)))
     (ej : ∃ e ∈ X, S.Link e ∧ S.lk e ∈ S.lobe ρ I t (ρ (j + 1)))
@@ -82,7 +82,7 @@ theorem Windows.two (M : Min r S d k) (C : S.Cut z m ρ I t) (W : S.Windows m ρ
     exact hij (W.eq_of_mem M C hi hj (key i hi hn.1 ei) (key j hj hn.2 ej))
 
 /-- a plain triangle with apex `z` lies in no component, if all these triangles are taken out -/
-theorem Windows.behind_not (M : Min r S d k) (C : S.Cut z m ρ I t) (W : S.Windows m ρ I t)
+theorem Windows.behind_not (M : Min ν r S d k) (C : S.Cut z m ρ I t) (W : S.Windows m ρ I t)
     (hI : S.pst m ρ ⊆ I) (hq : q ∈ S.tri e) (hp : S.Post q) (ha : S.org (S.pv q) = z) :
     e ∉ S.wind ρ I t := by
   intro h1
@@ -91,9 +91,9 @@ theorem Windows.behind_not (M : Min r S d k) (C : S.Cut z m ρ I t) (W : S.Windo
 
 /-- every fragment with fewer triangles than `X` is trivial; this is the field `least` of `MinSide`
 -/
-def Least (r : Rule V) (S : Reg D V) (d : D) (X : Finset D) : Prop :=
+def Least (ν : ℕ) (r : Rule V) (S : Reg D V) (d : D) (X : Finset D) : Prop :=
   ∀ (T : Reg D V) (X' : Finset D) (x' y' : D) (κ' : Gate D),
-    Reach r d S T ∨ Reach r.mir d S.mir T → T.Side d X' x' y' κ' → X'.card < X.card → X'.card = 3
+    ReachN r d S ν T ∨ ReachN r.mir d S.mir ν T → T.Side d X' x' y' κ' → X'.card < X.card → X'.card = 3
 
 /-- all plain triangles with apex `u` lie in `X`, or the link `x` leads to one of them -/
 def Seen (S : Reg D V) (X : Finset D) (x : D) (u : V) : Prop :=
@@ -103,8 +103,8 @@ def Seen (S : Reg D V) (X : Finset D) (x : D) (u : V) : Prop :=
 /-- **Lemma 6.7 for a reflex pair in `X`** whose target is the apex of a plain triangle:
 case (β) holds, and the triangle behind `p a` lies in `X`. Here `X` need not be given as a fragment;
 it must not be the set `Z` of this pair. -/
-theorem DFlag.inside (M : Min r S d k) (f : S.DFlag d c) (hX : S.TSet X) (nd : d ∉ X)
-    (ex : S.exits X = {x, y}) (hl : Least r S d X) (hc : c ∈ X) (hJ : S.nb c ∈ X)
+theorem DFlag.inside (M : Min ν r S d k) (f : S.DFlag d c) (hX : S.TSet X) (nd : d ∉ X)
+    (ex : S.exits X = {x, y}) (hl : Least ν r S d X) (hc : c ∈ X) (hJ : S.nb c ∈ X)
     (hv : 1 ≤ S.v0 (S.target c)) (hs : S.Seen X x (S.target c))
     (hne : ∀ x' y', ¬ S.mir.Side d X x' y' (.jin c)) :
     S.FrontBeside c ∧ S.lk (S.pv (S.nb c)) ∈ X := by
@@ -174,13 +174,13 @@ theorem DFlag.inside (M : Min r S d k) (f : S.DFlag d c) (hX : S.TSet X) (nd : d
       have := (H1.cap M.mir h4).2.2.2.2.2
       simp at this
     rcases (card_le_card h2).lt_or_eq with h4 | h4
-    · exact h3 (hl _ _ _ _ _ (Or.inr .refl) H1 h4)
+    · exact h3 (hl _ _ _ _ _ (Or.inr (.refl _)) H1 h4)
     · have h5 := eq_of_subset_of_card_le h2 h4.ge
       rw [h5] at H1
       exact hne _ _ H1
   have hA := two.resolve_right nZ
   have H2 := Side.of_flag_out M f R hj hjJ hij n1 fun h1 => nd (hA h1)
-  have h3 := hl _ _ _ _ _ (Or.inl .refl) H2 (card_lt_card ⟨hA, fun h1 =>
+  have h3 := hl _ _ _ _ _ (Or.inl (.refl _)) H2 (card_lt_card ⟨hA, fun h1 =>
     f.J_out M R hj hjJ Reg.mem_tri_self (h1 hJ)⟩)
   obtain ⟨_, g2, _, g4, _⟩ := H2.cap M h3
   have hxA := H2.x_mem.2.1.1

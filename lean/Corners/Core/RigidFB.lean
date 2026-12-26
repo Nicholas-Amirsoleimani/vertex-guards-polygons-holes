@@ -24,18 +24,18 @@ namespace Reg
 
 open Finset
 
-variable {D V : Type} [DecidableEq D] {r : Rule V} {S : Reg D V} {d c c' s x y w : D} {k : ℕ}
+variable {D V : Type} [DecidableEq D] {r : Rule V} {S : Reg D V} {d c c' s x y w : D} {k ν : ℕ}
   {X : Finset D} {p v u : V}
 
 /-! ## 1. The critical pairs with the target `y₀` -/
 
-theorem MinS.idle_no_free (M : Min r S d k) (h : MinS r S d X p 0) (hi : S.Inn X p)
+theorem MinS.idle_no_free (M : Min (ν + 1) r S d k) (h : MinS (ν + 1) r S d X p 0) (hi : S.Inn X p)
     (hv : v ∈ S.nms X) (ht : S.Idle v) : ∀ q ∈ X, ¬ S.FreeWish q := by
   obtain ⟨w, hw, rfl⟩ := mem_nms.1 hv
   exact fun q hq h1 => (h.free_unique M rfl hi).2.1 q hq h1 w hw (h.idle_ne M ht) ht
 
 /-- if there is an exceptional vertex in `X`, it is the target of every critical pair in `X` -/
-theorem MinS.idle_same (M : Min r S d k) (h : MinS r S d X p 0) (hi : S.Inn X p)
+theorem MinS.idle_same (M : Min (ν + 1) r S d k) (h : MinS (ν + 1) r S d X p 0) (hi : S.Inn X p)
     (hv : v ∈ S.nms X) (ht : S.Idle v) (hc : c ∈ X) (f : S.FFlag d c ∨ S.DFlag d c) :
     S.target c = v := by
   rcases h.flag_item M hi f hc with h1 | ⟨_, h2, h3⟩
@@ -45,7 +45,7 @@ theorem MinS.idle_same (M : Min r S d k) (h : MinS r S d X p 0) (hi : S.Inn X p)
       (h.idle_ne M ht) h1 ht
   · exact (h.idle_no_free M hi hv ht _ h2 h3).elim
 
-theorem MinS.idle_same' (M : Min r S d k) (h : MinS r S d X p 0) (hi : S.Inn X p)
+theorem MinS.idle_same' (M : Min (ν + 1) r S d k) (h : MinS (ν + 1) r S d X p 0) (hi : S.Inn X p)
     (hv : v ∈ S.nms X) (ht : S.Idle v) (hc : c ∈ X) (f : S.mir.FFlag d c ∨ S.mir.DFlag d c) :
     S.mir.target c = v := by
   have hX := h.ts M
@@ -54,7 +54,7 @@ theorem MinS.idle_same' (M : Min r S d k) (h : MinS r S d X p 0) (hi : S.Inn X p
 
 /-- the link `y₀ z` of a reflex pair is reflex at `y₀`, lies inside `X`, and lies between two junctions;
 Lemma 9.4 -/
-theorem MinS.idle_link (M : Min r S d k) (h : MinS r S d X p 0) (hi : S.Inn X p) (hc : c ∈ X)
+theorem MinS.idle_link (M : Min (ν + 2) r S d k) (h : MinS (ν + 2) r S d X p 0) (hi : S.Inn X p) (hc : c ∈ X)
     (ht : S.Idle (S.target c)) (f : S.DFlag d c) :
     S.JMk X (S.target c) (S.lk (S.nx (S.nb c))) := by
   have hg := M.glued
@@ -69,7 +69,7 @@ theorem MinS.idle_link (M : Min r S d k) (h : MinS r S d X p 0) (hi : S.Inn X p)
     rw [hg.tri_nx hb]
     exact f.jn
 
-theorem MinS.idle_link' (M : Min r S d k) (h : MinS r S d X p 0) (hi : S.Inn X p) (hc : c ∈ X)
+theorem MinS.idle_link' (M : Min (ν + 2) r S d k) (h : MinS (ν + 2) r S d X p 0) (hi : S.Inn X p) (hc : c ∈ X)
     (ht : S.Idle (S.mir.target c)) (f : S.mir.DFlag d c) :
     S.JMk X (S.mir.target c) (S.pv (S.ob c)) := by
   have hg := M.glued
@@ -92,7 +92,7 @@ theorem MinS.idle_link' (M : Min r S d k) (h : MinS r S d X p 0) (hi : S.Inn X p
 
 /-- a reflex pair of `S` and one of the mirror image do not have the same link `y₀ z`: three links would be
 reflex at `z` -/
-theorem Min.idle_cross (M : Min r S d k) (f : S.DFlag d c) (f' : S.mir.DFlag d c')
+theorem Min.idle_cross (M : Min ν r S d k) (f : S.DFlag d c) (f' : S.mir.DFlag d c')
     (e : S.lk (S.nx (S.nb c)) = S.pv (S.ob c')) : False := by
   have hg := M.glued
   obtain ⟨ln, o, hP⟩ := M.ok
@@ -126,7 +126,7 @@ theorem Min.idle_cross (M : Min r S d k) (f : S.DFlag d c) (f' : S.mir.DFlag d c
 
 open Classical in
 /-- the links `y₀ z` of all reflex pairs in `X`, one for each pair -/
-theorem MinS.idle_marks (M : Min r S d k) (h : MinS r S d X p 0) (hi : S.Inn X p)
+theorem MinS.idle_marks (M : Min (ν + 2) r S d k) (h : MinS (ν + 2) r S d X p 0) (hi : S.Inn X p)
     (hv : v ∈ S.nms X) (ht : S.Idle v) :
     ∃ F : Finset D, (∀ s ∈ F, S.JMk X v s) ∧
       F.card = (X.filter fun c => S.DFlag d c).card + (X.filter fun c => S.mir.DFlag d c).card := by
@@ -174,7 +174,7 @@ theorem MinS.idle_marks (M : Min r S d k) (h : MinS r S d X p 0) (hi : S.Inn X p
 
 /-- **Lemma 9.7 for reflex pairs**: if there is a reflex pair in `X` with an exceptional
 target, and no flippable pair, then `X` is rigid -/
-theorem MinS.idle_doubled_of (M : Min r S d k) (h : MinS r S d X p 0) (hi : S.Inn X p)
+theorem MinS.idle_doubled_of (M : Min (ν + 2) r S d k) (h : MinS (ν + 2) r S d X p 0) (hi : S.Inn X p)
     (hc : c ∈ X) (ht : S.Idle (S.target c)) (f : S.DFlag d c) (hn : S.NoFF d X) :
     S.IsRigid X p := by
   classical
@@ -245,7 +245,7 @@ theorem MinS.idle_doubled_of (M : Min r S d k) (h : MinS r S d X p 0) (hi : S.In
 
 /-- **Lemma 9.7 for a flippable pair**: if it is the only critical pair in `X`, and its
 target is exceptional, then `X` is rigid -/
-theorem MinS.idle_flip_of (M : Min r S d k) (h : MinS r S d X p 0) (hi : S.Inn X p)
+theorem MinS.idle_flip_of (M : Min (ν + 1) r S d k) (h : MinS (ν + 1) r S d X p 0) (hi : S.Inn X p)
     (hc : c ∈ X) (ht : S.Idle (S.target c)) (f : S.FFlag d c) (ho : S.OnlyFlag d X c) :
     S.IsRigid X p := by
   classical

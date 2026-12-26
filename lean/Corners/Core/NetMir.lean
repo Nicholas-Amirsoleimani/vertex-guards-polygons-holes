@@ -19,7 +19,7 @@ noncomputable section
 namespace Corners
 namespace Reg
 
-variable {D V : Type} [DecidableEq D] {r : Rule V} {S : Reg D V} {d c s s' x y : D} {k : ℕ}
+variable {D V : Type} [DecidableEq D] {r : Rule V} {S : Reg D V} {d c s s' x y : D} {k ν : ℕ}
   {X : Finset D} {p v w : V} {j : ℕ} {A B : Finset V}
 
 /-! ## 1. The charges in the mirror image -/
@@ -150,7 +150,7 @@ theorem mir_DD (h : S.Glued) (hX : S.TSet X) : S.mir.DD X = S.DD X := by
     exact mir_hasWT h (hX.1 k.2.2.2.1)
 
 /-- one direction of `mir_pay` -/
-theorem pay_of_mir (M : Min r S d k) (hX : S.TSet X) (H : S.mir.Pay X v A) : S.Pay X v A := by
+theorem pay_of_mir (M : Min ν r S d k) (hX : S.TSet X) (H : S.mir.Pay X v A) : S.Pay X v A := by
   have h := M.glued
   have h1 : A ⊆ S.nms X := by
     have k1 : A ⊆ S.mir.nms X := H.sub
@@ -208,7 +208,7 @@ theorem pay_of_mir (M : Min r S d k) (hX : S.TSet X) (H : S.mir.Pay X v A) : S.P
       exact h.lk_inj hs.1.1 (h.pvA hqA) k3
 
 /-- the sets of Lemma 7.4 are the same in the mirror image -/
-theorem mir_pay (M : Min r S d k) (hX : S.TSet X) : S.mir.Pay X v A ↔ S.Pay X v A := by
+theorem mir_pay (M : Min ν r S d k) (hX : S.TSet X) : S.mir.Pay X v A ↔ S.Pay X v A := by
   refine ⟨fun H => pay_of_mir M hX H, fun H => ?_⟩
   have H' : S.mir.mir.Pay X v A := by
     rw [mir_mir]
@@ -257,7 +257,7 @@ theorem mem_cntF_mir (h : S.Glued) (hX : S.TSet X) (hd : d ∉ X) :
   rw [mir_wt h hcA, mir_pv h hcA, mir_flp h (h.nxA c hcA), mir_nb h hcA]
 
 /-- **φ(X) is the number of flippable pairs in `X`** (Lemma 7.3) -/
-theorem Min.phi_eq (M : Min r S d k) (hX : S.TSet X) (hd : d ∉ X) :
+theorem Min.phi_eq (M : Min ν r S d k) (hX : S.TSet X) (hd : d ∉ X) :
     S.phi X = (S.cntF d X).card + (S.mir.cntF d X).card := by
   classical
   have h := M.glued
@@ -314,7 +314,7 @@ theorem Min.phi_eq (M : Min r S d k) (hX : S.TSet X) (hd : d ∉ X) :
 
 /-- a reflex plain triangle in `X` with both neighbors in `X`, one of them plain, forms a counted reflex pair
 with the other one; this uses Lemma 4.7(b) -/
-theorem Min.dou_iff (M : Min r S d k) (hX : S.TSet X) (hd : d ∉ X) (hc : c ∈ X) :
+theorem Min.dou_iff (M : Min ν r S d k) (hX : S.TSet X) (hd : d ∉ X) (hc : c ∈ X) :
     S.Dou X c ∧ S.HasWT (S.ob c) ↔ S.DFlag d c ∧ S.nb c ∈ X ∧ S.ob c ∈ X ∧ S.HasWT (S.ob c) := by
   have h := M.glued
   have hcA : c ∈ S.A := hX.1 hc
@@ -333,7 +333,7 @@ theorem Min.dou_iff (M : Min r S d k) (hX : S.TSet X) (hd : d ∉ X) (hc : c ∈
     exact ⟨⟨f.wt, f.m1, f.m2, h4, h5⟩, h6⟩
 
 /-- **r(X) is the number of counted reflex pairs in `X`** (Lemma 7.3) -/
-theorem Min.DD_eq (M : Min r S d k) (hX : S.TSet X) (hd : d ∉ X) :
+theorem Min.DD_eq (M : Min ν r S d k) (hX : S.TSet X) (hd : d ∉ X) :
     S.DD X = (S.cntD d X).card + (S.mir.cntD d X).card := by
   classical
   have h := M.glued

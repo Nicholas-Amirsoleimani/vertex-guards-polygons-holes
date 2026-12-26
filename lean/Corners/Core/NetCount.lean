@@ -18,7 +18,7 @@ namespace Reg
 
 open Finset
 
-variable {D V : Type} [DecidableEq D] {r : Rule V} {S : Reg D V} {d c s s' x y : D} {k : ℕ}
+variable {D V : Type} [DecidableEq D] {r : Rule V} {S : Reg D V} {d c s s' x y : D} {k ν : ℕ}
   {X : Finset D} {p v w : V} {j : ℕ} {A B : Finset V} {m i : ℕ} {ρ : ℕ → D}
 
 /-! ## 1. Counting darts -/
@@ -181,7 +181,7 @@ theorem Db_ge (hc : c ∈ X) (hD : S.Dou X c) :
       exact Nat.zero_le _
 
 /-- every vertex of `S` that is a vertex of a triangle of `X` gives at least one vertex of the part `X` -/
-theorem Min.cop_pos (M : Min r S d k) (hX : S.TSet X) (hv : v ∈ S.nms X) :
+theorem Min.cop_pos (M : Min ν r S d k) (hX : S.TSet X) (hv : v ∈ S.nms X) :
     1 ≤ (S.res X).cop v := by
   have h := M.glued
   obtain ⟨z, hz, ez⟩ := mem_nms.1 hv
@@ -214,7 +214,7 @@ theorem Min.cop_pos (M : Min r S d k) (hX : S.TSet X) (hv : v ∈ S.nms X) :
 
 /-- if a link inside `X` is reflex at its end `org s`, then the angle of `X` at this vertex is at least 180
 degrees -/
-theorem Min.mk_tot (M : Min r S d k) (hX : S.TSet X) (h1 : S.Mk s) (hs : s ∈ X) (hl : S.lk s ∈ X) :
+theorem Min.mk_tot (M : Min ν r S d k) (hX : S.TSet X) (h1 : S.Mk s) (hs : s ∈ X) (hl : S.lk s ∈ X) :
     1 ≤ (S.res X).tot (S.org s) := by
   have h := M.glued
   obtain ⟨ln, o, hP⟩ := M.ok
@@ -242,7 +242,7 @@ theorem Min.mk_tot (M : Min r S d k) (hX : S.TSet X) (h1 : S.Mk s) (hs : s ∈ X
 /-! ## 3. Links that are reflex at a vertex -/
 
 /-- two links that are reflex at the same vertex are sides of one triangle; equation (2.2) -/
-theorem Min.marks_two (M : Min r S d k) (h1 : S.Mk s) (h2 : S.Mk s') (e : S.org s = S.org s')
+theorem Min.marks_two (M : Min ν r S d k) (h1 : S.Mk s) (h2 : S.Mk s') (e : S.org s = S.org s')
     (hne : s ≠ s') : s' = S.rot s ∨ s = S.rot s' := by
   obtain ⟨m, ρ, R⟩ := M.exists_row h1.1.1
   obtain ⟨i, hi, ei⟩ := R.index h1.1.1 rfl
@@ -262,7 +262,7 @@ theorem Min.marks_two (M : Min r S d k) (h1 : S.Mk s) (h2 : S.Mk s') (e : S.org 
     exact Or.inr h5
 
 /-- at most two links are reflex at the same vertex; equation (2.2) -/
-theorem Min.marks_three (M : Min r S d k) {s₁ s₂ s₃ : D} (h1 : S.Mk s₁) (h2 : S.Mk s₂)
+theorem Min.marks_three (M : Min ν r S d k) {s₁ s₂ s₃ : D} (h1 : S.Mk s₁) (h2 : S.Mk s₂)
     (h3 : S.Mk s₃) (e : S.org s₁ = S.org s₂) (e' : S.org s₁ = S.org s₃) (n1 : s₁ ≠ s₂)
     (n2 : s₁ ≠ s₃) (n3 : s₂ ≠ s₃) : False := by
   obtain ⟨m, ρ, R⟩ := M.exists_row h1.1.1
@@ -287,7 +287,7 @@ theorem Min.marks_three (M : Min r S d k) {s₁ s₂ s₃ : D} (h1 : S.Mk s₁) 
   omega
 
 /-- `U` in two parts: the darts that are reflex where they start, and those that are reflex where they end -/
-theorem Min.U_num (M : Min r S d k) (hX : S.TSet X) (v : V) :
+theorem Min.U_num (M : Min ν r S d k) (hX : S.TSet X) (v : V) :
     S.U X v = num X (fun y => (S.HasWT y ∧ S.lk y ∈ X ∧ S.Mk y) ∧ S.org y = v) +
       num X (fun y => (S.HasWT y ∧ S.lk y ∈ X ∧ S.Mk (S.lk y)) ∧ S.dst y = v) := by
   unfold U
@@ -307,7 +307,7 @@ theorem Min.U_num (M : Min r S d k) (hX : S.TSet X) (v : V) :
 open Classical in
 /-- **`U`, link by link**: every link inside `X` that is reflex at `v` counts once for each of its two
 triangles that is plain. Here `s` is the dart of the link that starts at `v` -/
-theorem Min.U_eq (M : Min r S d k) (hX : S.TSet X) (v : V) :
+theorem Min.U_eq (M : Min ν r S d k) (hX : S.TSet X) (v : V) :
     S.U X v = ∑ s ∈ X.filter (fun s => S.lk s ∈ X ∧ S.Mk s ∧ S.org s = v),
       ((if S.HasWT s then 1 else 0) + if S.HasWT (S.lk s) then 1 else 0) := by
   have h := M.glued
@@ -367,7 +367,7 @@ theorem Min.U_eq (M : Min r S d k) (hX : S.TSet X) (v : V) :
 /-! ## 4. The sum -/
 
 /-- at both ends of a loaded wall of `X`, `E` is 1; see Proposition 5.3(a) -/
-theorem Min.E_eq (M : Min r S d k) (hX : S.TSet X) {q : D} (hq : q ∈ X) (hw : 0 < S.dm q) :
+theorem Min.E_eq (M : Min ν r S d k) (hX : S.TSet X) {q : D} (hq : q ∈ X) (hw : 0 < S.dm q) :
     S.E X (S.org q) = 1 ∧ S.E X (S.dst q) = 1 := by
   have h := M.glued
   have hqA := hX.1 hq
@@ -403,7 +403,7 @@ theorem exists_of_E (h : 0 < S.E X v) : ∃ q ∈ X, 0 < S.dm q ∧ (S.org q = v
   obtain ⟨h1, h2⟩ := mem_filter.1 hq
   exact ⟨q, h1, h2⟩
 
-theorem Min.E_le (M : Min r S d k) (hX : S.TSet X) (v : V) : S.E X v ≤ 1 := by
+theorem Min.E_le (M : Min ν r S d k) (hX : S.TSet X) (v : V) : S.E X v ≤ 1 := by
   rcases Nat.eq_zero_or_pos (S.E X v) with h0 | h0
   · omega
   · obtain ⟨q, h1, h2, h3⟩ := exists_of_E h0
@@ -423,7 +423,7 @@ theorem E_bare (hX : S.TSet X) (h : S.Bare v) : S.E X v = 0 := by
     omega
 
 /-- **No charge is negative** (Lemma 7.1), written with natural numbers -/
-theorem Min.net_le (M : Min r S d k) (hX : S.TSet X) (v : V) :
+theorem Min.net_le (M : Min (ν + 1) r S d k) (hX : S.TSet X) (v : V) :
     S.U X v + S.E X v ≤ 2 * (S.res X).cop v + S.Db X v := by
   classical
   have h := M.glued
@@ -590,7 +590,7 @@ theorem Min.net_le (M : Min r S d k) (hX : S.TSet X) (v : V) :
       omega
 
 /-- **No charge is negative** (Lemma 7.1) -/
-theorem Min.net_nonneg (M : Min r S d k) (hX : S.TSet X) (v : V) : 0 ≤ S.net X v := by
+theorem Min.net_nonneg (M : Min (ν + 1) r S d k) (hX : S.TSet X) (v : V) : 0 ≤ S.net X v := by
   have h1 := M.net_le hX v
   unfold net
   omega
@@ -598,10 +598,10 @@ theorem Min.net_nonneg (M : Min r S d k) (hX : S.TSet X) (v : V) : 0 ≤ S.net X
 /-! ### The numbers in the sum -/
 
 /-- the triangle of a wall without a demand is plain: its two other sides are links -/
-theorem Min.wt_of_post (M : Min r S d k) (hc : S.Post c) : S.WT c := ⟨hc, M.links_of_wall hc.1⟩
+theorem Min.wt_of_post (M : Min ν r S d k) (hc : S.Post c) : S.WT c := ⟨hc, M.links_of_wall hc.1⟩
 
 /-- every plain triangle has two links -/
-theorem Min.num_links (M : Min r S d k) (hX : S.TSet X) :
+theorem Min.num_links (M : Min ν r S d k) (hX : S.TSet X) :
     num X (fun y => S.HasWT y ∧ S.Link y) = 2 * num X S.Post := by
   have h := M.glued
   have h1 : num X (fun y => S.HasWT y ∧ S.Link y) =
@@ -634,7 +634,7 @@ theorem Min.num_links (M : Min r S d k) (hX : S.TSet X) :
   omega
 
 /-- a link of a plain triangle in `X` is reflex at exactly one end, or flippable, or leads out of `X` -/
-theorem Min.num_cases (M : Min r S d k) (hX : S.TSet X) :
+theorem Min.num_cases (M : Min ν r S d k) (hX : S.TSet X) :
     num X (fun y => S.HasWT y ∧ S.Link y) =
       num X (fun y => S.HasWT y ∧ S.lk y ∈ X ∧ S.Mk y) +
         num X (fun y => S.HasWT y ∧ S.lk y ∈ X ∧ S.Mk (S.lk y)) + S.phi X + S.lam X := by
@@ -694,7 +694,7 @@ theorem Min.num_cases (M : Min r S d k) (hX : S.TSet X) :
 
 theorem org_nms (hy : y ∈ X) : S.org y ∈ S.nms X := mem_nms.2 ⟨y, hy, rfl⟩
 
-theorem Min.sum_U (M : Min r S d k) (hX : S.TSet X) :
+theorem Min.sum_U (M : Min ν r S d k) (hX : S.TSet X) :
     ∑ v ∈ S.nms X, S.U X v = num X (fun y => S.HasWT y ∧ S.lk y ∈ X ∧ S.Mk y) +
       num X (fun y => S.HasWT y ∧ S.lk y ∈ X ∧ S.Mk (S.lk y)) := by
   rw [sum_congr rfl fun v _ => M.U_num hX v, sum_add_distrib]
@@ -709,7 +709,7 @@ theorem Min.sum_U (M : Min r S d k) (hX : S.TSet X) :
       fun y hy _ => org_nms (hX.2 y hy)
   rw [h1, h2]
 
-theorem Min.sum_E (M : Min r S d k) (hX : S.TSet X) :
+theorem Min.sum_E (M : Min ν r S d k) (hX : S.TSet X) :
     ∑ v ∈ S.nms X, S.E X v = 2 * num X (fun q => 0 < S.dm q) := by
   have h0 : ∀ v, S.E X v = num X (fun q => 0 < S.dm q ∧ S.org q = v) +
       num X (fun q => 0 < S.dm q ∧ S.dst q = v) := by
@@ -806,7 +806,7 @@ theorem sum_cop (h : S.Glued) (hX : S.TSet X) : ∑ v ∈ S.nms X, (S.res X).cop
 
 /-- **The sum of all charges** (Lemma 7.2). For a fragment, two links lead out of `X`; for all of
 `S`, none -/
-theorem Min.net_sum (M : Min r S d k) (hX : S.TSet X) :
+theorem Min.net_sum (M : Min ν r S d k) (hX : S.TSet X) :
     ∑ v ∈ S.nms X, S.net X v =
       2 * ((S.exits X).card : ℤ) + S.phi X + S.lam X + S.DD X := by
   have h1 : ∑ v ∈ S.nms X, S.net X v = 2 * ((∑ v ∈ S.nms X, (S.res X).cop v : ℕ) : ℤ) -
@@ -824,7 +824,7 @@ theorem Min.net_sum (M : Min r S d k) (hX : S.TSet X) :
 
 /-- **A convex vertex** (equation (7.2)): if the angle of `X` at `v` is less than 180
 degrees, no link inside `X` is reflex at `v`, so `net = 2 * copies - E`; and this is at least 1 -/
-theorem Min.net_convex (M : Min r S d k) (hX : S.TSet X) (hv : v ∈ S.nms X)
+theorem Min.net_convex (M : Min ν r S d k) (hX : S.TSet X) (hv : v ∈ S.nms X)
     (hl : (S.res X).tot v < 1) :
     S.net X v = 2 * ((S.res X).cop v : ℤ) - S.E X v ∧ S.E X v ≤ 1 ∧ 1 ≤ S.net X v := by
   classical

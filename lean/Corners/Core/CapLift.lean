@@ -28,6 +28,13 @@ theorem front_R (hz : z ∈ S.A \ X) : (S.capReg X x o y α β γ).Front z ↔ S
   refine exists_congr fun w => and_congr_right fun hw => ?_
   rw [P.same.dm w (P.tR.tri_sub hz hw)]
 
+/-- a leaf of the rest in `S` is a leaf in the new complex -/
+theorem leaf_R (hz : z ∈ S.A \ X) (h : S.Leaf z) : (S.capReg X x o y α β γ).Leaf z := by
+  refine ⟨R_sub hz, (Finset.card_le_card fun w hw => ?_).trans h.2⟩
+  obtain ⟨h1, h2⟩ := Finset.mem_filter.1 hw
+  rw [P.tri_R hz] at h1
+  exact Finset.mem_filter.2 ⟨h1, (P.link_iff.1 h2).1⟩
+
 theorem front_E (hz : z = x ∨ z = o ∨ z = y) : (S.capReg X x o y α β γ).Front z := by
   refine ⟨o, ?_, ?_⟩
   · rw [P.tri_E hz]
@@ -128,9 +135,9 @@ theorem CapOf.lift (Q : CapOf r S d k X x y κ c₁ c₂ o α β γ)
         rcases hw with rfl | rfl
         · exact m1
         · exact m2
-      obtain ⟨k1, k2, -⟩ := hf w hw
+      obtain ⟨k1, k2, k3⟩ := hf w hw
       exact ⟨by rwa [P.tri_R hwR] at k1, fun h3 => k2 ((P.front_R hwR).2 h3),
-        (Q.M.reach hT).no_leaf w⟩
+        fun h3 => k3 (P.leaf_R hwR h3)⟩
     have hsX' : Same X S (T.flip r s) := by
       refine hsX.flip fun z hz => ⟨fun h3 => ?_, fun h3 => ?_⟩
       · exact (Finset.mem_sdiff.1 (P.tR.tri_sub m1 h3)).2 hz

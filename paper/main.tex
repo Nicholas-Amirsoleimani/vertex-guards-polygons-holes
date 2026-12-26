@@ -28,7 +28,6 @@
 \newcommand{\Zo}{Z^{-}}                        % Z without J and t
 \newcommand{\step}[1]{\smallskip\noindent\emph{#1}}
 \DeclareMathOperator{\ch}{ch}                  % charge
-% the only open place is the date
 
 % styles shared by all figures
 \definecolor{lightq}{gray}{0.90}
@@ -49,7 +48,7 @@
 \author{Nicholas Amirsoleimani}
 \address{Independent researcher}
 \email{namir@berkeley.edu}
-\date{23 December 2026}
+\date{26 December 2026}
 \subjclass[2020]{Primary 68U05; Secondary 05C10, 05C69, 52C99}
 \keywords{Art gallery theorem, polygon with holes, vertex guards, triangulation, flip, discharging}
 
@@ -66,8 +65,9 @@ vertices of neighboring triangles see all of it. We work with triangles glued al
 They have angles, but no coordinates. In a smallest counterexample, we look at the pieces
 joined to the rest along only two diagonals that share an endpoint. A discharging argument
 shows that a smallest such piece, apart from single triangles, has exactly three convex
-vertices, so a single triangle can take its place. The proof does not depend on any
-computation, and the theorem has been verified in the proof assistant Lean.
+vertices, so a single triangle can take its place. The proof also gives an algorithm that
+finds the guards in $O(n^2)$ steps. The argument does not depend on any
+computation, and the bound $\floor{(n+h)/3}$ has been verified in the proof assistant Lean.
 \end{abstract}
 
 \maketitle
@@ -167,7 +167,7 @@ that inherits its angles (Sections~\ref{sec:charges} to~\ref{sec:replace}). The 
 derives Theorem~\ref{thm:main} from it. The remaining sections prove Theorem~\ref{thm:complex}.
 Sections~\ref{sec:smallest} and~\ref{sec:fans} describe a smallest counterexample, Section~\ref{sec:fragments} introduces fragments and
 contains the first count, Section~\ref{sec:charges} the second one. In Sections~\ref{sec:outer} and~\ref{sec:rigid} we determine a smallest
-fragment that is not trivial, in Section~\ref{sec:replace} we replace it, and Section~\ref{sec:end} ends the proof. Section~\ref{sec:lean} describes the formal proof. Apart from Euler's formula, the Jordan curve theorem, and the classification of compact surfaces, the paper is self-contained. The case $h=0$ is Chv\'atal's theorem.
+fragment that is not trivial, in Section~\ref{sec:replace} we replace it, and Section~\ref{sec:end} ends the proof. Section~\ref{sec:algorithm} shows that the proof is an algorithm that finds the guards in $O(n^2)$ steps. Section~\ref{sec:lean} describes the formal proof. Apart from Euler's formula, the Jordan curve theorem, and the classification of compact surfaces, the paper is self-contained. The case $h=0$ is Chv\'atal's theorem.
 
 \input{sec_A1_complexes}
 \input{sec_A2_polygons}
@@ -179,12 +179,13 @@ fragment that is not trivial, in Section~\ref{sec:replace} we replace it, and Se
 \input{sec_C2_rigid}
 \input{sec_C3_replace}
 \input{sec_C4_end}
+\input{sec_C5_algorithm}
 \input{sec_lean}
 
 %=====================================================================
 \section*{Use of artificial intelligence}
-The author started and directed this work. Claude, a language model by Anthropic, was used throughout: in the search for the proof, for the programs and the formal proof, and in writing the text. The theorem has been verified in Lean
-(Section~\ref{sec:lean}), so its correctness does not rest on the judgment of a person or of a language model; what remains to be judged is whether the formal statement says what it should. The author takes responsibility for the content.
+The author started and directed this work. Claude, a language model by Anthropic, was used throughout: in the search for the proof, for the programs and the formal proof, and in writing the text. Theorem~\ref{thm:main} has been verified in Lean
+(Section~\ref{sec:lean}), so its correctness does not rest on the judgment of a person or of a language model; what remains to be judged is whether the formal statement says what it should. The time bound of Theorem~\ref{thm:algorithm} has not been verified in Lean. The author takes responsibility for the content.
 
 \bibliographystyle{amsplain}
 \bibliography{refs}

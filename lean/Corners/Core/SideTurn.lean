@@ -17,13 +17,13 @@ namespace Reg
 
 open Finset
 
-variable {D V : Type} [DecidableEq D] {S T : Reg D V} {r : Rule V} {d c s : D} {k : ℕ} {x y q e : D}
+variable {D V : Type} [DecidableEq D] {S T : Reg D V} {r : Rule V} {d c s : D} {k ν : ℕ} {x y q e : D}
   {z u v : V} {X : Finset D}
 
 /-! ## The link of a flippable pair -/
 
 /-- the triangle behind the side `p a` of `J` is neither `t` nor `J` -/
-theorem WT.over_out (M : Min r S d k) (hc : S.WT c) (hj : S.Jn (S.nb c)) :
+theorem WT.over_out (M : Min ν r S d k) (hc : S.WT c) (hj : S.Jn (S.nb c)) :
     S.lk (S.pv (S.nb c)) ∉ S.tri c ∧ S.lk (S.pv (S.nb c)) ∉ S.tri (S.nb c) := by
   have h := M.glued
   obtain ⟨ln, o, hP⟩ := M.ok
@@ -35,7 +35,7 @@ theorem WT.over_out (M : Min r S d k) (hc : S.WT c) (hj : S.Jn (S.nb c)) :
 
 /-- after the flip, the apex of the plain triangle with the wall `c` is the target, and all others
 keep their apex -/
-theorem FFlag.apexes (M : Min r S d k) (f : S.FFlag d c) (hq : S.Post q) :
+theorem FFlag.apexes (M : Min ν r S d k) (f : S.FFlag d c) (hq : S.Post q) :
     (S.flip r (S.pv c)).org ((S.flip r (S.pv c)).pv q) =
       if q = c then S.target c else S.org (S.pv q) := by
   have h := M.glued
@@ -51,13 +51,13 @@ theorem FFlag.apexes (M : Min r S d k) (f : S.FFlag d c) (hq : S.Post q) :
 
 /-- the numbers of plain triangles with a given apex after the flip: one more at the target, one
 less at the old apex, all others as before -/
-theorem FFlag.v0s (M : Min r S d k) (f : S.FFlag d c) :
+theorem FFlag.v0s (M : Min ν r S d k) (f : S.FFlag d c) :
     (S.flip r (S.pv c)).v0 (S.target c) = S.v0 (S.target c) + 1 ∧
       (S.flip r (S.pv c)).v0 (S.org (S.pv c)) + 1 = S.v0 (S.org (S.pv c)) ∧
       ∀ v, v ≠ S.target c → v ≠ S.org (S.pv c) → (S.flip r (S.pv c)).v0 v = S.v0 v := by
   classical
   have h := M.glued
-  have h' := (f.min M).glued
+  have h' := ((f.reach M).ok M.ok).glued
   have hcA := f.wt.1.1.1
   have hzp : S.org (S.pv c) ≠ S.target c := f.wt.target_not M (f.jn M).1 Reg.pv_mem_tri
   set T := S.flip r (S.pv c) with hT
@@ -129,13 +129,13 @@ theorem flip_same :
     fun x hx => (flip_out (key x hx).1 (key x hx).2).2.2, fun _ _ => rfl, fun _ _ => rfl⟩
 
 /-- **Lemma 4.9(b)**: the flip of a flippable pair gives what `Turned` describes. -/
-theorem FFlag.turn (M : Min r S d k) (f : S.FFlag d c) : S.Turned (S.flip r (S.pv c)) c := by
+theorem FFlag.turn (M : Min ν r S d k) (f : S.FFlag d c) : S.Turned (S.flip r (S.pv c)) c := by
   have h := M.glued
   have H := f.wt.six M
   have hcA := f.wt.1.1.1
   obtain ⟨h1, h2, h3, h4⟩ := f.wt' M
   obtain ⟨j1, j2⟩ := f.jn M
-  have M' := f.min M
+  have h' := ((f.reach M).ok M.ok).glued
   obtain ⟨n1, n2⟩ := f.wt.over_out M j1
   obtain ⟨v1, v2, v3⟩ := f.v0s M
   have l1 := j1 _ (Reg.pv_mem_tri (S := S) (x := S.nb c))
@@ -155,7 +155,7 @@ theorem FFlag.turn (M : Min r S d k) (f : S.FFlag d c) : S.Turned (S.flip r (S.p
       rw [h3]
       rcases S.s1_s2 r (S.pv c) with ⟨a1, a2⟩ | ⟨a1, a2⟩ <;> rw [a1, a2]
       exact h.lk2 _ (h.pvA hcA)
-    have k3 := M'.glued.tri_eq (show S.nx (S.nb c) ∈ S.A from h.nxA _ (f.wt.nbA M)) k1
+    have k3 := h'.tri_eq (show S.nx (S.nb c) ∈ S.A from h.nxA _ (f.wt.nbA M)) k1
     unfold Jn
     rw [k2, k3]
     exact f.jn' M
@@ -167,9 +167,9 @@ theorem FFlag.turn (M : Min r S d k) (f : S.FFlag d c) : S.Turned (S.flip r (S.p
 /-- **Lemma 4.9(a).** A flippable link between two junctions that are not the root: the
 flip is allowed, the two new triangles are junctions, and every vertex is the apex of as many plain
 triangles as before. Outside the two triangles nothing changes. -/
-theorem Min.flip_jns (M : Min r S d k) (hs : S.Flp s) (h1 : S.Jn s) (h2 : S.Jn (S.lk s))
+theorem Min.flip_jns (M : Min ν r S d k) (hs : S.Flp s) (h1 : S.Jn s) (h2 : S.Jn (S.lk s))
     (d1 : d ∉ S.tri s) (d2 : d ∉ S.tri (S.lk s)) :
-    Reach r d S (S.flip r s) ∧ (∀ v, (S.flip r s).v0 v = S.v0 v) ∧
+    ReachN r d S 1 (S.flip r s) ∧ (∀ v, (S.flip r s).v0 v = S.v0 v) ∧
       (∀ x ∈ S.tri s ∪ S.tri (S.lk s), (S.flip r s).Jn x) ∧
       Same (S.A \ (S.tri s ∪ S.tri (S.lk s))) S (S.flip r s) := by
   classical
@@ -177,7 +177,7 @@ theorem Min.flip_jns (M : Min r S d k) (hs : S.Flp s) (h1 : S.Jn s) (h2 : S.Jn (
   obtain ⟨ln, o, hP⟩ := M.ok
   have E := hP.six hs.1
   have hr := M.reach_jn (r := r) hs h1 h2 d1 d2
-  have h' := (M.reach hr).glued
+  have h' := (hr.reach.ok M.ok).glued
   refine ⟨hr, fun v => ?_, fun x hx y hy => ?_, flip_same⟩
   · rw [v0_posts h', v0_posts h]
     congr 1

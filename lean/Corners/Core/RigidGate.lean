@@ -16,13 +16,13 @@ noncomputable section
 namespace Corners
 namespace Reg
 
-variable {D V : Type} [DecidableEq D] {r : Rule V} {S : Reg D V} {d c s s' u x y : D} {k : ℕ}
+variable {D V : Type} [DecidableEq D] {r : Rule V} {S : Reg D V} {d c s s' u x y : D} {k ν : ℕ}
   {X : Finset D} {p v c₁ c₂ : V} {A : Finset V}
 
 /-! ## 1. Small facts -/
 
 /-- if a link inside `X` is reflex at a vertex, this vertex is not convex in `X` -/
-theorem gate_tot_ge (M : Min r S d k) (hX : S.TSet X) (hs : S.Mk s) (h1 : s ∈ X)
+theorem gate_tot_ge (M : Min ν r S d k) (hX : S.TSet X) (hs : S.Mk s) (h1 : s ∈ X)
     (h2 : S.lk s ∈ X) : 1 ≤ (S.res X).tot (S.org s) := by
   classical
   obtain ⟨ln, o, hP⟩ := M.ok
@@ -46,7 +46,7 @@ theorem gate_tot_ge (M : Min r S d k) (hX : S.TSet X) (hs : S.Mk s) (h1 : s ∈ 
   exact hs.2.trans h5
 
 /-- the end of a loaded wall is not the apex of a plain triangle; Proposition 5.3(a) -/
-theorem gate_v0_wish (M : Min r S d k) (hx : x ∈ S.A) (hw : 0 < S.dm x) : S.v0 (S.dst x) = 0 := by
+theorem gate_v0_wish (M : Min ν r S d k) (hx : x ∈ S.A) (hw : 0 < S.dm x) : S.v0 (S.dst x) = 0 := by
   have hg := M.glued
   have hwx : S.Wall x := ⟨hx, hg.dmW x hx hw⟩
   obtain ⟨m, ρ, R⟩ := M.exists_row (hg.nxA x hx)
@@ -72,7 +72,7 @@ theorem gate_corner (hg : S.Glued) (hy : y ∈ S.A) (hc : c ∈ S.tri y)
 
 /-- if the side `u` of `X` at a link to the rest starts at a vertex `c` other than `p`, its triangle `E_c` is
 not plain -/
-theorem MinS.gate_no_wt (M : Min r S d k) (h : MinS r S d X p 0) (hi : S.Inn X p)
+theorem MinS.gate_no_wt (M : Min ν r S d k) (h : MinS ν r S d X p 0) (hi : S.Inn X p)
     (hu : u ∈ S.exits X) (hp : S.org u ≠ p) : ¬ S.HasWT u := by
   have hX := h.ts M
   obtain ⟨huX, hl, -⟩ := mem_exits.1 hu
@@ -96,7 +96,7 @@ open Classical in
 vertices that are not convex and whose charge is already accounted for. If the other vertices except `p` have
 together a charge of at most 2, there is a loaded wall `q` in `X` such that every convex vertex other than `p`
 is an end of `q`, and every vertex other than `p`, the ends of `q`, and the vertices in `F` has charge 0 -/
-theorem MinS.last_two (M : Min r S d k) (h : MinS r S d X p 0) (hi : S.Inn X p) {F : Finset V}
+theorem MinS.last_two (M : Min (ν + 1) r S d k) (h : MinS (ν + 1) r S d X p 0) (hi : S.Inn X p) {F : Finset V}
     (hF : ∀ v ∈ F, ¬ (S.res X).tot v < 1)
     (hs : ∑ v ∈ (S.nms X).erase p \ F, S.net X v ≤ 2)
     (hu : ∀ v, ¬ S.Unc d X v ∧ ¬ S.mir.Unc d X v)
@@ -217,7 +217,7 @@ theorem MinS.last_two (M : Min r S d k) (h : MinS r S d X p 0) (hi : S.Inn X p) 
 /-- **Lemma 9.3(a)**: if a link inside `X` that is not a side of `E_c` is reflex at `c`, the
 inequality holds. Its two triangles have together at least 180 degrees at `c`, and all of `S` has less than
 360 degrees there -/
-theorem gate_of_mark (M : Min r S d k) (hX : S.TSet X) (hu : u ∈ X) (hs : S.Mk s) (h1 : s ∈ X)
+theorem gate_of_mark (M : Min ν r S d k) (hX : S.TSet X) (hu : u ∈ X) (hs : S.Mk s) (h1 : s ∈ X)
     (h2 : S.lk s ∈ X) (e : S.org s = S.org u) (n1 : s ≠ u) (n2 : S.nx (S.lk s) ≠ u) :
     S.GateOK X u := by
   classical
@@ -273,7 +273,7 @@ theorem gate_of_mark (M : Min r S d k) (hX : S.TSet X) (hu : u ∈ X) (hs : S.Mk
 
 /-- **Lemma 9.3(b)**: if two links inside `X` are reflex at `c`, the inequality holds, because only
 one side of `E_c` at `c` is a link inside `X` -/
-theorem MinS.gate_of_two (M : Min r S d k) (h : MinS r S d X p 0) (hi : S.Inn X p)
+theorem MinS.gate_of_two (M : Min ν r S d k) (h : MinS ν r S d X p 0) (hi : S.Inn X p)
     (hu : S.GateD X p u) (hs : S.Mk s) (h1 : s ∈ X) (h2 : S.lk s ∈ X) (e : S.org s = S.org u)
     (hs' : S.Mk s') (h1' : s' ∈ X) (h2' : S.lk s' ∈ X) (e' : S.org s' = S.org u) (hne : s ≠ s') :
     S.GateOK X u := by
@@ -303,7 +303,7 @@ theorem MinS.gate_of_two (M : Min r S d k) (h : MinS r S d X p 0) (hi : S.Inn X 
 
 /-- if the inequality does not hold at `c`, a pair that counts in `U` there consists of the other side of
 `E_c` at `c` and the triangle behind it -/
-theorem MinS.gate_unit (M : Min r S d k) (h : MinS r S d X p 0) (hi : S.Inn X p)
+theorem MinS.gate_unit (M : Min ν r S d k) (h : MinS ν r S d X p 0) (hi : S.Inn X p)
     (hu : u ∈ S.exits X) (hp : S.org u ≠ p) (hn : ¬ S.GateOK X u) (hy : y ∈ X) (hw : S.HasWT y)
     (hl : S.lk y ∈ X)
     (hm : (S.Mk y ∧ S.org y = S.org u) ∨ (S.Mk (S.lk y) ∧ S.dst y = S.org u)) :
@@ -332,7 +332,7 @@ theorem MinS.gate_unit (M : Min r S d k) (h : MinS r S d X p 0) (hi : S.Inn X p)
     exact hw
 
 /-- Lemma 9.3(c), if the link to the rest starts at `c` -/
-theorem MinS.gate_zero (M : Min r S d k) (h : MinS r S d X p 0) (hi : S.Inn X p)
+theorem MinS.gate_zero (M : Min ν r S d k) (h : MinS ν r S d X p 0) (hi : S.Inn X p)
     (hu : u ∈ S.exits X) (hp : S.org u ≠ p) (h0 : S.net X (S.org u) = 0) : S.GateOK X u := by
   classical
   have hX := h.ts M
@@ -394,7 +394,7 @@ theorem MinS.gate_zero (M : Min r S d k) (h : MinS r S d X p 0) (hi : S.Inn X p)
     omega
 
 /-- **Lemma 9.3(c)**: if `c` has charge 0, the inequality holds -/
-theorem MinS.gate_of_net_zero (M : Min r S d k) (h : MinS r S d X p 0) (hi : S.Inn X p)
+theorem MinS.gate_of_net_zero (M : Min ν r S d k) (h : MinS ν r S d X p 0) (hi : S.Inn X p)
     (hu : S.GateD X p u) (h0 : S.net X (S.org u) = 0) : S.GateOK X u := by
   have hX := h.ts M
   have hg := M.glued
@@ -413,7 +413,7 @@ theorem MinS.gate_of_net_zero (M : Min r S d k) (h : MinS r S d X p 0) (hi : S.I
 
 /-- `MinS.gate_of_last`, if the link to the rest starts at `c`; `y` is a side of the junction `J` of the
 critical pair -/
-theorem MinS.gate_one (M : Min r S d k) (h : MinS r S d X p 0) (hi : S.Inn X p)
+theorem MinS.gate_one (M : Min ν r S d k) (h : MinS ν r S d X p 0) (hi : S.Inn X p)
     (hu : u ∈ S.exits X) (hp : S.org u ≠ p) (h1 : S.net X (S.org u) = 1) (ht : S.Idle (S.org u))
     (hy : y ∈ X) (ey : S.org y = S.org u) (hne : y ≠ u) (hny : ¬ S.HasWT y) : S.GateOK X u := by
   classical
@@ -474,7 +474,7 @@ theorem MinS.gate_one (M : Min r S d k) (h : MinS r S d X p 0) (hi : S.Inn X p)
 /-- **An exceptional vertex `c` with charge 1**, if it is the target of a critical pair in `X`: the inequality
 holds. This is the last step in the proof of Lemma 9.7: the plain triangle that lowers the
 charge is the last one in the fan of `c`, and the junction `J` lies between it and `E_c` -/
-theorem MinS.gate_of_last (M : Min r S d k) (h : MinS r S d X p 0) (hi : S.Inn X p)
+theorem MinS.gate_of_last (M : Min ν r S d k) (h : MinS ν r S d X p 0) (hi : S.Inn X p)
     (hu : S.GateD X p u) (h1 : S.net X (S.org u) = 1) (ht : S.Idle (S.org u))
     (f : S.FFlag d c ∨ S.DFlag d c) (hc : c ∈ X) (e : S.target c = S.org u) :
     S.GateOK X u := by
@@ -533,7 +533,7 @@ theorem MinS.gate_of_last (M : Min r S d k) (h : MinS r S d X p 0) (hi : S.Inn X
 open Classical in
 /-- **What is left at the end of a case, and the inequality**: under the hypotheses of `MinS.last_two`, `X` is
 rigid if the inequality holds at the vertices in `F` -/
-theorem MinS.rigid_last (M : Min r S d k) (h : MinS r S d X p 0) (hi : S.Inn X p) {F : Finset V}
+theorem MinS.rigid_last (M : Min (ν + 1) r S d k) (h : MinS (ν + 1) r S d X p 0) (hi : S.Inn X p) {F : Finset V}
     (hF : ∀ v ∈ F, ¬ (S.res X).tot v < 1)
     (hs : ∑ v ∈ (S.nms X).erase p \ F, S.net X v ≤ 2)
     (hu : ∀ v, ¬ S.Unc d X v ∧ ¬ S.mir.Unc d X v)

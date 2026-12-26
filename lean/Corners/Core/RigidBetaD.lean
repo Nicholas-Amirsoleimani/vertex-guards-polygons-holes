@@ -35,7 +35,7 @@ namespace Reg
 
 open Finset
 
-variable {D V : Type} [DecidableEq D] {r : Rule V} {S : Reg D V} {d c e g l s s' u x y : D} {k : ℕ}
+variable {D V : Type} [DecidableEq D] {r : Rule V} {S : Reg D V} {d c e g l s s' u x y : D} {k ν : ℕ}
   {X : Finset D} {p v w c₁ c₂ : V} {A : Finset V}
 
 /-! ## The exception is a wall beside the junction of a critical pair
@@ -93,7 +93,7 @@ theorem sum_two_add [DecidableEq V] {N A : Finset V} {f : V → ℤ} {a u : V} (
   linarith
 
 /-- if only two vertices besides `p` can be convex, then `p` and these two are convex -/
-theorem MinS.all_conv (M : Min r S d k) (h : MinS r S d X p 0) (hi : S.Inn X p)
+theorem MinS.all_conv (M : Min ν r S d k) (h : MinS ν r S d X p 0) (hi : S.Inn X p)
     (hc : ∀ v ∈ S.nms X, v ≠ p → (S.res X).tot v < 1 → v = c₁ ∨ v = c₂) :
     (S.res X).tot p < 1 ∧ (S.res X).tot c₁ < 1 ∧ (S.res X).tot c₂ < 1 := by
   obtain ⟨a, ha, b, hb, c, hc', n1, n2, n3, ta, tb, tc, -⟩ := h.three M hi
@@ -122,7 +122,7 @@ theorem MinS.all_conv (M : Min r S d k) (h : MinS r S d X p 0) (hi : S.Inn X p)
 /-! ### The vertex `u₁` for `q = p` -/
 
 /-- if `q = p`, the link `p u₁` leads out of `X`, because no plain triangle of `X` has the apex `p` -/
-theorem MinS.beta_exit (M : Min r S d k) (h : MinS r S d X p 0) (B : S.Beside X p c e g)
+theorem MinS.beta_exit (M : Min ν r S d k) (h : MinS ν r S d X p 0) (B : S.Beside X p c e g)
     (hq : S.target c = p) : S.nx e ∈ S.exits X := by
   refine Reg.mem_exits.2 ⟨(h.ts M).2 _ B.eX, B.l1, fun h1 => ?_⟩
   have gX : g ∈ X := by
@@ -135,7 +135,7 @@ theorem MinS.beta_exit (M : Min r S d k) (h : MinS r S d X p 0) (B : S.Beside X 
 
 /-- then `E₁` is the only triangle of `X` at `u₁`, no link inside `X` ends there, and `u₁` has a charge of at
 least 1 -/
-theorem MinS.beside_net (M : Min r S d k) (h : MinS r S d X p 0) (hi : S.Inn X p)
+theorem MinS.beside_net (M : Min ν r S d k) (h : MinS ν r S d X p 0) (hi : S.Inn X p)
     (B : S.Beside X p c e g) (hq : S.target c = p) : 1 ≤ S.net X (S.org (S.frt c)) := by
   classical
   have t := M.glued
@@ -176,7 +176,7 @@ theorem MinS.beside_net (M : Min r S d k) (h : MinS r S d X p 0) (hi : S.Inn X p
   omega
 
 section Beta
-variable (M : Min r S d k) (h : MinS r S d X p 0) (hi : S.Inn X p) (hc : c ∈ X)
+variable (M : Min (ν + 1) r S d k) (h : MinS (ν + 1) r S d X p 0) (hi : S.Inn X p) (hc : c ∈ X)
   (hb : S.FrontBeside c)
 include M h hi hc hb
 
@@ -429,7 +429,7 @@ theorem MinS.beta_mark (f : S.FFlag d c) (ha : (S.res X).tot (S.org c) < 1) :
   obtain ⟨ln', o', hP'⟩ := M'.ok
   have l0' : (S.flip r (S.pv c)).Link (S.pv (S.nb c)) := l0
   rcases mk_cases hP' l0' with h1 | h1 | h1
-  · -- flippable: then `E₁` would be a junction, by `Min.T1` for the new complex
+  · -- flippable: then `E₁` would be a junction, by `Base.T1` for the new complex
     exfalso
     have h2 : S.pv (S.nb c) ∈ (S.flip r (S.pv c)).tri c := by
       rw [← w2]
@@ -487,6 +487,13 @@ theorem MinS.beta_flip (f : S.FFlag d c) (ha : (S.res X).tot (S.org c) < 1)
     exact B.wh
   · exact h.gate_of_net_zero M hi hu (Z _ (mem_nms.2 ⟨u, hu.1, rfl⟩) hu.2.2 n1 n2 e3)
 
+end Beta
+
+section Beta
+variable (M : Min (ν + 2) r S d k) (h : MinS (ν + 2) r S d X p 0) (hi : S.Inn X p) (hc : c ∈ X)
+  (hb : S.FrontBeside c)
+include M h hi hc hb
+
 /-- **Lemma 9.6(D)**, a counted reflex pair with `a₁` convex and `q ≠ p`: this is impossible -/
 theorem MinS.beta_doubled (f : S.DFlag d c) (hn : S.HasWT (S.ob c))
     (ha : (S.res X).tot (S.org c) < 1) (hq : S.target c ≠ p) : False := by
@@ -536,6 +543,13 @@ theorem MinS.beta_doubled (f : S.DFlag d c) (hn : S.HasWT (S.ob c))
     rw [B.le, ← e2] at h1
     exact h1 Reg.nx_mem_tri
 
+end Beta
+
+section Beta
+variable (M : Min (ν + 1) r S d k) (h : MinS (ν + 1) r S d X p 0) (hi : S.Inn X p) (hc : c ∈ X)
+  (hb : S.FrontBeside c)
+include M h hi hc hb
+
 /-- if `q = p`, only `a₁` and `u₁` can be convex besides `p` -/
 theorem MinS.beta_conv_p (f : S.FFlag d c ∨ S.DFlag d c ∧ S.HasWT (S.ob c))
     (B : S.Beside X p c e g) (hq : S.target c = p) :
@@ -553,6 +567,13 @@ theorem MinS.beta_flip_p (f : S.FFlag d c) (ha : (S.res X).tot (S.org c) < 1)
     M.mark_tot hX (hX.pv_mem B.nbX) (by rw [B.le]; exact B.eX) (h.beta_mark M hi hc hb f ha)
   rw [hq] at h1
   linarith
+
+end Beta
+
+section Beta
+variable (M : Min (ν + 2) r S d k) (h : MinS (ν + 2) r S d X p 0) (hi : S.Inn X p) (hc : c ∈ X)
+  (hb : S.FrontBeside c)
+include M h hi hc hb
 
 /-- **Lemma 9.6(E)**, a counted reflex pair with `a₁` convex and `q = p`. Then `X` is rigid
 with `a₁` and `u₁`. The vertex `z₁` is the end other than `p` of the second link to the rest, and two links

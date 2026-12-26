@@ -18,12 +18,12 @@ namespace Reg
 
 open Finset
 
-variable {D V : Type} [DecidableEq D] {S T : Reg D V} {r : Rule V} {d c : D} {k : ℕ} {x y q : D}
+variable {D V : Type} [DecidableEq D] {S T : Reg D V} {r : Rule V} {d c : D} {k ν : ℕ} {x y q : D}
   {z u : V} {m : ℕ} {ρ : ℕ → D} {I : Finset ℕ} {t K X : Finset D} {i j l : ℕ} {G : Finset V}
   {κ : Gate D}
 
 section
-variable (M : Min r S d k)
+variable (M : Min ν r S d k)
 include M
 
 /-- two walls that end at the same vertex are equal -/
@@ -53,7 +53,7 @@ theorem Min.one_wish' (hx : x ∈ S.A) (hy : y ∈ S.A) (h1 : 0 < S.dm x) (h2 : 
 end
 
 section jin
-variable (M : Min r S d k) (H : S.Side d X x y (.jin c))
+variable (M : Min ν r S d k) (H : S.Side d X x y (.jin c))
 include M H
 
 /-- the critical pair that defines a `Z`, in the words of `S` -/
@@ -156,7 +156,7 @@ theorem Side.wish_a (hq : q ∈ X) (hd : 0 < S.dm q) : S.org q ≠ S.org y ∧ S
 end jin
 
 section
-variable (M : Min r S d k) (H : MinSide r S d X x y κ)
+variable (M : Min ν r S d k) (H : MinSide ν r S d X x y κ)
 include M H
 
 /-- the vertex opposite the loaded wall of a trivial fragment `M_j` in `X` is regular -/
@@ -206,6 +206,12 @@ theorem MinSide.capWish_regular (hq : q ∈ X) (hc : S.CapWish q) :
     | wall => simp at hj
     | jout c => simp at hj
     | jin c => exact H.side.opp_a M hq hw
+
+end
+
+section
+variable (M : Min (ν + 1) r S d k) (H : MinSide (ν + 1) r S d X x y κ)
+include M H
 
 open Classical in
 /-- **Lemma 6.5(a).** The number of vertices of `X` at `p`, plus 1 if `X` is a `Z`, plus

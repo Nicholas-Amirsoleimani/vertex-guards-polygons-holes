@@ -18,16 +18,16 @@ namespace Reg
 
 open Finset
 
-variable {D V : Type} [DecidableEq D] {r : Rule V} {S : Reg D V} {d c c' q x y w : D} {k : ℕ}
+variable {D V : Type} [DecidableEq D] {r : Rule V} {S : Reg D V} {d c c' q x y w : D} {k ν : ℕ}
   {X : Finset D} {u v p : V} {κ : Gate D} {A : Finset V} {j : ℕ}
 
 /-! ## There is no critical pair in an outer fragment -/
 
-theorem MinSide.outer_flag (M : Min r S d k) (h : MinSide r S d X x y κ)
+theorem MinSide.outer_flag (M : Min (ν + 1) r S d k) (h : MinSide (ν + 1) r S d X x y κ)
     (ho : ¬ S.Inn X (S.org x)) (f : S.FFlag d c ∨ S.DFlag d c) (h1 : c ∈ X) : S.nb c ∉ X :=
   fun h2 => ho (h.flag_inside M f h1 h2).1
 
-theorem MinSide.outer_flag' (M : Min r S d k) (h : MinSide r S d X x y κ)
+theorem MinSide.outer_flag' (M : Min (ν + 1) r S d k) (h : MinSide (ν + 1) r S d X x y κ)
     (ho : ¬ S.Inn X (S.org x)) (f : S.mir.FFlag d c ∨ S.mir.DFlag d c) (h1 : c ∈ X) :
     S.ob c ∉ X := by
   intro h2
@@ -35,7 +35,7 @@ theorem MinSide.outer_flag' (M : Min r S d k) (h : MinSide r S d X x y κ)
   exact ho (h.jin_in M (by rw [e, Gate.jins_jin]))
 
 /-- the sum of the charges of an outer fragment is 4 + λ(X) -/
-theorem MinSide.sum_outer (M : Min r S d k) (h : MinSide r S d X x y κ)
+theorem MinSide.sum_outer (M : Min (ν + 1) r S d k) (h : MinSide (ν + 1) r S d X x y κ)
     (ho : ¬ S.Inn X (S.org x)) : ∑ v ∈ S.nms X, S.net X v = 4 + S.lam X := by
   classical
   have hg := M.glued
@@ -66,12 +66,12 @@ theorem MinSide.sum_outer (M : Min r S d k) (h : MinSide r S d X x y κ)
 
 /-- the link `x` of `X` at `p` is not the side `pv c` of a plain triangle of `X`, because `p` would be its
 apex -/
-theorem Side.post_x (M : Min r S d k) (H : S.Side d X x y κ) (hc : c ∈ X) (hw : S.Post c) :
+theorem Side.post_x (M : Min ν r S d k) (H : S.Side d X x y κ) (hc : c ∈ X) (hw : S.Post c) :
     S.pv c ≠ x := by
   intro e
   exact H.quiet c hc hw (by rw [e])
 
-theorem Side.post_y (M : Min r S d k) (H : S.Side d X x y κ) (hc : c ∈ X) (hw : S.Post c) :
+theorem Side.post_y (M : Min ν r S d k) (H : S.Side d X x y κ) (hc : c ∈ X) (hw : S.Post c) :
     S.nx c ≠ y := by
   intro e
   refine H.quiet c hc hw ?_
@@ -79,13 +79,13 @@ theorem Side.post_y (M : Min r S d k) (H : S.Side d X x y κ) (hc : c ∈ X) (hw
   rfl
 
 /-- the triangle behind `x` is not a junction -/
-theorem Side.behind_x (M : Min r S d k) (H : S.Side d X x y κ) : ¬ S.Jn (S.lk x) :=
+theorem Side.behind_x (M : Min ν r S d k) (H : S.Side d X x y κ) : ¬ S.Jn (S.lk x) :=
   fun h1 => h1.no_wall Reg.pv_mem_tri H.gx.1.1
 
 /-- Let `X` be an A, and let `t` and `J` be the triangles of the reflex pair that defines it. A plain triangle
 whose side `pv c'` is the link `y` of `X` does not form a reflex pair with `J`. For the third neighbor of `J`
 would then be a junction by Lemma 5.8, but it is `t` -/
-theorem Side.jout_not (M : Min r S d k) (H : S.Side d X x y (.jout c)) (e : S.pv c' = y)
+theorem Side.jout_not (M : Min (ν + 1) r S d k) (H : S.Side d X x y (.jout c)) (e : S.pv c' = y)
     (hc : c' ∈ S.A) : ¬ S.DFlag d c' := by
   intro f
   have hg := M.glued
@@ -101,7 +101,7 @@ theorem Side.jout_not (M : Min r S d k) (H : S.Side d X x y (.jout c)) (e : S.pv
   exact Reg.mem_tri_self
 
 /-- **case (iii) of Lemma 7.4 does not occur in an outer fragment**, in neither orientation -/
-theorem MinSide.unc_outer (M : Min r S d k) (h : MinSide r S d X x y κ) (hκ : κ.jins = 0)
+theorem MinSide.unc_outer (M : Min (ν + 1) r S d k) (h : MinSide (ν + 1) r S d X x y κ) (hκ : κ.jins = 0)
     (ho : ¬ S.Inn X (S.org x)) (v : V) : ¬ S.Unc d X v ∧ ¬ S.mir.Unc d X v := by
   have hg := M.glued
   have H := h.side
@@ -129,7 +129,7 @@ theorem MinSide.unc_outer (M : Min r S d k) (h : MinSide r S d X x y κ) (hκ : 
 /-! ## The copies of `p` -/
 
 /-- a plain triangle of `X` with the vertex `p` has its wall at `p`, because `p` is not its apex -/
-theorem Side.at_p_cases (M : Min r S d k) (H : S.Side d X x y κ) (hq : q ∈ X) (hl : S.Link q)
+theorem Side.at_p_cases (M : Min ν r S d k) (H : S.Side d X x y κ) (hq : q ∈ X) (hl : S.Link q)
     (hw : S.HasWT q) (he : S.org q = S.org x ∨ S.dst q = S.org x) :
     (S.Post (S.nx q) ∧ S.org (S.nx q) = S.org x) ∨
       (S.Post (S.pv q) ∧ S.dst (S.pv q) = S.org x) := by
@@ -151,7 +151,7 @@ theorem Side.at_p_cases (M : Min r S d k) (H : S.Side d X x y κ) (hq : q ∈ X)
 
 /-- **Equation (8.1)**: the two copies of `p` have together a charge of at least 2 + λ(X); and
 λ(X) ≤ 2 -/
-theorem MinSide.net_outer (M : Min r S d k) (h : MinSide r S d X x y κ)
+theorem MinSide.net_outer (M : Min (ν + 1) r S d k) (h : MinSide (ν + 1) r S d X x y κ)
     (ho : ¬ S.Inn X (S.org x)) :
     2 + (S.lam X : ℤ) ≤ S.net X (S.org x) ∧ S.lam X ≤ 2 := by
   classical

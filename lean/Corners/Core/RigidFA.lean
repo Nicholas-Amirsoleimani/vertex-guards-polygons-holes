@@ -26,13 +26,13 @@ namespace Reg
 
 open Finset
 
-variable {D V : Type} [DecidableEq D] {r : Rule V} {S : Reg D V} {d c c' s x y w : D} {k : ℕ}
+variable {D V : Type} [DecidableEq D] {r : Rule V} {S : Reg D V} {d c c' s x y w : D} {k ν : ℕ}
   {X : Finset D} {p v u : V}
 
 /-! ## 1. One vertex -/
 
 /-- the charge of an exceptional vertex is at least `2 - U` -/
-theorem MinS.idle_net (M : Min r S d k) (h : MinS r S d X p 0) (hv : v ∈ S.nms X) (hp : v ≠ p)
+theorem MinS.idle_net (M : Min ν r S d k) (h : MinS ν r S d X p 0) (hv : v ∈ S.nms X) (hp : v ≠ p)
     (ht : S.Idle v) : 2 - (S.U X v : ℤ) ≤ S.net X v := by
   classical
   have hX := h.ts M
@@ -48,7 +48,7 @@ theorem MinS.idle_net (M : Min r S d k) (h : MinS r S d X p 0) (hv : v ∈ S.nms
   omega
 
 /-- if a link inside `X` is reflex at a vertex, this vertex is not convex in `X` -/
-theorem Min.idle_tot (M : Min r S d k) (hX : S.TSet X) (h1 : s ∈ X) (h2 : S.lk s ∈ X)
+theorem Min.idle_tot (M : Min ν r S d k) (hX : S.TSet X) (h1 : s ∈ X) (h2 : S.lk s ∈ X)
     (hm : S.Mk s) : ¬ (S.res X).tot (S.org s) < 1 := by
   classical
   obtain ⟨ln, o, hP⟩ := M.ok
@@ -70,7 +70,7 @@ theorem Min.idle_tot (M : Min r S d k) (hX : S.TSet X) (h1 : s ∈ X) (h2 : S.lk
 
 /-- a pair that counts in `U` at an exceptional vertex: the wall of its plain triangle ends or starts at this
 vertex -/
-theorem Min.idle_pair (M : Min r S d k) (ht : S.Idle v) (hx : x ∈ S.A) (hw : S.HasWT x)
+theorem Min.idle_pair (M : Min ν r S d k) (ht : S.Idle v) (hx : x ∈ S.A) (hw : S.HasWT x)
     (hm : (S.Mk x ∧ S.org x = v) ∨ (S.Mk (S.lk x) ∧ S.dst x = v)) :
     (S.Mk x ∧ S.org x = v ∧ S.Wall (S.pv x)) ∨
       (S.Mk (S.lk x) ∧ S.dst x = v ∧ S.Wall (S.nx x)) := by
@@ -97,7 +97,7 @@ theorem Min.idle_pair (M : Min r S d k) (ht : S.Idle v) (hx : x ∈ S.A) (hw : S
 /-- **Equation (9.4) for one pair**: if two neighbors in the fan of an exceptional vertex are
 junctions, the fan has at least four triangles, so its first and its last link are not both reflex there, and
 `U ≤ 1` -/
-theorem Min.idle_row_one (M : Min r S d k) (hX : S.TSet X) (ht : S.Idle v) (hy : y ∈ S.A)
+theorem Min.idle_row_one (M : Min ν r S d k) (hX : S.TSet X) (ht : S.Idle v) (hy : y ∈ S.A)
     (e : S.org y = v) (j1 : S.Jn y) (j2 : S.Jn (S.lk (S.pv y))) : S.U X v ≤ 1 := by
   classical
   have hg := M.glued
@@ -150,7 +150,7 @@ def JMk (S : Reg D V) (X : Finset D) (v : V) (s : D) : Prop :=
 /-- **Equation (9.4) for reflex pairs.** Links between two junctions that are reflex at `v`
 contribute nothing to `U`. Another link that is reflex at `v` is a side of a triangle at such a link, so it
 contributes at most 1. And at most two links are reflex at `v` -/
-theorem Min.idle_two (M : Min r S d k) (hX : S.TSet X) {F : Finset D} (hF : ∀ s ∈ F, S.JMk X v s)
+theorem Min.idle_two (M : Min ν r S d k) (hX : S.TSet X) {F : Finset D} (hF : ∀ s ∈ F, S.JMk X v s)
     (hne : F.Nonempty) : S.U X v + F.card ≤ 2 := by
   classical
   have hg := M.glued
@@ -207,14 +207,14 @@ theorem Min.idle_two (M : Min r S d k) (hX : S.TSet X) {F : Finset D} (hF : ∀ 
 /-! ## 2. The sums -/
 
 /-- the charge of the vertices other than `p` and `v`, and that of `v`, are together 2 + φ(X) + r(X) -/
-theorem MinS.rest_sum (M : Min r S d k) (h : MinS r S d X p 0) (hi : S.Inn X p)
+theorem MinS.rest_sum (M : Min (ν + 1) r S d k) (h : MinS (ν + 1) r S d X p 0) (hi : S.Inn X p)
     (hv : v ∈ S.nms X) (hp : v ≠ p) [DecidableEq V] :
     ∑ w ∈ (S.nms X).erase p \ {v}, S.net X w + S.net X v = 2 + S.phi X + S.DD X := by
   rw [← h.sum_rest M hi, ← sum_sdiff (singleton_subset_iff.2 (mem_erase.2 ⟨hp, hv⟩)), sum_singleton]
 
 /-- if `v` is not convex, two convex vertices are neither `p` nor `v`, so the vertices other than `p` and `v`
 have together a charge of at least 2 -/
-theorem MinS.rest_two (M : Min r S d k) (h : MinS r S d X p 0) (hi : S.Inn X p)
+theorem MinS.rest_two (M : Min (ν + 1) r S d k) (h : MinS (ν + 1) r S d X p 0) (hi : S.Inn X p)
     (hv : ¬ (S.res X).tot v < 1) [DecidableEq V] :
     2 ≤ ∑ w ∈ (S.nms X).erase p \ {v}, S.net X w := by
   have hX := h.ts M
@@ -242,7 +242,7 @@ theorem MinS.rest_two (M : Min r S d k) (h : MinS r S d X p 0) (hi : S.Inn X p)
 
 open Classical in
 /-- **The end of both cases** of Lemma 9.7: `MinS.rigid_last` with `F = {y₀}` -/
-theorem MinS.idle_finish (M : Min r S d k) (h : MinS r S d X p 0) (hi : S.Inn X p) (ht : S.Idle v)
+theorem MinS.idle_finish (M : Min (ν + 1) r S d k) (h : MinS (ν + 1) r S d X p 0) (hi : S.Inn X p) (ht : S.Idle v)
     (hv : ¬ (S.res X).tot v < 1) (hu : ∀ v, ¬ S.Unc d X v ∧ ¬ S.mir.Unc d X v)
     (hs : ∑ w ∈ (S.nms X).erase p \ {v}, S.net X w ≤ 2)
     (hg : ∀ x, S.GateD X p x → S.org x = v → S.GateOK X x) : S.IsRigid X p := by

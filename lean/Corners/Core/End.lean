@@ -6,16 +6,30 @@ public import Corners.Core.Cap
 
 /-! # The end of the proof
 
-Section 11 and Theorem 2.8 (`K : KStatement`). Let `M : Min r S d k` be a smallest
-counterexample.
+Section 11 and Theorem 2.8 (`K : KStatement`).
 
-1. There is no smallest nontrivial fragment (`MinSide.false`). So every fragment without the root `d` is
-  trivial (`Min.sides_cap`); this is Proposition 6.2.
+**The structure theorem** (`round`). Let `S` be a complex with exact names and the weight `3 k + 2`. Then one of three
+things is true (`Big d X`: `X` is a nontrivial fragment of `S` or of its mirror image, `Swap`: it can be replaced):
+
+* after at most two flips a reduction applies;
+* after at most two flips there is a nontrivial fragment that is smaller than all of `S`;
+* a smallest nontrivial fragment of `S` can be replaced.
+
+The second case occurs less than `S.A.card` times in a row. For the proof let no reduction apply after at most two flips
+(`M : Min 2 r S d k`), and suppose that there is no nontrivial fragment after at most two flips.
+
+1. So every fragment without the root `d` is trivial, in all complexes that are reached (`Caps`); this is
+  Proposition 6.2.
 2. So every loaded triangle is a fragment M_j of a hub, and every vertex is the apex of a plain triangle or
   the end of a loaded wall (`Min.no_free`, Lemma 11.1).
 3. So there is no critical pair in `S` (`Min.no_fflag` and `Min.no_dflag`, Lemma 11.2).
 4. So the sum of the charges of `S` is at most 2 (`Min.phi_DD_le`). But `S` has three convex vertices, and
-  each of them has a charge of at least 1 (`Min.false`). -/
+  each of them has a charge of at least 1 (`Min.false`).
+
+So there are nontrivial fragments, and a smallest one can be replaced (`MinSide.swap`).
+
+**The theorem.** The steps are right (`Red.solve`, `Swap.solve`) and make the complex smaller. So there are
+answers for all complexes, by induction on the number of triangles (`answers`), and `K` follows. -/
 
 @[expose] public section
 
@@ -31,30 +45,44 @@ theorem nxt_self {I : Finset ℕ} {i : ℕ} (h : Nxt I i i) : ∀ l ∈ I, l = i
 
 namespace Reg
 
-variable {D V : Type} [DecidableEq D] {r : Rule V} {S : Reg D V} {d c x y : D} {k : ℕ}
+variable {D V : Type} [DecidableEq D] {r : Rule V} {S : Reg D V} {d c x y : D} {k ν : ℕ}
   {X : Finset D} {κ : Gate D}
 
 /-! ## 1. Every fragment without `d` is trivial -/
 
-/-- **There is no smallest nontrivial fragment**: it is not a Z and it is inner, by Section 8;
-so it is rigid by Proposition 9.2, and this contradicts `MinSide.cap_false` -/
-theorem MinSide.false (h : MinSide r S d X x y κ) (M : Min r S d k) : False := by
+/-- **A smallest nontrivial fragment can be replaced**: it is not a Z and it is inner, by Section 8;
+so it is rigid by Proposition 9.2 -/
+theorem MinSide.swap (h : MinSide (ν + 2) r S d X x y κ) (M : Min (ν + 2) r S d k) : S.Swap d X x y := by
   have hκ := h.not_jin M
   have hi := h.inner M hκ
   have h0 := h.minS
   rw [hκ] at h0
   obtain ⟨c₁, c₂, hr⟩ := h0.rigid M hi
-  exact h.cap_false M hκ hi hr
+  exact ⟨κ, c₁, c₂, h.side, hκ, h.big, hi, hr⟩
 
-/-- **Proposition 6.2**: every fragment that does not contain `d` is a single triangle -/
-theorem Min.sides_cap (M : Min r S d k) (h : S.Side d X x y κ) : X.card = 3 :=
-  M.all_caps (fun _ _ _ _ _ _ M' h' => h'.false M') (Or.inl .refl) h
+/-- every fragment that does not contain `d` is a single triangle, in all complexes that are reached from `S` or from
+its mirror image by at most `ν` flips -/
+def Caps (ν : ℕ) (r : Rule V) (S : Reg D V) (d : D) : Prop :=
+  ∀ (T : Reg D V) (X : Finset D) (x y : D) (κ : Gate D), ReachN r d S ν T ∨ ReachN r.mir d S.mir ν T →
+    T.Side d X x y κ → X.card = 3
+
+theorem Caps.here (h : Caps ν r S d) (H : S.Side d X x y κ) : X.card = 3 := h _ _ _ _ _ (Or.inl (.refl ν)) H
+
+theorem Caps.reach1 {T : Reg D V} (h : Caps (ν + 1) r S d) (M : Min (ν + 1) r S d k) (hT : ReachN r d S 1 T) :
+    Caps ν r T d := by
+  obtain ⟨ln, o, hP⟩ := M.ok
+  exact fun U X x y κ hU => h U X x y κ (hU.imp hT.cons (hT.mir hP M.no_am).cons)
+
+theorem Caps.mir (h : Caps ν r S d) : Caps ν r.mir S.mir d := by
+  intro U X x y κ hU
+  rw [Rule.mir_mir, mir_mir] at hU
+  exact h U X x y κ hU.symm
 
 /-! ## 2. No exceptions -/
 
 /-- the fragments M_j of a hub `z` are trivial; they lie between two consecutive plain triangles with the apex
 `z` in the fan of `z`. For the fragment Q is not trivial, so it contains `d`, and the others do not -/
-theorem Min.inner_caps (M : Min r S d k) (z : V) (m : ℕ) (ρ : ℕ → D) (i j : ℕ) (R : S.Row z m ρ)
+theorem Min.inner_caps (M : Min ν r S d k) (hK : Caps ν r S d) (z : V) (m : ℕ) (ρ : ℕ → D) (i j : ℕ) (R : S.Row z m ρ)
     (hv : 2 ≤ S.v0 z) (hn : Nxt (S.pst m ρ) i j) (hij : i < j) :
     (S.lobe ρ (S.pst m ρ) ∅ (ρ (i + 1))).card = 3 := by
   have C := R.cut M
@@ -65,32 +93,32 @@ theorem Min.inner_caps (M : Min r S d k) (z : V) (m : ℕ) (ρ : ℕ → D) (i j
   have h1 : d ∈ S.lobe ρ (S.pst m ρ) ∅ (ρ (a + 1)) := by
     by_contra hd
     have H := Side.of_chain M R hv hb hd
-    have h2 := (H.cap M (M.sides_cap H)).2.2.2.2.1
+    have h2 := (H.cap M (hK.here H)).2.2.2.2.1
     rw [R.org_eq (W.nb a ha).2.1] at h2
     have h3 := (W.inn_iff M C hb).1 h2
     omega
-  refine M.sides_cap (Side.of_chain M R hv hn fun hd => ?_)
+  refine hK.here (Side.of_chain M R hv hn fun hd => ?_)
   have h3 := W.eq_of_mem M C hn.1 ha hd h1
   have h4 := hm j hn.2.1
   omega
 
 /-- **Lemma 11.1**: every loaded wall belongs to a trivial fragment M_j of a hub, and every
 vertex is the apex of a plain triangle or the end of a loaded wall -/
-theorem Min.no_free (M : Min r S d k) :
+theorem Min.no_free (M : Min (ν + 1) r S d k) (hK : Caps (ν + 1) r S d) :
     (∀ q ∈ S.A, 0 < S.dm q → S.CapWish q) ∧ ∀ x ∈ S.A, ¬ S.Idle (S.org x) :=
-  M.first_count_all fun z m ρ i j R hv hn hij => M.inner_caps z m ρ i j R hv hn hij
+  M.first_count_all fun z m ρ i j R hv hn hij => M.inner_caps hK z m ρ i j R hv hn hij
 
 /-! ## 3. No critical pairs -/
 
 /-- the target of a critical pair is the apex of a plain triangle -/
-theorem Min.target_pos (M : Min r S d k) (f : S.FFlag d c ∨ S.DFlag d c) :
+theorem Min.target_pos (M : Min (ν + 1) r S d k) (hK : Caps (ν + 1) r S d) (f : S.FFlag d c ∨ S.DFlag d c) :
     1 ≤ S.v0 (S.target c) := by
   by_contra h0
   have hw := (M.flag_jn f).1
-  exact M.no_free.2 _ (M.glued.pvA (hw.nbA M)) (M.target_idle f (by omega))
+  exact (M.no_free hK).2 _ (M.glued.pvA (hw.nbA M)) (M.target_idle f (by omega))
 
 /-- the wall `frt c` of the triangle beside the junction `J` is not loaded; Lemma 11.1 -/
-theorem Min.frt_no_wish (M : Min r S d k) (hc : S.WT c) (hj : S.Jn (S.nb c)) :
+theorem Min.frt_no_wish (M : Min (ν + 1) r S d k) (hK : Caps (ν + 1) r S d) (hc : S.WT c) (hj : S.Jn (S.nb c)) :
     ¬ 0 < S.dm (S.frt c) := by
   intro hw
   have h := M.glued
@@ -100,19 +128,20 @@ theorem Min.frt_no_wish (M : Min r S d k) (hc : S.WT c) (hj : S.Jn (S.nb c)) :
   have e2 : S.nx (S.lk (S.nx (S.frt c))) = S.nb c := by
     rw [e1, h.lk2 _ l1.1, h.nx_pv hbA]
   have hf : S.frt c ∈ S.A := h.pvA l1.2.1
-  have h1 := (M.no_free.1 _ hf hw).2.1
+  have h1 := ((M.no_free hK).1 _ hf hw).2.1
   rw [e2] at h1
   exact h1.1.1.2 (hj _ mem_tri_self)
 
 /-- **Lemma 11.2 for flippable pairs.** After the flip the target is a hub. The fragment on the
 side of the new junction is not trivial, so it contains `d`. So the fragment on the other side is trivial, and
 its loaded wall is `frt c`, a contradiction -/
-theorem Min.no_fflag (M : Min r S d k) (f : S.FFlag d c) : False := by
+theorem Min.no_fflag (M : Min (ν + 1) r S d k) (hK : Caps (ν + 1) r S d) (f : S.FFlag d c) : False := by
   have M' := f.min M
+  have hK' := hK.reach1 M (f.reachN M)
   have ht := f.turned M
   have hdm : (S.flip r (S.pv c)).dm = S.dm := rfl
-  have hv := M.target_pos (Or.inl f)
-  generalize S.flip r (S.pv c) = T at M' ht hdm
+  have hv := M.target_pos hK (Or.inl f)
+  generalize S.flip r (S.pv c) = T at M' hK' ht hdm
   have h' := M'.glued
   have hcA : c ∈ T.A := ht.wt.1.1.1
   obtain ⟨m, ρ, R⟩ := M'.exists_row (h'.pvA hcA)
@@ -136,7 +165,7 @@ theorem Min.no_fflag (M : Min r S d k) (f : S.FFlag d c) : False := by
   have hd1 : d ∈ T.lobe ρ (T.pst m ρ) ∅ (ρ (i + 1)) := by
     by_contra hd
     have H := Side.of_chain M' R hv2 hn hd
-    have hw := (H.cap M' (M'.sides_cap H)).2.2.1
+    have hw := (H.cap M' (hK'.here H)).2.2.1
     rw [e1] at hw
     exact hw.2 (ht.jn _ nx_mem_tri)
   -- the fragment on the other side is trivial
@@ -152,7 +181,7 @@ theorem Min.no_fflag (M : Min r S d k) (f : S.FFlag d c) : False := by
   have hd2 : d ∉ T.lobe ρ (T.pst m ρ) ∅ (ρ (l + 1)) := fun hd =>
     hli (W.eq_of_mem M' C hl.1 hiI hd hd1)
   have H := Side.of_chain M' R hv2 hl hd2
-  obtain ⟨_, ey, _, hdm1, _, _⟩ := H.cap M' (M'.sides_cap H)
+  obtain ⟨_, ey, _, hdm1, _, _⟩ := H.cap M' (hK'.here H)
   -- its loaded wall is `frt c`
   have hs := R.step (i - 1) (by omega)
   have l1 : T.Link (T.pv (ρ (i - 1))) := hs.1
@@ -166,16 +195,16 @@ theorem Min.no_fflag (M : Min r S d k) (f : S.FFlag d c) : False := by
   have hxA : ρ (l + 1) ∈ T.A := H.ts.1 H.x_mem.1
   have e4 : S.frt c = T.nx (ρ (l + 1)) := by
     rw [← ht.frt, e3, ey, h'.pv_pv hxA]
-  refine M.frt_no_wish f.wt (f.jn M).1 ?_
+  refine M.frt_no_wish hK f.wt (f.jn M).1 ?_
   rw [← hdm, e4, hdm1]
   exact Nat.one_pos
 
 /-- **Lemma 11.2 for reflex pairs.** The fragment Z contains the junction `J`, so it is not
 trivial and contains `d`. So the fragment A is trivial, and its loaded wall is `frt c`, a contradiction -/
-theorem Min.no_dflag (M : Min r S d k) (f : S.DFlag d c) : False := by
+theorem Min.no_dflag (M : Min (ν + 1) r S d k) (hK : Caps (ν + 1) r S d) (f : S.DFlag d c) : False := by
   classical
   have h := M.glued
-  have hv := M.target_pos (Or.inr f)
+  have hv := M.target_pos hK (Or.inr f)
   have hbA := f.wt.nbA M
   obtain ⟨m, ρ, R⟩ := M.exists_row (h.pvA hbA)
   have R : S.Row (S.target c) m ρ := R
@@ -196,7 +225,7 @@ theorem Min.no_dflag (M : Min r S d k) (f : S.DFlag d c) : False := by
   have hd1 : d ∈ S.lobe ρ (insert j (S.pst m ρ)) (S.tri c) (ρ (j + 1)) := by
     by_contra hd
     have H := Side.of_flag_in M f R hj hjJ hn hl hd
-    have h1 := (H.cap M.mir (M.mir.sides_cap H)).2.2.2.2.2
+    have h1 := (H.cap M.mir (hK.mir.here H)).2.2.2.2.2
     rw [Gate.jins_jin] at h1
     omega
   -- `A` is trivial
@@ -205,12 +234,12 @@ theorem Min.no_dflag (M : Min r S d k) (f : S.DFlag d c) : False := by
   have hd2 : d ∉ S.lobe ρ (insert j (S.pst m ρ)) (S.tri c) (ρ (i + 1)) := fun hd =>
     hij (W.eq_of_mem M C hi.1 hjI hd hd1)
   have H := Side.of_flag_out M f R hj hjJ hi hij hd2
-  obtain ⟨_, ey, _, hdm1, _, _⟩ := H.cap M (M.sides_cap H)
+  obtain ⟨_, ey, _, hdm1, _, _⟩ := H.cap M (hK.here H)
   have hxA : ρ (i + 1) ∈ S.A := H.ts.1 H.x_mem.1
   have e4 : S.frt c = S.nx (ρ (i + 1)) := by
     show S.pv (S.lk (S.pv (S.nb c))) = _
     rw [ey, h.pv_pv hxA]
-  refine M.frt_no_wish f.wt f.jn ?_
+  refine M.frt_no_wish hK f.wt f.jn ?_
   rw [e4, hdm1]
   exact Nat.one_pos
 
@@ -219,7 +248,7 @@ theorem Min.no_dflag (M : Min r S d k) (f : S.DFlag d c) : False := by
 /-- **Without critical pairs, φ(S) + r(S) is at most 2**: only the triangle of `d` contributes. If it is not
 reflex, it contributes at most one for each of its two links; if it is reflex, at most one for each of its two
 neighbors -/
-theorem Min.phi_DD_le (M : Min r S d k) (h1 : ∀ c, ¬ S.FFlag d c ∧ ¬ S.mir.FFlag d c)
+theorem Min.phi_DD_le (M : Min ν r S d k) (h1 : ∀ c, ¬ S.FFlag d c ∧ ¬ S.mir.FFlag d c)
     (h2 : ∀ c, ¬ S.DFlag d c ∧ ¬ S.mir.DFlag d c) : S.phi S.A + S.DD S.A ≤ 2 := by
   classical
   have h := M.glued
@@ -325,9 +354,9 @@ theorem Min.phi_DD_le (M : Min r S d k) (h1 : ∀ c, ¬ S.FFlag d c ∧ ¬ S.mir
         exact ⟨a1, Or.inr a2⟩
     omega
 
-/-- **There is no smallest counterexample**: `S` has three convex vertices, each of them has a charge of at
+/-- **Some fragment is not trivial**: otherwise `S` has three convex vertices, each of them has a charge of at
 least 1, and no charge is negative; but the sum of all charges is at most 2 -/
-theorem Min.false (M : Min r S d k) : False := by
+theorem Min.false (M : Min (ν + 1) r S d k) (hK : Caps (ν + 1) r S d) : False := by
   classical
   have h := M.glued
   have hA := h.tset_A
@@ -350,8 +379,8 @@ theorem Min.false (M : Min r S d k) : False := by
     refine Finset.card_eq_zero.2 (Finset.eq_empty_of_forall_notMem fun x hx => ?_)
     obtain ⟨_, _, h2, h3⟩ := Finset.mem_filter.1 hx
     exact h3 h2.2.1
-  have h3 := M.phi_DD_le (fun c => ⟨fun f => M.no_fflag f, fun f => M.mir.no_fflag f⟩)
-    fun c => ⟨fun f => M.no_dflag f, fun f => M.mir.no_dflag f⟩
+  have h3 := M.phi_DD_le (fun c => ⟨fun f => M.no_fflag hK f, fun f => M.mir.no_fflag hK.mir f⟩)
+    fun c => ⟨fun f => M.no_dflag hK f, fun f => M.mir.no_dflag hK.mir f⟩
   have i1 : a ∉ ({b, c} : Finset V) := by
     rw [Finset.mem_insert, Finset.mem_singleton]
     rintro (e | e)
@@ -380,14 +409,141 @@ theorem Min.false (M : Min r S d k) : False := by
   push_cast at h6
   linarith
 
+/-- **There are nontrivial fragments, and a smallest one can be replaced**, or after at most two flips there is a
+smaller one -/
+theorem Min.round (M : Min 2 r S d k) :
+    (∃ T X, ReachN r d S 2 T ∧ T.Big d X ∧ ∀ X', S.Big d X' → X.card < X'.card) ∨
+      ∃ X x y, (S.Swap d X x y ∨ S.mir.Swap d X x y) ∧ ∀ X', S.Big d X' → X.card ≤ X'.card := by
+  classical
+  obtain ⟨ln, o, hP⟩ := M.ok
+  have hex : ∃ n T X, ReachN r d S 2 T ∧ T.Big d X ∧ X.card = n := by
+    by_contra h0
+    refine M.false fun T X x y κ hT H => ?_
+    by_contra hne
+    rcases hT with hT | hT
+    · exact h0 ⟨_, T, X, hT, ⟨hne, x, y, κ, Or.inl H⟩, rfl⟩
+    · exact h0 ⟨_, T.mir, X, hT.of_mir hP M.no_am, ⟨hne, x, y, κ, Or.inr (by rwa [mir_mir])⟩, rfl⟩
+  obtain ⟨T, X, hT, hX, e⟩ := Nat.find_spec hex
+  have least : ∀ U Y, ReachN r d S 2 U → U.Big d Y → X.card ≤ Y.card := fun U Y hU hY =>
+    e ▸ Nat.find_min' hex ⟨U, Y, hU, hY, rfl⟩
+  by_cases h1 : ∃ X', S.Big d X' ∧ X'.card ≤ X.card
+  · obtain ⟨X', ⟨hne, x, y, κ, H⟩, hle⟩ := h1
+    have key : ∀ U Y, ReachN r d S 2 U → U.Big d Y → X'.card ≤ Y.card := fun U Y hU hY => hle.trans (least U Y hU hY)
+    have key' : ∀ (U : Reg D V) (Y : Finset D) (x' y' : D) (κ' : Gate D),
+        ReachN r d S 2 U ∨ ReachN r.mir d S.mir 2 U → U.Side d Y x' y' κ' → Y.card < X'.card → Y.card = 3 := by
+      intro U Y x' y' κ' hU hs hc
+      by_contra h3
+      refine absurd hc (not_lt.2 ?_)
+      rcases hU with hU | hU
+      · exact key U Y hU ⟨h3, x', y', κ', Or.inl hs⟩
+      · exact key U.mir Y (hU.of_mir hP M.no_am) ⟨h3, x', y', κ', Or.inr (by rwa [mir_mir])⟩
+    refine Or.inr ⟨X', x, y, ?_, fun Y hY => key S Y (.refl 2) hY⟩
+    rcases H with H | H
+    · exact Or.inl (MinSide.swap (ν := 0) ⟨H, hne, key'⟩ M)
+    · refine Or.inr (MinSide.swap (ν := 0) (r := r.mir) ⟨H, hne, fun U Y x' y' κ' hU => key' U Y x' y' κ' ?_⟩ M.mir)
+      rw [Rule.mir_mir, mir_mir] at hU
+      exact hU.symm
+  · exact Or.inl ⟨T, X, hT, hX, fun X' hX' => not_le.1 fun h => h1 ⟨X', hX', h⟩⟩
+
+/-- **The structure theorem**, for every complex with exact names and the weight `3 k + 2`: a reduction applies after at
+most two flips, or there is a smaller nontrivial fragment after at most two flips, or a smallest nontrivial fragment can
+be replaced -/
+theorem round (r : Rule V) (hS : S.OK) (hE : S.Exact) (hd : d ∈ S.A) (hv : S.val6 = 18 * k + 6) :
+    (∃ T, ReachN r d S 2 T ∧ T.Red d k) ∨
+      (∃ T X, ReachN r d S 2 T ∧ T.Big d X ∧ ∀ X', S.Big d X' → X.card < X'.card) ∨
+      ∃ X x y, (S.Swap d X x y ∨ S.mir.Swap d X x y) ∧ ∀ X', S.Big d X' → X.card ≤ X'.card := by
+  by_cases h : ∃ T, ReachN r d S 2 T ∧ T.Red d k
+  · exact Or.inl h
+  · exact Or.inr (Min.of_far hS hE hd hv fun T h1 h2 => h ⟨T, h1, h2⟩).round
+
+/-! ## 5. All answers -/
+
+/-- the replacement in `S` or in its mirror image gives an answer for `S` -/
+theorem Min.swap_ans (M : Min ν r S d k) (h : S.Swap d X x y ∨ S.mir.Swap d X x y) (ih : Smaller D V S.A.card) :
+    ∃ G, S.Ans r d G := by
+  have M0 := M.mono (Nat.zero_le ν)
+  rcases h with h | h
+  · exact h.solve M0 ih
+  · obtain ⟨G, hG⟩ := h.solve M0.mir ih
+    exact ⟨G, hG.of_mir M.ok M.exact M.no_am M.hd⟩
+
+/-- **One round of the program**: answers for all smaller complexes give an answer for `S`, if there is one for the
+complexes after at most two flips that have a smaller nontrivial fragment -/
+theorem round_ans (hS : S.OK) (hE : S.Exact) (hd : d ∈ S.A) (hv : S.val6 = 18 * k + 6)
+    (ih : Smaller D V S.A.card) (hm : ∀ T X, ReachN r d S 2 T → T.Big d X → (∀ X', S.Big d X' → X.card < X'.card) →
+      ∃ G, T.Ans r d G) : ∃ G, S.Ans r d G := by
+  by_cases h : ∃ T, ReachN r d S 2 T ∧ T.Red d k
+  · obtain ⟨T, h1, h2⟩ := h
+    have h1 := h1.reach
+    obtain ⟨G, hG⟩ := h2.solve (r := r) (h1.ok hS) (h1.exact hS hE) (by rwa [h1.A]) (h1.val6.trans hv) (by rwa [h1.A])
+    exact ⟨G, hG.of_reach hS hE h1⟩
+  · have M : Min 2 r S d k := .of_far hS hE hd hv fun T h1 h2 => h ⟨T, h1, h2⟩
+    rcases M.round with ⟨T, X, h1, h2, h3⟩ | ⟨X, x, y, h1, -⟩
+    · obtain ⟨G, hG⟩ := hm T X h1 h2 h3
+      exact ⟨G, hG.of_reach hS hE h1.reach⟩
+    · exact M.swap_ans h1 ih
+
+/-- the rounds come to an end, since the smallest nontrivial fragment gets smaller -/
+theorem rounds_ans (n : ℕ) : ∀ {S : Reg D V}, S.OK → S.Exact → d ∈ S.A → S.val6 = 18 * k + 6 → Smaller D V S.A.card →
+    (∃ X, S.Big d X ∧ X.card ≤ n) → ∃ G, S.Ans r d G := by
+  induction n with
+  | zero =>
+    rintro S hS hE hd hv ih ⟨X, h1, h2⟩
+    exact round_ans hS hE hd hv ih fun T Y _ _ h => absurd (h X h1) (by omega)
+  | succ n hn =>
+    rintro S hS hE hd hv ih ⟨X, h1, h2⟩
+    refine round_ans hS hE hd hv ih fun T Y h3 h4 h => ?_
+    have h3 := h3.reach
+    refine hn (h3.ok hS) (h3.exact hS hE) (by rwa [h3.A]) (h3.val6.trans hv) (by rwa [h3.A]) ⟨Y, h4, ?_⟩
+    have := h X h1
+    omega
+
+/-- answers for all smaller complexes give an answer for `S` -/
+theorem full_ans (hS : S.OK) (hE : S.Exact) (hd : d ∈ S.A) (hv : S.val6 = 18 * k + 6) (ih : Smaller D V S.A.card) :
+    ∃ G, S.Ans r d G := by
+  refine round_ans hS hE hd hv ih fun T X h1 h2 _ => ?_
+  have h1 := h1.reach
+  exact rounds_ans X.card (h1.ok hS) (h1.exact hS hE) (by rwa [h1.A]) (h1.val6.trans hv) (by rwa [h1.A]) ⟨X, h2, le_rfl⟩
+
+/-- the same for every weight: at most two demands on one wall are added first -/
+theorem fill_ans (hS : S.OK) (hE : S.Exact) (hd : d ∈ S.A) (ih : Smaller D V S.A.card) : ∃ G, S.Ans r d G := by
+  obtain ⟨ln, o, hP⟩ := id hS
+  obtain ⟨w, hw, -⟩ := hP.name_has_wall hd
+  obtain ⟨b, hb⟩ := hS.glued.six_dvd
+  obtain ⟨m, k, hm, hk⟩ : ∃ m k, m ≤ 2 ∧ S.val6 + 6 * m = 18 * k + 6 := by
+    rcases (by omega : b % 3 = 0 ∨ b % 3 = 1 ∨ b % 3 = 2) with h | h | h
+    · exact ⟨1, b / 3, by omega, by omega⟩
+    · exact ⟨0, b / 3, by omega, by omega⟩
+    · exact ⟨2, b / 3 + 1, by omega, by omega⟩
+  have hv : (S.more (wishAt w m) fun _ => 0).val6 = 18 * k + 6 := (val6_wish hw.1).trans hk
+  obtain ⟨G, hG⟩ := full_ans (r := r) (S := S.more (wishAt w m) fun _ => 0)
+    ⟨ln, o, hP.more (fun z _ h => by rw [wishAt_eq h]; exact hw.2) fun _ _ h => absurd h (Nat.lt_irrefl 0)⟩
+    hE hd hv ih
+  exact ⟨G, hG.less (by rw [wishAt_sum hw.1]; exact hm) hv⟩
+
+/-- **There are answers for all complexes** -/
+theorem answers (n : ℕ) : ∀ (V : Type), Smaller D V n := by
+  induction n with
+  | zero => exact fun V r P _ h => absurd h (Nat.not_lt_zero _)
+  | succ n ih =>
+    intro V r P hP hc e he
+    classical
+    obtain ⟨S, hS, hE, hA, -, hq⟩ := hP.names
+    obtain ⟨G, hG⟩ := fill_ans (r := r.comap P.org) (d := e) hS hE (by rwa [hA]) fun r' P' h1 h2 =>
+      ih D r' P' h1 (by rw [hA] at h2; omega)
+    refine ⟨G.image P.org, ?_⟩
+    have h1 := hG.push
+    rwa [hq] at h1
+
 end Reg
 
 /-- **Theorem 2.8**: for every complex `S`, every rule for the flips, and every root `d`,
 allowed flips lead to a complex with a good set of at most `k` vertices, if the weight of `S` is at most
 `3 k + 2` -/
 theorem K : KStatement := by
-  by_contra hK
-  obtain ⟨D, V, _, r, S, d, k, M⟩ := Reg.exists_min hK
-  exact M.false
+  intro D V _ r S hS d hd k hk
+  obtain ⟨G, hG⟩ := Reg.answers (S.A.card + 1) V r S hS (Nat.lt_succ_self _) d hd
+  obtain ⟨T, h1, h2⟩ := hG.got
+  exact ⟨T, h1, G, hG.card_le hk, h2⟩
 
 end Corners

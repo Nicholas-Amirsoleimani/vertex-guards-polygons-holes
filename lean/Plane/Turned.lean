@@ -311,39 +311,51 @@ theorem loops0_tr (hd : ∀ i j, i ≠ j → Disjoint (C i).carrier (C j).carrie
     obtain ⟨v, hv⟩ := Set.mem_iUnion.1 hi
     exact ⟨⟨i, v⟩, hv⟩
 
+/-- a directed edge ends on the polygon on which it starts -/
+theorem turn_fst (hd : ∀ i j, i ≠ j → Disjoint (C i).carrier (C j).carrier) (s : Cor C → Bool)
+    (hs : ∀ v, s ((loops0 hd).σ v) = s v) (v : Cor C) : (((loops0 hd).turn s hs).σ v).1 = v.1 := by
+  obtain ⟨i, v⟩ := v
+  rw [Loops.turn_σ]
+  split_ifs <;> rfl
+
+/-- two corners with the same number of the polygon are on the same polygon -/
+theorem loops0_same (hd : ∀ i j, i ≠ j → Disjoint (C i).carrier (C j).carrier) :
+    (loops0 hd).Same fun u v => u.1 = v.1 := by
+  intro α g h1
+  have h2 : ∀ i (n : ℕ) (v : ZMod (C i).N), g ⟨i, v + n⟩ = g ⟨i, v⟩ := by
+    intro i n v
+    induction n with
+    | zero => simp
+    | succ n ih =>
+      rw [← ih, ← h1 ⟨i, v + n⟩]
+      congr 1
+      change _ = (⟨i, v + n + 1⟩ : Cor C)
+      rw [Nat.cast_succ, add_assoc]
+  rintro ⟨i, u⟩ ⟨j, v⟩ e
+  change i = j at e
+  subst e
+  have := h2 i (v - u).val u
+  rw [ZMod.natCast_zmod_val, add_sub_cancel] at this
+  exact this.symm
+
+theorem Loops.turn_same {V : Type*} (O : Loops V) (s : V → Bool) (hs : ∀ v, s (O.σ v) = s v)
+    {i : V → V → Prop} (hi : O.Same i) : (O.turn s hs).Same i := by
+  intro α g hg
+  refine hi g fun v => ?_
+  cases h2 : s v
+  · have := hg (O.σ v)
+    rw [Loops.turn_σ, hs, h2] at this
+    simpa using this.symm
+  · have := hg v
+    rw [Loops.turn_σ, h2] at this
+    simpa using this
+
 /-- **The polygons that bound a region, directed so that the region lies on the left** -/
 theorem IsRegion.loops {P : Set Pt} (hR : IsRegion C P) : ∃ O : Loops (Cor C), O.p = pt C ∧
     (∀ v, (O.σ v).1 = v.1) ∧ O.Same (fun u v => u.1 = v.1) ∧ O.tr = frontier P ∧ O.LeftOf P := by
   have hf : frontier P = (loops0 hR.disjoint).tr := by rw [loops0_tr, hR.boundary]
   obtain ⟨s, hs, hl⟩ := (loops0 hR.disjoint).exists_turn hR.regular hf
-  refine ⟨(loops0 hR.disjoint).turn s hs, rfl, ?_, ?_, by rw [Loops.turn_tr, hf], hl⟩
-  · rintro ⟨i, v⟩
-    rw [Loops.turn_σ]
-    split_ifs <;> rfl
-  · intro α g hg
-    have h1 : ∀ v, g ((loops0 hR.disjoint).σ v) = g v := by
-      intro v
-      cases h2 : s v
-      · have := hg ((loops0 hR.disjoint).σ v)
-        rw [Loops.turn_σ, hs, h2] at this
-        simpa using this.symm
-      · have := hg v
-        rw [Loops.turn_σ, h2] at this
-        simpa using this
-    have h2 : ∀ i (n : ℕ) (v : ZMod (C i).N), g ⟨i, v + n⟩ = g ⟨i, v⟩ := by
-      intro i n v
-      induction n with
-      | zero => simp
-      | succ n ih =>
-        rw [← ih, ← h1 ⟨i, v + n⟩]
-        congr 1
-        change _ = (⟨i, v + n + 1⟩ : Cor C)
-        rw [Nat.cast_succ, add_assoc]
-    rintro ⟨i, u⟩ ⟨j, v⟩ e
-    change i = j at e
-    subst e
-    have := h2 i (v - u).val u
-    rw [ZMod.natCast_zmod_val, add_sub_cancel] at this
-    exact this.symm
+  exact ⟨(loops0 hR.disjoint).turn s hs, rfl, turn_fst _ s hs,
+    Loops.turn_same _ s hs (loops0_same _), by rw [Loops.turn_tr, hf], hl⟩
 
 end Corners

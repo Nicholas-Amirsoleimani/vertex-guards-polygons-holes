@@ -16,12 +16,12 @@ namespace Reg
 
 open Finset
 
-variable {D V : Type} [DecidableEq D] {S T : Reg D V} {r : Rule V} {d c : D} {k : ℕ} {x y q : D}
+variable {D V : Type} [DecidableEq D] {S T : Reg D V} {r : Rule V} {d c : D} {k ν : ℕ} {x y q : D}
   {z u : V} {m : ℕ} {ρ : ℕ → D} {I : Finset ℕ} {t K X : Finset D} {i j l : ℕ} {G : Finset V}
   {κ : Gate D}
 
 /-- **A connected set that contains none of the triangles taken out lies in one component.** -/
-theorem Windows.in_one (M : Min r S d k) (C : S.Cut z m ρ I t) (W : S.Windows m ρ I t)
+theorem Windows.in_one (M : Min ν r S d k) (C : S.Cut z m ρ I t) (W : S.Windows m ρ I t)
     (hK : S.TSet K) (hc : (S.res K).Conn) (hw : K ⊆ S.wind ρ I t) (hd : q ∈ K) :
     ∃ i ∈ I, K ⊆ S.lobe ρ I t (ρ (i + 1)) := by
   obtain ⟨i, hi, h1⟩ := W.all q (hw hd)
@@ -37,7 +37,7 @@ theorem Windows.in_one (M : Min r S d k) (C : S.Cut z m ρ I t) (W : S.Windows m
 
 /-- if the rest of a fragment contains none of the triangles taken out, all components but one lie
 in the fragment -/
-theorem Side.all_but_one (M : Min r S d k) (H : S.Side d X x y κ) (C : S.Cut z m ρ I t)
+theorem Side.all_but_one (M : Min ν r S d k) (H : S.Side d X x y κ) (C : S.Cut z m ρ I t)
     (W : S.Windows m ρ I t) (hw : ∀ q ∈ S.A, q ∉ X → q ∈ S.wind ρ I t) :
     ∃ i ∈ I, ∀ j ∈ I, j ≠ i → S.lobe ρ I t (ρ (j + 1)) ⊆ X := by
   obtain ⟨i, hi, h1⟩ := W.in_one M C (TSet.compl M.glued H.ts) (H.connR M)
@@ -47,7 +47,7 @@ theorem Side.all_but_one (M : Min r S d k) (H : S.Side d X x y κ) (C : S.Cut z 
   exact hji (W.eq_of_mem M C hj hi hq (h1 (mem_sdiff.2 ⟨(C.tset_lobe M).1 hq, hc⟩)))
 
 /-- the loaded wall of a trivial fragment `M_j` is not exceptional -/
-theorem Side.capWish {d' : D} (M : Min r S d k) (H : S.Side d' X x y .wall) (hc : X.card = 3) :
+theorem Side.capWish {d' : D} (M : Min ν r S d k) (H : S.Side d' X x y .wall) (hc : X.card = 3) :
     S.CapWish (S.nx x) := by
   obtain ⟨_, h2, _, h4, _⟩ := H.cap M hc
   have h := M.glued
@@ -60,13 +60,13 @@ theorem Side.capWish {d' : D} (M : Min r S d k) (H : S.Side d' X x y .wall) (hc 
     exact H.gx
 
 section
-variable (M : Min r S d k) (H : MinSide r S d X x y κ)
+variable (M : Min ν r S d k) (H : MinSide ν r S d X x y κ)
 include M H
 
 /-- a fragment that is contained in `X` and not equal to `X` is trivial -/
 theorem MinSide.small {X' : Finset D} {x' y' : D} {κ' : Gate D} (h1 : S.Side d X' x' y' κ')
     (h2 : X' ⊆ X) (h3 : q ∈ X) (h4 : q ∉ X') : X'.card = 3 :=
-  H.least S X' x' y' κ' (Or.inl .refl) h1 (card_lt_card ⟨h2, fun h => h4 (h h3)⟩)
+  H.least S X' x' y' κ' (Or.inl (.refl _)) h1 (card_lt_card ⟨h2, fun h => h4 (h h3)⟩)
 
 /-- **Lemma 6.4.** Let the regular vertex `u` be a hub. The components with one inner
 interval lie in `X` and are trivial fragments. -/

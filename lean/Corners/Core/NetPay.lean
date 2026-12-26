@@ -22,7 +22,7 @@ noncomputable section
 namespace Corners
 namespace Reg
 
-variable {D V : Type} [DecidableEq D] {r : Rule V} {S : Reg D V} {d c s s' x y : D} {k : ℕ}
+variable {D V : Type} [DecidableEq D] {r : Rule V} {S : Reg D V} {d c s s' x y : D} {k ν : ℕ}
   {X : Finset D} {p v w : V} {j : ℕ} {A B : Finset V}
 
 /-! `X` is the smallest fragment that is not trivial, in one of its two orientations (`MinS`). -/
@@ -30,7 +30,7 @@ variable {D V : Type} [DecidableEq D] {r : Rule V} {S : Reg D V} {d c s s' x y :
 /-! ## 1. Small facts -/
 
 /-- two loaded walls with a common end are the same -/
-theorem Min.pay_same (M : Min r S d k) {q q' : D} {u : V} (hq : q ∈ S.A) (h1 : 0 < S.dm q)
+theorem Min.pay_same (M : Min ν r S d k) {q q' : D} {u : V} (hq : q ∈ S.A) (h1 : 0 < S.dm q)
     (hq' : q' ∈ S.A) (h2 : 0 < S.dm q') (e1 : u = S.org q ∨ u = S.dst q)
     (e2 : u = S.org q' ∨ u = S.dst q') : q = q' := by
   have g := M.glued
@@ -43,7 +43,7 @@ theorem Min.pay_same (M : Min r S d k) {q q' : D} {u : V} (hq : q ∈ S.A) (h1 :
   · exact M.exact_dst w1 w2 (e1.symm.trans e2)
 
 /-- the center of a trivial fragment is the apex of a plain triangle, so no loaded wall ends there -/
-theorem Min.pay_apex (M : Min r S d k) {q : D} (hq : q ∈ S.A) (hw : S.CapWish q) :
+theorem Min.pay_apex (M : Min (ν + 1) r S d k) {q : D} (hq : q ∈ S.A) (hw : S.CapWish q) :
     1 ≤ S.v0 (S.apex q) ∧ S.Bare (S.apex q) := by
   have g := M.glued
   obtain ⟨l1, _⟩ := M.links_of_wall ⟨hq, g.dmW q hq hw.1⟩
@@ -53,7 +53,7 @@ theorem Min.pay_apex (M : Min r S d k) {q : D} (hq : q ∈ S.A) (hw : S.CapWish 
   exact ⟨h1, M.bare h1⟩
 
 /-- if a link inside `X` is reflex at the vertex `org s`, this vertex is not convex in `X` -/
-theorem Min.pay_tot (M : Min r S d k) (hX : S.TSet X) (hs : s ∈ X) (hl : S.lk s ∈ X)
+theorem Min.pay_tot (M : Min ν r S d k) (hX : S.TSet X) (hs : s ∈ X) (hl : S.lk s ∈ X)
     (hm : S.Mk s) : 1 ≤ (S.res X).tot (S.org s) := by
   have g := M.glued
   obtain ⟨ln, o, hP⟩ := M.ok
@@ -76,7 +76,7 @@ theorem Min.pay_tot (M : Min r S d k) (hX : S.TSet X) (hs : s ∈ X) (hl : S.lk 
 
 /-- the fan of the end `b` of the wall of a trivial fragment consists of a plain triangle and the fragment: a
 side that starts at `b` is the link `nx q` or a wall -/
-theorem Min.pay_row (M : Min r S d k) {q : D} (hq : q ∈ S.A) (hw : S.CapWish q) (hs : s ∈ S.A)
+theorem Min.pay_row (M : Min ν r S d k) {q : D} (hq : q ∈ S.A) (hw : S.CapWish q) (hs : s ∈ S.A)
     (e : S.org s = S.dst q) : s = S.nx q ∨ S.Wall s := by
   have g := M.glued
   have hqW : S.Wall q := ⟨hq, g.dmW q hq hw.1⟩
@@ -124,7 +124,7 @@ theorem Pay.mem_cases (h : S.Pay X v A) {u : V} (hu : u ∈ A) :
 
 /-- Lemma 7.4, if the convex vertex is the start of the wall `q` of a trivial fragment. The first
 alternative stands for the cases (i) and (ii), the second one for case (iii) -/
-theorem MinS.pay_cap (M : Min r S d k) (h : MinS r S d X p j) {q : D} (hq : q ∈ X)
+theorem MinS.pay_cap (M : Min (ν + 1) r S d k) (h : MinS (ν + 1) r S d X p j) {q : D} (hq : q ∈ X)
     (hw : S.CapWish q) (hl : (S.res X).tot (S.org q) < 1) :
     (∃ A, S.Pay X (S.org q) A) ∨ S.Unc d X (S.org q) := by
   classical
@@ -320,7 +320,7 @@ theorem MinS.pay_cap (M : Min r S d k) (h : MinS r S d X p j) {q : D} (hq : q �
 /-- **Lemma 7.4 for every convex vertex `v` other than the center**: `v` has a share in a charge of
 2, or it is an end of an exceptional wall, or it is an end of the wall of a reflex pair that is not counted,
 in one of the two orientations -/
-theorem MinS.pay (M : Min r S d k) (h : MinS r S d X p j) (hv : v ∈ S.nms X) (hp : v ≠ p)
+theorem MinS.pay (M : Min (ν + 1) r S d k) (h : MinS (ν + 1) r S d X p j) (hv : v ∈ S.nms X) (hp : v ≠ p)
     (hl : (S.res X).tot v < 1) :
     (∃ A, S.Pay X v A) ∨ (∃ q ∈ X, S.FreeWish q ∧ (S.org q = v ∨ S.dst q = v)) ∨ S.Unc d X v ∨
       S.mir.Unc d X v := by
@@ -372,7 +372,7 @@ theorem MinS.pay (M : Min r S d k) (h : MinS r S d X p j) (hv : v ∈ S.nms X) (
 /-- **Nothing is used twice** (Corollary 7.5): the sets of two different convex vertices are
 disjoint, unless the two vertices are the ends of one loaded wall. If a hub is used, a link inside `X` is
 reflex there, so the hub is not convex -/
-theorem Pay.disjoint (M : Min r S d k) (h : MinS r S d X p j) (h1 : S.Pay X v A) (h2 : S.Pay X w B)
+theorem Pay.disjoint (M : Min (ν + 1) r S d k) (h : MinS (ν + 1) r S d X p j) (h1 : S.Pay X v A) (h2 : S.Pay X w B)
     (hvw : v ≠ w) (lv : (S.res X).tot v < 1) (lw : (S.res X).tot w < 1)
     (hq : ∀ q ∈ X, 0 < S.dm q → ¬ (S.org q = v ∧ S.dst q = w) ∧ ¬ (S.org q = w ∧ S.dst q = v)) :
     Disjoint A B := by
@@ -481,7 +481,7 @@ theorem Pay.disjoint (M : Min r S d k) (h : MinS r S d X p j) (h1 : S.Pay X v A)
           exact hvw (e1.symm.trans e2)
 
 /-- the set of a convex vertex contains no end of an exceptional wall -/
-theorem Pay.not_free (M : Min r S d k) (hX : S.TSet X) (h : S.Pay X v A) {q : D} (hq : q ∈ X)
+theorem Pay.not_free (M : Min (ν + 1) r S d k) (hX : S.TSet X) (h : S.Pay X v A) {q : D} (hq : q ∈ X)
     (hw : S.FreeWish q) : S.org q ∉ A ∧ S.dst q ∉ A := by
   have hqA : q ∈ S.A := hX.1 hq
   have key : ∀ u ∈ A, (u = S.org q ∨ u = S.dst q) → False := by
@@ -505,7 +505,7 @@ theorem Pay.not_free (M : Min r S d k) (hX : S.TSet X) (h : S.Pay X v A) {q : D}
   exact ⟨fun h1 => key _ h1 (Or.inl rfl), fun h1 => key _ h1 (Or.inr rfl)⟩
 
 /-- it does not contain the center -/
-theorem Pay.not_p (M : Min r S d k) (h : MinS r S d X p j) (hp : v ≠ p) (h1 : S.Pay X v A) :
+theorem Pay.not_p (M : Min (ν + 1) r S d k) (h : MinS (ν + 1) r S d X p j) (hp : v ≠ p) (h1 : S.Pay X v A) :
     p ∉ A := by
   intro hu
   rcases h1.mem_cases hu with e | ⟨q, hq, hc, e⟩ | ⟨q, hq, hc, e⟩
@@ -514,7 +514,7 @@ theorem Pay.not_p (M : Min r S d k) (h : MinS r S d X p j) (hp : v ≠ p) (h1 : 
   · exact (h.capWish_in M hq hc).1 e.symm
 
 /-- it contains no other vertex that is an exceptional vertex -/
-theorem Pay.not_idle (M : Min r S d k) (hX : S.TSet X) (h : S.Pay X v A) (hw : S.Idle w)
+theorem Pay.not_idle (M : Min (ν + 1) r S d k) (hX : S.TSet X) (h : S.Pay X v A) (hw : S.Idle w)
     (hvw : w ≠ v) : w ∉ A := by
   intro hu
   rcases h.mem_cases hu with e | ⟨q, hq, hc, e⟩ | ⟨q, hq, hc, e⟩
